@@ -1,5 +1,6 @@
 ﻿using Market.Application.Abstractions;
 using Market.Domain.Entities.Appointments;
+using Market.Domain.Entities.Billing;
 using Market.Domain.Entities.Catalog;
 using Market.Domain.Entities.Clinic;
 using Market.Domain.Entities.Finance;
@@ -27,6 +28,8 @@ public partial class DatabaseContext : DbContext, IAppDbContext
     public DbSet<AppointmentEntity> Appointments => Set<AppointmentEntity>();
     public DbSet<AppointmentServiceEntity> AppointmentServices => Set<AppointmentServiceEntity>();
     public DbSet<MedicalRecordEntity> MedicalRecords => Set<MedicalRecordEntity>();
+
+    public DbSet<InvoiceEntity> Invoices => Set<InvoiceEntity>();
 
     private readonly TimeProvider _clock;
     public DatabaseContext(DbContextOptions<DatabaseContext> options, TimeProvider clock) : base(options)

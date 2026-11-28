@@ -11,6 +11,7 @@ using Market.Shared.Dtos;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
 using static System.Net.Mime.MediaTypeNames;
+using Market.Application.Modules.Billing.Invoices.Queries.GetAppointmentInvoice;
 
 namespace Market.API.Controllers;
 
@@ -142,5 +143,18 @@ public sealed class AppointmentsController(ISender sender) : ControllerBase
             FromDate = fromDate,
             ToDate = toDate
         }, ct);
+    }
+
+    /// <summary>
+    /// Invoice of a completed appointment: patient and dentist only their own, admin any.
+    /// </summary>
+    [HttpGet("{id:int}/invoice")]
+    [Authorize(Policy = PolicyNames.AnyRole)]
+    [ProducesResponseType(typeof(GetAppointmentInvoiceQueryDto), StatusCodes.Status200OK)]
+    [ProducesResponseType(StatusCodes.Status401Unauthorized)]
+    [ProducesResponseType(typeof(ErrorDto), StatusCodes.Status404NotFound)]
+    public async Task<ActionResult<GetAppointmentInvoiceQueryDto>> GetInvoice(int id, CancellationToken ct)
+    {
+        return await sender.Send(new GetAppointmentInvoiceQuery { AppointmentId = id }, ct);
     }
 }

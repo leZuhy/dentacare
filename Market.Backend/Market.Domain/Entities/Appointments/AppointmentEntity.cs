@@ -1,4 +1,5 @@
 ﻿using Market.Domain.Common;
+using Market.Domain.Entities.Billing;
 using Market.Domain.Entities.Clinic;
 using Market.Domain.Entities.Identity;
 using Market.Domain.Entities.Patients;
@@ -30,6 +31,9 @@ public sealed class AppointmentEntity : BaseEntity
 
     /// <summary>Exists only for a completed appointment.</summary>
     public MedicalRecordEntity? MedicalRecord { get; set; }
+
+    /// <summary>Exists only for a completed appointment.</summary>
+    public InvoiceEntity? Invoice { get; set; }
 
     public ICollection<AppointmentServiceEntity> Services { get; set; } = new List<AppointmentServiceEntity>();
 }

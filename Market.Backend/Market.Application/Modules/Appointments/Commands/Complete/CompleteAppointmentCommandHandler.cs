@@ -1,4 +1,6 @@
+using Market.Application.Modules.Billing.Invoices;
 using Market.Domain.Entities.Appointments;
+using Market.Domain.Entities.Billing;
 
 namespace Market.Application.Modules.Appointments.Commands.Complete;
 
@@ -16,6 +18,7 @@ public sealed class CompleteAppointmentCommandHandler(IAppDbContext ctx, IAppCur
         //    Somebody else's appointment gives the same 404 as a missing one.
         //    Tracked (no AsNoTracking), because the appointment is changed below.
         var appointment = await ctx.Appointments
+            .Include(x => x.Services)
             .Where(x => x.Id == request.Id && x.Dentist.UserId == userId)
             .FirstOrDefaultAsync(ct)
             ?? throw new MarketNotFoundException("Termin nije pronađen.");
@@ -62,14 +65,28 @@ public sealed class CompleteAppointmentCommandHandler(IAppDbContext ctx, IAppCur
             Therapy = string.IsNullOrWhiteSpace(request.Therapy) ? null : request.Therapy.Trim()
         };
 
-        // 8. Appointment, new services and the record in one SaveChangesAsync = one transaction
+        // 8. Invoice from all service rows: the booked one and the ones added above.
+        var amounts = InvoiceCalculator.Calculate(
+            appointment.Services.Select(x => x.PriceAtTimeBam).ToList(),
+            discountBam: 0m);
+
+        appointment.Invoice = new InvoiceEntity
+        {
+            SubtotalBam = amounts.SubtotalBam,
+            DiscountBam = amounts.DiscountBam,
+            TotalBam = amounts.TotalBam,
+            Status = InvoiceStatus.Unpaid,
+            IssuedAtUtc = nowUtc
+        };
+
+        // 9. Appointment, new services, the record and the invoice in one SaveChangesAsync = one transaction.
         try
         {
             await ctx.SaveChangesAsync(ct);
         }
         catch (DbUpdateException)
         {
-            // Unique index on MedicalRecords.AppointmentId:
+            // Unique index on MedicalRecords or Invoices (AppointmentId):
             // the same appointment was completed at the same moment by another request.
             throw new MarketConflictException("Termin je već završen.");
         }

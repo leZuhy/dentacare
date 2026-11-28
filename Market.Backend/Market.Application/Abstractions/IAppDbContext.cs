@@ -1,4 +1,5 @@
 ﻿using Market.Domain.Entities.Appointments;
+using Market.Domain.Entities.Billing;
 using Market.Domain.Entities.Catalog;
 using Market.Domain.Entities.Clinic;
 using Market.Domain.Entities.Finance;
@@ -29,5 +30,6 @@ public interface IAppDbContext
     DbSet<AppointmentEntity> Appointments { get; }
     DbSet<AppointmentServiceEntity> AppointmentServices { get; }
     DbSet<MedicalRecordEntity> MedicalRecords { get; }
+    DbSet<InvoiceEntity> Invoices { get; }
     Task<int> SaveChangesAsync(CancellationToken ct);
 }

@@ -128,6 +128,11 @@ public static class DependencyInjection
             o.AddPolicy(PolicyNames.PatientOrDentist, policy => policy
                 .RequireAuthenticatedUser()
                 .RequireRole(Role.Patient.ToString(), Role.Dentist.ToString()));
+
+            // Any of the three roles.
+            o.AddPolicy(PolicyNames.AnyRole, policy => policy
+                .RequireAuthenticatedUser()
+                .RequireRole(Role.Admin.ToString(), Role.Dentist.ToString(), Role.Patient.ToString()));
         });
 
         // Swagger with Bearer auth

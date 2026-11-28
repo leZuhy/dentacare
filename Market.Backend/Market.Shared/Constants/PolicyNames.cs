@@ -25,4 +25,9 @@ public static class PolicyNames
     /// Users with the Patient or the Dentist role.
     /// </summary>
     public const string PatientOrDentist = "PatientOrDentist";
+
+    /// <summary>
+    /// Users with any role: Admin, Dentist or Patient.
+    /// </summary>
+    public const string AnyRole = "AnyRole";
 }
