@@ -205,9 +205,20 @@
               <dt>{{ 'CLIENT.APPOINTMENTS.INVOICE.SUBTOTAL' | translate }}</dt>
               <dd>{{ invoice.subtotalBam | number: '1.2-2' }} KM</dd>
 
-              <!-- minus only when there is a discount: "0,00 KM", not "−0,00 KM" -->
-              <dt>{{ 'CLIENT.APPOINTMENTS.INVOICE.DISCOUNT' | translate }}</dt>
-              <dd>{{ invoice.discountBam > 0 ? '−' : '' }}{{ invoice.discountBam | number: '1.2-2' }} KM</dd>
+              <!-- discount row only when there is a discount -->
+              @if (invoice.discountBam > 0) {
+                <dt>
+                  @if (invoice.loyaltyTierName) {
+                    {{ 'CLIENT.APPOINTMENTS.INVOICE.LOYALTY_DISCOUNT' | translate: {
+                         tier: invoice.loyaltyTierName,
+                         percent: (invoice.discountPercent | number: '1.0-2')
+                       } }}
+                  } @else {
+                    {{ 'CLIENT.APPOINTMENTS.INVOICE.DISCOUNT' | translate }}
+                  }
+                </dt>
+                <dd>−{{ invoice.discountBam | number: '1.2-2' }} KM</dd>
+              }
 
               <dt class="total">{{ 'CLIENT.APPOINTMENTS.INVOICE.TOTAL' | translate }}</dt>
               <dd class="total">{{ invoice.totalBam | number: '1.2-2' }} KM</dd>

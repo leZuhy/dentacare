@@ -274,6 +274,7 @@
         },
         "SUBTOTAL": "Međuzbir",
         "DISCOUNT": "Popust",
+        "LOYALTY_DISCOUNT": "Loyalty popust ({{tier}}, {{percent}} %)",
         "TOTAL": "Ukupno",
         "NOT_AVAILABLE": "Račun nije dostupan."
       }

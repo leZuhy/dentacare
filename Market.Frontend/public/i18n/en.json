@@ -274,6 +274,7 @@
         },
         "SUBTOTAL": "Subtotal",
         "DISCOUNT": "Discount",
+        "LOYALTY_DISCOUNT": "Loyalty discount ({{tier}}, {{percent}} %)",
         "TOTAL": "Total",
         "NOT_AVAILABLE": "The invoice is not available."
       }
