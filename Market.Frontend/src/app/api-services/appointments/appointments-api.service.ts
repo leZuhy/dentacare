@@ -7,6 +7,7 @@ import {
   CompleteAppointmentCommand,
   CreateAppointmentCommand,
   CreateAppointmentCommandDto,
+  GetAppointmentInvoiceQueryDto,
   GetDentistScheduleQueryDto,
   GetDentistScheduleRequest,
   GetMyAppointmentByIdQueryDto,
@@ -51,6 +52,15 @@ export class AppointmentsApiService {
    */
   getMyById(id: number): Observable<GetMyAppointmentByIdQueryDto> {
     return this.http.get<GetMyAppointmentByIdQueryDto>(`${this.baseUrl}/my/${id}`);
+  }
+
+  /**
+   * GET api/appointments/{id}/invoice -> invoice of the logged-in user's appointment.
+   * 404 when the appointment does not exist, belongs to someone else, or has no invoice
+   * (older completed appointments have none).
+   */
+  getInvoice(appointmentId: number): Observable<GetAppointmentInvoiceQueryDto> {
+    return this.http.get<GetAppointmentInvoiceQueryDto>(`${this.baseUrl}/${appointmentId}/invoice`);
   }
 
   /**

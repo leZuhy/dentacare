@@ -139,5 +139,82 @@
       }
 
     </mat-card>
+
+    <!-- Invoice: only for a completed visit. Amounts are always in KM (not the header currency). -->
+    @if (appointment.status === 'Completed') {
+      <mat-card appearance="outlined" class="details-card invoice-card">
+        <mat-card-header>
+          <mat-icon mat-card-avatar class="avatar-icon">receipt_long</mat-icon>
+          <mat-card-title>{{ 'CLIENT.APPOINTMENTS.INVOICE.TITLE' | translate }}</mat-card-title>
+          @if (invoice) {
+            <mat-card-subtitle>
+              <mat-chip-set>
+                <mat-chip
+                  class="status-chip"
+                  [class]="'invoice-' + (invoice.status | lowercase)"
+                  disableRipple
+                >
+                  {{ 'CLIENT.APPOINTMENTS.INVOICE.STATUS.' + (invoice.status | uppercase) | translate }}
+                </mat-chip>
+              </mat-chip-set>
+            </mat-card-subtitle>
+          }
+        </mat-card-header>
+
+        <mat-card-content>
+          <!-- States: loading → no invoice (404) → error → invoice -->
+          @if (isInvoiceLoading) {
+            <div class="loading" aria-live="polite">
+              <mat-spinner diameter="32"></mat-spinner>
+              <span>{{ 'PUBLIC.CATALOG.LOADING' | translate }}</span>
+            </div>
+          } @else if (invoiceNotAvailable) {
+            <p class="invoice-note">{{ 'CLIENT.APPOINTMENTS.INVOICE.NOT_AVAILABLE' | translate }}</p>
+          } @else if (invoiceErrorMessage) {
+            <p class="invoice-note">{{ invoiceErrorMessage }}</p>
+            <button mat-stroked-button type="button" (click)="loadInvoice()">
+              <mat-icon>refresh</mat-icon>
+              {{ 'PUBLIC.CATALOG.RETRY' | translate }}
+            </button>
+          } @else if (invoice) {
+            <dl class="summary">
+              <dt>{{ 'CLIENT.APPOINTMENTS.INVOICE.ISSUED_AT' | translate }}</dt>
+              <dd>{{ invoice.issuedAtUtc | clinicTime: 'dateTime' }}</dd>
+            </dl>
+
+            <table mat-table [dataSource]="invoice.items" class="services-table">
+              <ng-container matColumnDef="serviceName">
+                <th mat-header-cell *matHeaderCellDef>{{ 'CLIENT.APPOINTMENTS.SERVICE' | translate }}</th>
+                <td mat-cell *matCellDef="let item">{{ item.serviceName }}</td>
+              </ng-container>
+
+              <ng-container matColumnDef="priceBam">
+                <th mat-header-cell *matHeaderCellDef class="price-cell">
+                  {{ 'CLIENT.APPOINTMENTS.PRICE' | translate }}
+                </th>
+                <td mat-cell *matCellDef="let item" class="price-cell">
+                  {{ item.priceBam | number: '1.2-2' }} KM
+                </td>
+              </ng-container>
+
+              <tr mat-header-row *matHeaderRowDef="invoiceColumns"></tr>
+              <tr mat-row *matRowDef="let row; columns: invoiceColumns"></tr>
+            </table>
+
+            <dl class="invoice-totals">
+              <dt>{{ 'CLIENT.APPOINTMENTS.INVOICE.SUBTOTAL' | translate }}</dt>
+              <dd>{{ invoice.subtotalBam | number: '1.2-2' }} KM</dd>
+
+              <!-- minus only when there is a discount: "0,00 KM", not "−0,00 KM" -->
+              <dt>{{ 'CLIENT.APPOINTMENTS.INVOICE.DISCOUNT' | translate }}</dt>
+              <dd>{{ invoice.discountBam > 0 ? '−' : '' }}{{ invoice.discountBam | number: '1.2-2' }} KM</dd>
+
+              <dt class="total">{{ 'CLIENT.APPOINTMENTS.INVOICE.TOTAL' | translate }}</dt>
+              <dd class="total">{{ invoice.totalBam | number: '1.2-2' }} KM</dd>
+            </dl>
+          }
+        </mat-card-content>
+      </mat-card>
+    }
   }
 </div>

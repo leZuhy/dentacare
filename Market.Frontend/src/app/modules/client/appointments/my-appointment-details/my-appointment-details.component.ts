@@ -8,7 +8,10 @@ import { TranslateService } from '@ngx-translate/core';
 import { catchError, EMPTY, filter, Subject, switchMap, tap } from 'rxjs';
 import { environment } from '../../../../../environments/environment';
 import { AppointmentsApiService } from '../../../../api-services/appointments/appointments-api.service';
-import { GetMyAppointmentByIdQueryDto } from '../../../../api-services/appointments/appointments-api.model';
+import {
+  GetAppointmentInvoiceQueryDto,
+  GetMyAppointmentByIdQueryDto
+} from '../../../../api-services/appointments/appointments-api.model';
 import { BaseComponent } from '../../../../core/components/base-classes/base-component';
 import { getErrorMessage } from '../../../../core/interceptors/error-logging-interceptor.service';
 import { ToasterService } from '../../../../core/services/toaster.service';
@@ -63,9 +66,21 @@ export class MyAppointmentDetailsComponent extends BaseComponent implements OnIn
   /** columns of the services table */
   readonly displayedColumns = ['name', 'price'];
 
+  /** invoice of a Completed appointment; loaded after the appointment details */
+  invoice: GetAppointmentInvoiceQueryDto | null = null;
+  isInvoiceLoading = false;
+  /** true after a 404: older completed appointments have no invoice */
+  invoiceNotAvailable = false;
+  /** message for other errors (401 and 403 are handled by the interceptors) */
+  invoiceErrorMessage: string | null = null;
+  /** columns of the invoice items table */
+  readonly invoiceColumns = ['serviceName', 'priceBam'];
+
   private id: number | null = null;
   /** every next() = "load the appointment this.id" (also used by "Try again") */
   private readonly load$ = new Subject<void>();
+  /** every next(id) = "load the invoice of appointment id" */
+  private readonly loadInvoice$ = new Subject<number>();
 
   ngOnInit(): void {
     // switchMap: when the id changes, the old request is cancelled
@@ -74,6 +89,7 @@ export class MyAppointmentDetailsComponent extends BaseComponent implements OnIn
         tap(() => {
           this.startLoading();
           this.notFound = false;
+          this.resetInvoice();
         }),
         switchMap(() =>
           this.api.getMyById(this.id!).pipe(
@@ -94,6 +110,37 @@ export class MyAppointmentDetailsComponent extends BaseComponent implements OnIn
       .subscribe((appointment) => {
         this.appointment = appointment;
         this.stopLoading();
+        // only a completed visit has an invoice
+        if (appointment.status === 'Completed') {
+          this.loadInvoice$.next(appointment.id);
+        }
+      });
+
+    this.loadInvoice$
+      .pipe(
+        tap(() => {
+          this.resetInvoice();
+          this.isInvoiceLoading = true;
+        }),
+        switchMap((appointmentId) =>
+          this.api.getInvoice(appointmentId).pipe(
+            // no toaster here: the card shows the state
+            catchError((err: HttpErrorResponse) => {
+              this.isInvoiceLoading = false;
+              if (err.status === 404) {
+                this.invoiceNotAvailable = true;
+              } else if (err.status !== 401 && err.status !== 403) {
+                this.invoiceErrorMessage = getErrorMessage(err);
+              }
+              return EMPTY;
+            })
+          )
+        ),
+        takeUntilDestroyed(this.destroyRef)
+      )
+      .subscribe((invoice) => {
+        this.invoice = invoice;
+        this.isInvoiceLoading = false;
       });
 
     // paramMap (and not snapshot), so the page also reacts if only :id changes
@@ -114,6 +161,20 @@ export class MyAppointmentDetailsComponent extends BaseComponent implements OnIn
 
   load(): void {
     this.load$.next();
+  }
+
+  /** "Try again" in the invoice card. */
+  loadInvoice(): void {
+    if (this.appointment) {
+      this.loadInvoice$.next(this.appointment.id);
+    }
+  }
+
+  private resetInvoice(): void {
+    this.invoice = null;
+    this.isInvoiceLoading = false;
+    this.invoiceNotAvailable = false;
+    this.invoiceErrorMessage = null;
   }
 
   /** The Cancel and Reschedule buttons are shown only for a Scheduled appointment. */

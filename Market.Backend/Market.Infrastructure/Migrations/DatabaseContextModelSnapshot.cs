@@ -151,6 +151,53 @@ namespace Market.Infrastructure.Migrations
                     b.ToTable("MedicalRecords", (string)null);
                 });
 
+            modelBuilder.Entity("Market.Domain.Entities.Billing.InvoiceEntity", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<int>("AppointmentId")
+                        .HasColumnType("int");
+
+                    b.Property<DateTime>("CreatedAtUtc")
+                        .HasColumnType("datetime2");
+
+                    b.Property<decimal>("DiscountBam")
+                        .HasPrecision(10, 2)
+                        .HasColumnType("decimal(10,2)");
+
+                    b.Property<bool>("IsDeleted")
+                        .HasColumnType("bit");
+
+                    b.Property<DateTime>("IssuedAtUtc")
+                        .HasColumnType("datetime2");
+
+                    b.Property<DateTime?>("ModifiedAtUtc")
+                        .HasColumnType("datetime2");
+
+                    b.Property<int>("Status")
+                        .HasColumnType("int");
+
+                    b.Property<decimal>("SubtotalBam")
+                        .HasPrecision(10, 2)
+                        .HasColumnType("decimal(10,2)");
+
+                    b.Property<decimal>("TotalBam")
+                        .HasPrecision(10, 2)
+                        .HasColumnType("decimal(10,2)");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("AppointmentId")
+                        .IsUnique()
+                        .HasFilter("[IsDeleted] = 0");
+
+                    b.ToTable("Invoices", (string)null);
+                });
+
             modelBuilder.Entity("Market.Domain.Entities.Catalog.DentalServiceEntity", b =>
                 {
                     b.Property<int>("Id")
@@ -981,6 +1028,17 @@ namespace Market.Infrastructure.Migrations
                     b.Navigation("Appointment");
                 });
 
+            modelBuilder.Entity("Market.Domain.Entities.Billing.InvoiceEntity", b =>
+                {
+                    b.HasOne("Market.Domain.Entities.Appointments.AppointmentEntity", "Appointment")
+                        .WithOne("Invoice")
+                        .HasForeignKey("Market.Domain.Entities.Billing.InvoiceEntity", "AppointmentId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.Navigation("Appointment");
+                });
+
             modelBuilder.Entity("Market.Domain.Entities.Catalog.DentalServiceEntity", b =>
                 {
                     b.HasOne("Market.Domain.Entities.Catalog.ServiceCategoryEntity", "Category")
@@ -1087,6 +1145,8 @@ namespace Market.Infrastructure.Migrations
 
             modelBuilder.Entity("Market.Domain.Entities.Appointments.AppointmentEntity", b =>
                 {
+                    b.Navigation("Invoice");
+
                     b.Navigation("MedicalRecord");
 
                     b.Navigation("Services");

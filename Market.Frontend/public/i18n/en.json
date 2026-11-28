@@ -264,6 +264,18 @@
         "CONFIRM": "Confirm reschedule",
         "CLOSE": "Cancel",
         "SUCCESS": "The appointment has been rescheduled."
+      },
+      "INVOICE": {
+        "TITLE": "Invoice",
+        "ISSUED_AT": "Issued on",
+        "STATUS": {
+          "UNPAID": "Unpaid",
+          "PAID": "Paid"
+        },
+        "SUBTOTAL": "Subtotal",
+        "DISCOUNT": "Discount",
+        "TOTAL": "Total",
+        "NOT_AVAILABLE": "The invoice is not available."
       }
     },
     "SCHEDULE": {
