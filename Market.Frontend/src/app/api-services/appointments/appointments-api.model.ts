@@ -150,6 +150,41 @@ export interface GetMyAppointmentByIdServiceDto {
   priceAtTimeBam: number;
 }
 
+// === INVOICE (READ, only for the user's own appointment) ===
+
+/** Status of an invoice, exactly as the server returns it (enum name of InvoiceStatus.cs). */
+export type InvoiceStatus = 'Unpaid' | 'Paid';
+
+/**
+ * Response of GET api/appointments/{id}/invoice
+ * Corresponds to: GetAppointmentInvoiceQueryDto.cs
+ * All amounts are in KM.
+ */
+export interface GetAppointmentInvoiceQueryDto {
+  id: number;
+  appointmentId: number;
+  /** UTC, ends with "Z" */
+  issuedAtUtc: string;
+  status: InvoiceStatus;
+  /** sum of the item prices */
+  subtotalBam: number;
+  /** loyalty discount; 0 = no discount */
+  discountBam: number;
+  /** subtotalBam - discountBam */
+  totalBam: number;
+  /** one row = one procedure (the same service can appear more than once); the first is the booked one */
+  items: GetAppointmentInvoiceQueryItemDto[];
+}
+
+/**
+ * One row of the invoice.
+ * Corresponds to: GetAppointmentInvoiceQueryItemDto.cs
+ */
+export interface GetAppointmentInvoiceQueryItemDto {
+  serviceName: string;
+  priceBam: number;
+}
+
 // === DENTIST SCHEDULE (READ, Dentist only, only the dentist's own appointments) ===
 
 /**

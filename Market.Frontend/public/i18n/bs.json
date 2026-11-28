@@ -264,6 +264,18 @@
         "CONFIRM": "Potvrdi pomjeranje",
         "CLOSE": "Odustani",
         "SUCCESS": "Termin je pomjeren."
+      },
+      "INVOICE": {
+        "TITLE": "Račun",
+        "ISSUED_AT": "Datum izdavanja",
+        "STATUS": {
+          "UNPAID": "Neplaćen",
+          "PAID": "Plaćen"
+        },
+        "SUBTOTAL": "Međuzbir",
+        "DISCOUNT": "Popust",
+        "TOTAL": "Ukupno",
+        "NOT_AVAILABLE": "Račun nije dostupan."
       }
     },
     "SCHEDULE": {

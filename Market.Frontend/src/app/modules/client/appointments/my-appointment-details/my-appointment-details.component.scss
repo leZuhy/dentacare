@@ -1,3 +1,4 @@
+@use '@angular/material' as mat;
 @use '../../../public/shop-page';
 @use '../appointment-status';
 
@@ -115,4 +116,64 @@
   margin: 0;
   font-size: 13px;
   color: shop-page.$text-light;
+}
+
+// === Invoice card ===
+
+.invoice-card {
+  margin-top: 16px;
+
+  // same chip style as the appointment status, colors set through Material tokens
+  .status-chip.invoice-unpaid {
+    @include mat.chips-overrides(
+      (
+        elevated-container-color: #fff3e0,
+        label-text-color: #e65100,
+        outline-color: transparent,
+      )
+    );
+  }
+
+  .status-chip.invoice-paid {
+    @include mat.chips-overrides(
+      (
+        elevated-container-color: #e8f5e9,
+        label-text-color: #2e7d32,
+        outline-color: transparent,
+      )
+    );
+  }
+
+  .loading {
+    padding: 16px 0;
+  }
+}
+
+.invoice-note {
+  margin: 16px 0;
+  color: shop-page.$text-light;
+}
+
+// subtotal, discount and total, aligned right below the items table
+.invoice-totals {
+  display: grid;
+  grid-template-columns: 1fr max-content;
+  gap: 8px 24px;
+  margin: 16px 0 0;
+  padding: 0 16px;
+
+  dt {
+    text-align: right;
+  }
+
+  dd {
+    margin: 0;
+    text-align: right;
+    white-space: nowrap;
+  }
+
+  .total {
+    font-weight: 700;
+    font-size: 18px;
+  }
 }
