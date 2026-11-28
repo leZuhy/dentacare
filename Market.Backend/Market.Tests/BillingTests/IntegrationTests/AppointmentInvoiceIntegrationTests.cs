@@ -151,6 +151,22 @@ public class AppointmentInvoiceIntegrationTests
         return (id, dentist, patientEmail);
     }
 
+    /// <summary>Moves the patient onto the seeded tier with the given MinPoints (earning points comes in #24).</summary>
+    private async Task MovePatientToTierAsync(string patientEmail, int minPoints)
+    {
+        using var scope = _factory.Services.CreateScope();
+        var db = scope.ServiceProvider.GetRequiredService<DatabaseContext>();
+
+        var tierId = await db.LoyaltyTiers
+            .Where(x => x.MinPoints == minPoints)
+            .Select(x => x.Id)
+            .SingleAsync();
+
+        var account = await db.LoyaltyAccounts.SingleAsync(x => x.Patient.User.Email == patientEmail);
+        account.TierId = tierId;
+        await db.SaveChangesAsync();
+    }
+
     // ===== invoice made on completion =====
 
     [Fact]
@@ -192,6 +208,44 @@ public class AppointmentInvoiceIntegrationTests
         Assert.Equal(50m, invoice!.SubtotalBam);
         Assert.Equal(50m, invoice.TotalBam);
         Assert.Single(invoice.Items);
+    }
+
+    [Fact]
+    public async Task Complete_SilverPatient_GetsFivePercentDiscount()
+    {
+        // Arrange: Silver patient, booked 50 + filling 80
+        var (dentistId, dentist) = await CreateDentistAsync();
+        var patientEmail = await RegisterPatientAsync();
+        await MovePatientToTierAsync(patientEmail, minPoints: 500);
+        var id = await AddStartedAppointmentAsync(patientEmail, dentistId);
+        var fillingId = await AddServiceAsync(80m);
+        await CompleteAsync(dentist, id, fillingId);
+        var patient = await _factory.GetAuthenticatedClientAsync(patientEmail, PatientPassword);
+
+        // Act
+        var invoice = await patient.GetFromJsonAsync<GetAppointmentInvoiceQueryDto>(InvoiceUrl(id));
+
+        // Assert: 5 % of 130 = 6.50
+        Assert.Equal(130m, invoice!.SubtotalBam);
+        Assert.Equal(5m, invoice.DiscountPercent);
+        Assert.Equal("Silver", invoice.LoyaltyTierName);
+        Assert.Equal(6.50m, invoice.DiscountBam);
+        Assert.Equal(123.50m, invoice.TotalBam);
+    }
+
+    [Fact]
+    public async Task Complete_BronzePatient_GetsNoDiscount()
+    {
+        // A new patient starts on the base tier (Bronze, 0 %)
+        var (id, _, patientEmail) = await AddCompletedAppointmentAsync();
+        var patient = await _factory.GetAuthenticatedClientAsync(patientEmail, PatientPassword);
+
+        var invoice = await patient.GetFromJsonAsync<GetAppointmentInvoiceQueryDto>(InvoiceUrl(id));
+
+        Assert.Equal(0m, invoice!.DiscountPercent);
+        Assert.Equal("Bronze", invoice.LoyaltyTierName);
+        Assert.Equal(0m, invoice.DiscountBam);
+        Assert.Equal(50m, invoice.TotalBam);
     }
 
     // ===== who can read it =====
