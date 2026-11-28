@@ -18,8 +18,14 @@ public sealed class InvoiceEntity : BaseEntity
     /// <summary>Sum of PriceAtTimeBam of all appointment services.</summary>
     public decimal SubtotalBam { get; set; }
 
-    /// <summary>Loyalty discount in BAM. 0 until loyalty discount is added (#21).</summary>
+    /// <summary>Loyalty discount in BAM: SubtotalBam * DiscountPercent / 100, rounded.</summary>
     public decimal DiscountBam { get; set; }
+
+    /// <summary>Discount percent of the patient's tier when the visit was completed.</summary>
+    public decimal DiscountPercent { get; set; }
+
+    /// <summary>Name of the patient's tier when the visit was completed. Null for invoices before #21.</summary>
+    public string? LoyaltyTierName { get; set; }
 
     /// <summary>SubtotalBam - DiscountBam, never below 0.</summary>
     public decimal TotalBam { get; set; }

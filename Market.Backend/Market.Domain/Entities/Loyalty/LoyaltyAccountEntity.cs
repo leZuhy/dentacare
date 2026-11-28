@@ -8,7 +8,7 @@ namespace Market.Domain.Entities.Loyalty;
 
 /// <summary>
 /// Loyalty account of a patient (1:1). Every new patient gets one on the base tier (MinPoints = 0).
-/// PointsBalance goes down when points are redeemed; LifetimePoints only grows and decides the tier.
+/// Points are never spent: LifetimePoints only grows and decides the tier, the tier gives the invoice discount.
 /// </summary>
 public sealed class LoyaltyAccountEntity : BaseEntity
 {

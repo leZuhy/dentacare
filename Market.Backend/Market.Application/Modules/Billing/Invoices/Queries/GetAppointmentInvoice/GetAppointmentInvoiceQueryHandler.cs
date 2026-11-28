@@ -29,6 +29,8 @@ public sealed class GetAppointmentInvoiceQueryHandler(IAppDbContext ctx,
                 Status = x.Status,
                 SubtotalBam = x.SubtotalBam,
                 DiscountBam = x.DiscountBam,
+                DiscountPercent = x.DiscountPercent,
+                LoyaltyTierName = x.LoyaltyTierName,
                 TotalBam = x.TotalBam,
                 Items = x.Appointment.Services
                     .OrderBy(s => s.Id)

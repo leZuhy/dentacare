@@ -9,21 +9,20 @@ namespace Market.Application.Modules.Billing.Invoices;
 public static class InvoiceCalculator
 {
     /// <param name="itemPricesBam">PriceAtTimeBam of every appointment service row (one row = one procedure).</param>
-    /// <param name="discountBam">Discount in BAM. 0 until loyalty discount is added (#21).</param>
-    
-    public static InvoiceAmounts Calculate(IReadOnlyCollection<decimal> itemPricesBam, decimal discountBam)
+    /// <param name="discountPercent">Discount percent of the patient's loyalty tier (0-100).</param>
+    public static InvoiceAmounts Calculate(IReadOnlyCollection<decimal> itemPricesBam, decimal discountPercent)
     {
         // Can only happen through a bug: a completed appointment always has the booked service.
         if (itemPricesBam.Count == 0)
             throw new ArgumentException("Invoice mora imati barem jedan item", nameof(itemPricesBam));
 
-        if (discountBam < 0)
-            throw new ArgumentOutOfRangeException(nameof(discountBam), "Popust ne smije biti negativan");
+        if (discountPercent < 0 || discountPercent > 100)
+            throw new ArgumentOutOfRangeException(nameof(discountPercent), "Popust mora biti izmedu 0 i 100");
 
         var subtotal = Round(itemPricesBam.Sum());
 
         // The discount can't be bigger than the invoice.
-        var discount = Round(Math.Min(discountBam, subtotal));
+        var discount = Round(Math.Min(subtotal * discountPercent / 100, subtotal));
 
         var total = subtotal - discount;
 

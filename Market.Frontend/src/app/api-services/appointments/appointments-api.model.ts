@@ -168,8 +168,12 @@ export interface GetAppointmentInvoiceQueryDto {
   status: InvoiceStatus;
   /** sum of the item prices */
   subtotalBam: number;
-  /** loyalty discount; 0 = no discount */
+  /** loyalty discount in KM (subtotalBam * discountPercent / 100, rounded); 0 = no discount */
   discountBam: number;
+  /** discount percent of the patient's loyalty tier when the visit was completed (snapshot) */
+  discountPercent: number;
+  /** tier name snapshot (e.g. "Silver"); null for invoices issued before #21 */
+  loyaltyTierName: string | null;
   /** subtotalBam - discountBam */
   totalBam: number;
   /** one row = one procedure (the same service can appear more than once); the first is the booked one */
