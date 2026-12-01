@@ -223,6 +223,53 @@
               <dt class="total">{{ 'CLIENT.APPOINTMENTS.INVOICE.TOTAL' | translate }}</dt>
               <dd class="total">{{ invoice.totalBam | number: '1.2-2' }} KM</dd>
             </dl>
+
+            <!-- Unpaid: choose the currency and pay. The amount in EUR is calculated by the server. -->
+            @if (invoice.status === 'Unpaid') {
+              <div class="pay-row">
+                <mat-button-toggle-group
+                  [value]="selectedCurrency"
+                  (change)="selectedCurrency = $event.value"
+                  [disabled]="isPaying"
+                  [attr.aria-label]="'CLIENT.APPOINTMENTS.INVOICE.CURRENCY_LABEL' | translate"
+                  hideSingleSelectionIndicator
+                >
+                  @for (code of paymentCurrencies; track code) {
+                    <mat-button-toggle [value]="code">{{ currencyLabel(code) }}</mat-button-toggle>
+                  }
+                </mat-button-toggle-group>
+
+                <button mat-flat-button type="button" [disabled]="isPaying" (click)="onPay()">
+                  <mat-icon>payments</mat-icon>
+                  {{ 'CLIENT.APPOINTMENTS.INVOICE.PAY' | translate }}
+                </button>
+              </div>
+              <p class="pay-note">{{ 'CLIENT.APPOINTMENTS.INVOICE.PAY_NOTE' | translate }}</p>
+            }
+
+            <!-- Paid: what was paid, in which currency and at which rate (Paid without payment: only the chip) -->
+            @if (invoice.status === 'Paid' && invoice.payment; as payment) {
+              <h3 class="section-title payment-title">
+                {{ 'CLIENT.APPOINTMENTS.INVOICE.PAYMENT_TITLE' | translate }}
+              </h3>
+              <dl class="summary">
+                <dt>{{ 'CLIENT.APPOINTMENTS.INVOICE.PAID_AMOUNT' | translate }}</dt>
+                <dd>
+                  {{ payment.amount | number: '1.2-2' }} {{ currencyLabel(payment.currencyCode) }}
+                  @if (payment.currencyCode !== 'BAM') {
+                    <span class="muted">({{ payment.amountBam | number: '1.2-2' }} KM)</span>
+                  }
+                </dd>
+
+                @if (payment.currencyCode !== 'BAM') {
+                  <dt>{{ 'CLIENT.APPOINTMENTS.INVOICE.RATE' | translate }}</dt>
+                  <dd>1 {{ payment.currencyCode }} = {{ payment.rateToBam | number: '1.2-6' }} KM</dd>
+                }
+
+                <dt>{{ 'CLIENT.APPOINTMENTS.INVOICE.PAID_AT' | translate }}</dt>
+                <dd>{{ payment.paidAtUtc | clinicTime: 'dateTime' }}</dd>
+              </dl>
+            }
           }
         </mat-card-content>
       </mat-card>

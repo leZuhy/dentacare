@@ -177,3 +177,24 @@
     font-size: 18px;
   }
 }
+
+// currency choice and "Pay", on the right below the total; they wrap on a narrow screen
+.pay-row {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  align-items: center;
+  gap: 12px;
+  margin-top: 24px;
+}
+
+.pay-note {
+  margin: 8px 0 0;
+  font-size: 13px;
+  text-align: right;
+  color: shop-page.$text-light;
+}
+
+.payment-title {
+  margin-top: 24px;
+}

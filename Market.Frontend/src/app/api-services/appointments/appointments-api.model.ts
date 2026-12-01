@@ -178,6 +178,8 @@ export interface GetAppointmentInvoiceQueryDto {
   totalBam: number;
   /** one row = one procedure (the same service can appear more than once); the first is the booked one */
   items: GetAppointmentInvoiceQueryItemDto[];
+  /** null while the invoice is Unpaid */
+  payment: GetAppointmentInvoiceQueryPaymentDto | null;
 }
 
 /**
@@ -187,6 +189,37 @@ export interface GetAppointmentInvoiceQueryDto {
 export interface GetAppointmentInvoiceQueryItemDto {
   serviceName: string;
   priceBam: number;
+}
+
+/**
+ * Payment of a paid invoice (simulated, no real money).
+ * Corresponds to: GetAppointmentInvoiceQueryPaymentDto.cs
+ */
+export interface GetAppointmentInvoiceQueryPaymentDto {
+  /** "BAM" or "EUR" */
+  currencyCode: string;
+  /** paid amount in currencyCode */
+  amount: number;
+  /** the same amount in KM (= invoice totalBam) */
+  amountBam: number;
+  /** how many KM one unit of the currency is worth (EUR 1.95583, BAM 1) */
+  rateToBam: number;
+  /** UTC, from when the applied rate is valid; null for BAM */
+  rateValidFromUtc: string | null;
+  /** UTC, ends with "Z" */
+  paidAtUtc: string;
+}
+
+// === PAYMENT (Patient only, own appointment only) ===
+
+/**
+ * Body of POST api/appointments/{id}/invoice/payment
+ * Corresponds to: PayInvoiceCommand.cs
+ * Only the currency: the server calculates the amount from the invoice.
+ */
+export interface PayInvoiceCommand {
+  /** one of environment.clinic.paymentCurrencies */
+  currencyCode: string;
 }
 
 // === DENTIST SCHEDULE (READ, Dentist only, only the dentist's own appointments) ===

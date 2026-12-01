@@ -276,7 +276,21 @@
         "DISCOUNT": "Popust",
         "LOYALTY_DISCOUNT": "Loyalty popust ({{tier}}, {{percent}} %)",
         "TOTAL": "Ukupno",
-        "NOT_AVAILABLE": "Račun nije dostupan."
+        "NOT_AVAILABLE": "Račun nije dostupan.",
+        "CURRENCY": {
+          "BAM": "KM",
+          "EUR": "EUR"
+        },
+        "CURRENCY_LABEL": "Valuta plaćanja",
+        "PAY": "Plati",
+        "PAY_NOTE": "Iznos u drugoj valuti se preračunava po važećem kursu u trenutku plaćanja.",
+        "PAY_CONFIRM_TITLE": "Plaćanje računa",
+        "PAY_CONFIRM_MESSAGE": "Platiti račun od {{amount}} KM? Valuta plaćanja: {{currency}}. Iznos se preračunava po važećem kursu u trenutku plaćanja.",
+        "PAID_SUCCESS": "Račun je plaćen.",
+        "PAYMENT_TITLE": "Plaćeno",
+        "PAID_AMOUNT": "Iznos",
+        "RATE": "Kurs",
+        "PAID_AT": "Datum plaćanja"
       }
     },
     "SCHEDULE": {

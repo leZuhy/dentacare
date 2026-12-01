@@ -276,7 +276,21 @@
         "DISCOUNT": "Discount",
         "LOYALTY_DISCOUNT": "Loyalty discount ({{tier}}, {{percent}} %)",
         "TOTAL": "Total",
-        "NOT_AVAILABLE": "The invoice is not available."
+        "NOT_AVAILABLE": "The invoice is not available.",
+        "CURRENCY": {
+          "BAM": "KM",
+          "EUR": "EUR"
+        },
+        "CURRENCY_LABEL": "Payment currency",
+        "PAY": "Pay",
+        "PAY_NOTE": "An amount in another currency is converted at the rate valid at the time of payment.",
+        "PAY_CONFIRM_TITLE": "Pay invoice",
+        "PAY_CONFIRM_MESSAGE": "Pay the invoice of {{amount}} KM? Payment currency: {{currency}}. The amount is converted at the rate valid at the time of payment.",
+        "PAID_SUCCESS": "The invoice has been paid.",
+        "PAYMENT_TITLE": "Paid",
+        "PAID_AMOUNT": "Amount",
+        "RATE": "Exchange rate",
+        "PAID_AT": "Paid on"
       }
     },
     "SCHEDULE": {

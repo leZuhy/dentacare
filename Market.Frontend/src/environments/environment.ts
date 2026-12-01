@@ -19,5 +19,7 @@ export const environment = {
     timeZoneId: 'Europe/Sarajevo',
     maxBookingDaysAhead: 60,
     cancellationMinHoursBefore: 24,
+    // Clinic:PaymentCurrencies; BAM is shown as "KM"
+    paymentCurrencies: ['BAM', 'EUR'],
   },
 };

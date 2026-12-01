@@ -15,8 +15,10 @@ import {
   ListMyAppointmentsResponse,
   ListRescheduleFreeSlotsQueryDto,
   ListRescheduleFreeSlotsRequest,
+  PayInvoiceCommand,
   RescheduleAppointmentCommand
 } from './appointments-api.model';
+import { CreatedResponse } from '../../core/models/created-response';
 
 /**
  * Appointments. One method per endpoint of AppointmentsController.
@@ -61,6 +63,18 @@ export class AppointmentsApiService {
    */
   getInvoice(appointmentId: number): Observable<GetAppointmentInvoiceQueryDto> {
     return this.http.get<GetAppointmentInvoiceQueryDto>(`${this.baseUrl}/${appointmentId}/invoice`);
+  }
+
+  /**
+   * POST api/appointments/{id}/invoice/payment -> 201 + { id } of the payment (Patient only).
+   * id is the APPOINTMENT id. Only the currency is sent; the server calculates the amount.
+   * 400 when the currency is empty or not allowed (Clinic:PaymentCurrencies).
+   * 404 when the appointment does not exist, belongs to someone else, or has no invoice.
+   * 409 when the invoice is already paid (also on a double click).
+   */
+  payInvoice(appointmentId: number, currencyCode: string): Observable<CreatedResponse> {
+    const payload: PayInvoiceCommand = { currencyCode };
+    return this.http.post<CreatedResponse>(`${this.baseUrl}/${appointmentId}/invoice/payment`, payload);
   }
 
   /**
