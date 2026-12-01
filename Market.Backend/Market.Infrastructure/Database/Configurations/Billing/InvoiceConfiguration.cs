@@ -1,5 +1,6 @@
 ﻿using Market.Domain.Entities.Billing;
 using Market.Domain.Entities.Loyalty;
+using Market.Domain.Entities.Finance;
 using System;
 using System.Collections.Generic;
 using System.Text;
@@ -36,6 +37,23 @@ public sealed class InvoiceConfiguration : IEntityTypeConfiguration<InvoiceEntit
         builder
             .Property(x => x.LoyaltyTierName)
             .HasMaxLength(LoyaltyTierEntity.Constraints.NameMaxLength);
+
+        builder
+            .Property(x => x.CurrencyCode)
+            .IsRequired()
+            .HasMaxLength(CurrencyEntity.Constraints.CodeLength)
+            .IsFixedLength();
+
+        builder
+            .Property(x => x.AmountInCurrency)
+            .IsRequired()
+            .HasPrecision(10, 2);
+
+        builder
+            .Property(x => x.RateToBam)
+            .IsRequired()
+            .HasPrecision(ExchangeRateEntity.Constraints.RatePrecision, ExchangeRateEntity.Constraints.RateScale);
+            
 
         builder
             .HasOne(x => x.Appointment)

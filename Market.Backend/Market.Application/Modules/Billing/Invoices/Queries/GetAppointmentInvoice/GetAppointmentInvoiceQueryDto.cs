@@ -22,6 +22,18 @@ public sealed class GetAppointmentInvoiceQueryDto
     public required string? LoyaltyTierName { get; init; }
     public required decimal TotalBam { get; init; }
 
+    /// <summary>Currency of the invoice; the patient pays in it. BAM until the patient changes it.</summary>
+    public required string CurrencyCode { get; init; }
+
+    /// <summary>TotalBam in CurrencyCode, locked when the currency was chosen.</summary>
+    public required decimal AmountInCurrency { get; init; }
+
+    /// <summary>How many KM one unit of CurrencyCode is worth (EUR 1.95583, BAM 1).</summary>
+    public required decimal RateToBam { get; init; }
+
+    /// <summary>From when the used rate is valid. Null for BAM.</summary>
+    public required DateTime? RateValidFromUtc { get; init; }
+
     /// <summary>One item per procedure (AppointmentService row).</summary>
     public required IReadOnlyList<GetAppointmentInvoiceQueryItemDto> Items { get; init; }
 

@@ -10,7 +10,8 @@ using System.Net.Http.Json;
 namespace Market.Tests.BillingTests.IntegrationTests;
 
 /// <summary>
-/// POST api/appointments/{id}/invoice/payment: simulated payment in KM or EUR.
+/// PUT api/appointments/{id}/invoice/currency: the patient changes the currency of an unpaid invoice (#23).
+/// POST api/appointments/{id}/invoice/payment: simulated payment, copies amount and rate from the invoice.
 /// The invoice is made by completing the appointment through the API (50 KM, no discount).
 /// </summary>
 [Collection(IntegrationTestCollection.Name)]
@@ -29,6 +30,7 @@ public class InvoicePaymentIntegrationTests
     private sealed record CreatedResponse(int Id);
 
     private static string InvoiceUrl(int id) => $"api/appointments/{id}/invoice";
+    private static string CurrencyUrl(int id) => $"api/appointments/{id}/invoice/currency";
     private static string PaymentUrl(int id) => $"api/appointments/{id}/invoice/payment";
 
     // ===== helpers =====
@@ -156,6 +158,11 @@ public class InvoicePaymentIntegrationTests
     private static Task<HttpResponseMessage> PayAsync(HttpClient patient, int appointmentId, string currencyCode) =>
         patient.PostAsJsonAsync(PaymentUrl(appointmentId), new { CurrencyCode = currencyCode });
 
+
+    /// <summary>Sends the currency change request.</summary>
+    private static Task<HttpResponseMessage> ChangeCurrencyAsync(HttpClient patient, int appointmentId, string currencyCode) =>
+        patient.PutAsJsonAsync(CurrencyUrl(appointmentId), new { CurrencyCode = currencyCode });
+
     // ===== tests =====
 
     [Fact]
@@ -184,11 +191,12 @@ public class InvoicePaymentIntegrationTests
     }
 
     [Fact]
-    public async Task Pay_InEur_SavesConvertedAmountAndRate()
+    public async Task Pay_AfterChangeToEur_SavesLockedAmountAndRate()
     {
-        // Arrange
+        // Arrange: the patient switched the invoice to EUR before paying
         var (id, patientEmail) = await AddCompletedAppointmentAsync();
         var patient = await _factory.GetAuthenticatedClientAsync(patientEmail, PatientPassword);
+        Assert.Equal(HttpStatusCode.NoContent, (await ChangeCurrencyAsync(patient, id, "EUR")).StatusCode);
 
         // 50 / 1.95583 = 25.5646... -> 25.56, rounded like in the currency converter
         var expectedEur = Math.Round(50m / ExchangeRateEntity.EurRateToBam, 2, MidpointRounding.AwayFromZero);
@@ -196,7 +204,7 @@ public class InvoicePaymentIntegrationTests
         // Act
         var response = await PayAsync(patient, id, "EUR");
 
-        // Assert
+        // Assert: the payment has the amount and rate that were locked on the invoice
         Assert.Equal(HttpStatusCode.Created, response.StatusCode);
 
         var invoice = await patient.GetFromJsonAsync<GetAppointmentInvoiceQueryDto>(InvoiceUrl(id));
@@ -204,8 +212,10 @@ public class InvoicePaymentIntegrationTests
         Assert.Equal("EUR", invoice.Payment!.CurrencyCode);
         Assert.Equal(expectedEur, invoice.Payment.Amount);
         Assert.Equal(25.56m, invoice.Payment.Amount);
+        Assert.Equal(invoice.AmountInCurrency, invoice.Payment.Amount);
         Assert.Equal(50m, invoice.Payment.AmountBam);
         Assert.Equal(ExchangeRateEntity.EurRateToBam, invoice.Payment.RateToBam);
+        Assert.Equal(invoice.RateValidFromUtc, invoice.Payment.RateValidFromUtc);
         Assert.NotNull(invoice.Payment.RateValidFromUtc);
     }
 
@@ -273,5 +283,133 @@ public class InvoicePaymentIntegrationTests
 
         // Assert
         Assert.Equal(HttpStatusCode.NotFound, response.StatusCode);
+    }
+
+
+    // ===== #23: currency of the invoice =====
+
+    [Fact]
+    public async Task NewInvoice_IsInBam_WithRateOne()
+    {
+        // Arrange + Act: completing the visit creates the invoice
+        var (id, patientEmail) = await AddCompletedAppointmentAsync();
+        var patient = await _factory.GetAuthenticatedClientAsync(patientEmail, PatientPassword);
+
+        // Assert
+        var invoice = await patient.GetFromJsonAsync<GetAppointmentInvoiceQueryDto>(InvoiceUrl(id));
+        Assert.Equal("BAM", invoice!.CurrencyCode);
+        Assert.Equal(invoice.TotalBam, invoice.AmountInCurrency);
+        Assert.Equal(1m, invoice.RateToBam);
+        Assert.Null(invoice.RateValidFromUtc);
+    }
+
+    [Fact]
+    public async Task ChangeCurrency_ToEur_SavesAmountAndRate()
+    {
+        // Arrange
+        var (id, patientEmail) = await AddCompletedAppointmentAsync();
+        var patient = await _factory.GetAuthenticatedClientAsync(patientEmail, PatientPassword);
+
+        // Act
+        var response = await ChangeCurrencyAsync(patient, id, "EUR");
+
+        // Assert: amount and rate are on the invoice, and it is still unpaid
+        Assert.Equal(HttpStatusCode.NoContent, response.StatusCode);
+
+        var invoice = await patient.GetFromJsonAsync<GetAppointmentInvoiceQueryDto>(InvoiceUrl(id));
+        Assert.Equal("EUR", invoice!.CurrencyCode);
+        Assert.Equal(25.56m, invoice.AmountInCurrency);
+        Assert.Equal(ExchangeRateEntity.EurRateToBam, invoice.RateToBam);
+        Assert.NotNull(invoice.RateValidFromUtc);
+        Assert.Equal(50m, invoice.TotalBam);
+        Assert.Equal(InvoiceStatus.Unpaid, invoice.Status);
+        Assert.Null(invoice.Payment);
+    }
+
+    [Fact]
+    public async Task ChangeCurrency_BackToBam_AmountIsTotalAndRateOne()
+    {
+        // Arrange: first switched to EUR
+        var (id, patientEmail) = await AddCompletedAppointmentAsync();
+        var patient = await _factory.GetAuthenticatedClientAsync(patientEmail, PatientPassword);
+        Assert.Equal(HttpStatusCode.NoContent, (await ChangeCurrencyAsync(patient, id, "EUR")).StatusCode);
+
+        // Act
+        var response = await ChangeCurrencyAsync(patient, id, "BAM");
+
+        // Assert: the same values as a new invoice
+        Assert.Equal(HttpStatusCode.NoContent, response.StatusCode);
+
+        var invoice = await patient.GetFromJsonAsync<GetAppointmentInvoiceQueryDto>(InvoiceUrl(id));
+        Assert.Equal("BAM", invoice!.CurrencyCode);
+        Assert.Equal(invoice.TotalBam, invoice.AmountInCurrency);
+        Assert.Equal(1m, invoice.RateToBam);
+        Assert.Null(invoice.RateValidFromUtc);
+    }
+
+    [Fact]
+    public async Task ChangeCurrency_PaidInvoice_Returns409()
+    {
+        // Arrange: already paid in KM
+        var (id, patientEmail) = await AddCompletedAppointmentAsync();
+        var patient = await _factory.GetAuthenticatedClientAsync(patientEmail, PatientPassword);
+        Assert.Equal(HttpStatusCode.Created, (await PayAsync(patient, id, "BAM")).StatusCode);
+
+        // Act
+        var response = await ChangeCurrencyAsync(patient, id, "EUR");
+
+        // Assert: the invoice keeps the currency it was paid in
+        Assert.Equal(HttpStatusCode.Conflict, response.StatusCode);
+        var invoice = await patient.GetFromJsonAsync<GetAppointmentInvoiceQueryDto>(InvoiceUrl(id));
+        Assert.Equal("BAM", invoice!.CurrencyCode);
+    }
+
+    [Fact]
+    public async Task ChangeCurrency_OtherPatientsInvoice_Returns404()
+    {
+        // Arrange: the invoice belongs to patient A, patient B tries to change it
+        var (id, ownerEmail) = await AddCompletedAppointmentAsync();
+        var otherEmail = await RegisterPatientAsync();
+        var other = await _factory.GetAuthenticatedClientAsync(otherEmail, PatientPassword);
+
+        // Act
+        var response = await ChangeCurrencyAsync(other, id, "EUR");
+
+        // Assert: 404 and the owner's invoice is unchanged
+        Assert.Equal(HttpStatusCode.NotFound, response.StatusCode);
+        var owner = await _factory.GetAuthenticatedClientAsync(ownerEmail, PatientPassword);
+        var invoice = await owner.GetFromJsonAsync<GetAppointmentInvoiceQueryDto>(InvoiceUrl(id));
+        Assert.Equal("BAM", invoice!.CurrencyCode);
+    }
+
+    [Fact]
+    public async Task ChangeCurrency_UnsupportedCurrency_Returns400()
+    {
+        // Arrange: USD exists in the database and has a rate, but is not in Clinic:PaymentCurrencies
+        var (id, patientEmail) = await AddCompletedAppointmentAsync();
+        var patient = await _factory.GetAuthenticatedClientAsync(patientEmail, PatientPassword);
+
+        // Act
+        var response = await ChangeCurrencyAsync(patient, id, "USD");
+
+        // Assert
+        Assert.Equal(HttpStatusCode.BadRequest, response.StatusCode);
+    }
+
+    [Fact]
+    public async Task Pay_DifferentCurrencyThanInvoice_Returns409()
+    {
+        // Arrange: the invoice is in KM, but the client still shows EUR (e.g. changed in another tab)
+        var (id, patientEmail) = await AddCompletedAppointmentAsync();
+        var patient = await _factory.GetAuthenticatedClientAsync(patientEmail, PatientPassword);
+
+        // Act
+        var response = await PayAsync(patient, id, "EUR");
+
+        // Assert: nothing is paid
+        Assert.Equal(HttpStatusCode.Conflict, response.StatusCode);
+        var invoice = await patient.GetFromJsonAsync<GetAppointmentInvoiceQueryDto>(InvoiceUrl(id));
+        Assert.Equal(InvoiceStatus.Unpaid, invoice!.Status);
+        Assert.Null(invoice.Payment);
     }
 }
