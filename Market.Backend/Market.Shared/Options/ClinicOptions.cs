@@ -27,4 +27,11 @@ public sealed class ClinicOptions
     /// </summary>
     [Range(1, 168)]
     public int CancellationMinHoursBefore { get; init; }
+
+    /// <summary>
+    /// Currencies a patient can pay an invoice in, e.g. ["BAM", "EUR"].
+    /// Each must exist and be enabled in the Currencies table.
+    /// </summary>
+    [MinLength(1)]
+    public string[] PaymentCurrencies { get; init; } = [];
 }

@@ -24,6 +24,9 @@ public sealed class GetAppointmentInvoiceQueryDto
 
     /// <summary>One item per procedure (AppointmentService row).</summary>
     public required IReadOnlyList<GetAppointmentInvoiceQueryItemDto> Items { get; init; }
+
+    /// <summary>Payment of the invoice. Null while the invoice is unpaid.</summary>
+    public required GetAppointmentInvoiceQueryPaymentDto? Payment { get; init; }
 }
 
 /// <summary>One item (procedure) on the invoice.</summary>
@@ -31,4 +34,18 @@ public sealed class GetAppointmentInvoiceQueryItemDto
 {
     public required string ServiceName { get; init; }
     public required decimal PriceBam { get; init; }
+}
+
+/// <summary>Payment of the invoice, as it was at the moment of payment. Times are UTC.</summary>
+
+public sealed class GetAppointmentInvoiceQueryPaymentDto
+{
+    public required string CurrencyCode { get; init; }
+    public required decimal Amount { get; init; }
+    public required decimal AmountBam { get; init; }
+    public required decimal RateToBam { get; init; }
+
+    /// <summary>From when the used rate was valid. Null for BAM.</summary>
+    public required DateTime? RateValidFromUtc { get; init; }
+    public required DateTime PaidAtUtc { get; init; }
 }

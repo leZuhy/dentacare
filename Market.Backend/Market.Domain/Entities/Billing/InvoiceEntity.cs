@@ -31,4 +31,5 @@ public sealed class InvoiceEntity : BaseEntity
     public decimal TotalBam { get; set; }
     public InvoiceStatus Status { get; set; }
     public DateTime IssuedAtUtc { get; set; }
+    public ICollection<PaymentEntity> Payments { get; set; } = new List<PaymentEntity>();
 }
