@@ -6,11 +6,8 @@ using System.Text;
 namespace Market.Application.Modules.Billing.Payments.Commands.Pay;
 
 public sealed class PayInvoiceCommandHandler(IAppDbContext ctx, IAppCurrentUser currentUser,
-    ICurrencyConverter currencyConverter, TimeProvider timeProvider) : IRequestHandler<PayInvoiceCommand, int>
+    TimeProvider timeProvider) : IRequestHandler<PayInvoiceCommand, int>
 {
-
-    private const string InvoiceCurrencyCode = "BAM";
-
     public async Task<int> Handle(PayInvoiceCommand request, CancellationToken ct)
     {
         var userId = currentUser.UserId ?? throw new MarketUnauthorizedException("Korisnik nije prijavljen.");
@@ -23,25 +20,25 @@ public sealed class PayInvoiceCommandHandler(IAppDbContext ctx, IAppCurrentUser 
             .FirstOrDefaultAsync(ct)
             ?? throw new MarketNotFoundException("Racun nije pronaden.");
 
-
         if (invoice.Status != InvoiceStatus.Unpaid)
             throw new MarketConflictException("Racun je vec placen ili otkazan.");
 
-        var nowUtc = timeProvider.GetUtcNow().UtcDateTime;
-        var conversion = await currencyConverter.ConvertAsync(
-            invoice.TotalBam, InvoiceCurrencyCode, request.CurrencyCode, nowUtc, ct);
+        // The currency in the body confirms what the patient saw.
+        // If it was changed in the meantime (e.g. in another tab), the patient must see the new amount first.
+        if (!string.Equals(request.CurrencyCode.Trim(), invoice.CurrencyCode, StringComparison.OrdinalIgnoreCase))
+            throw new MarketConflictException("Valuta je promijenjena, osvježite račun.");
 
+        // Amount and rate are copied from the invoice, where they were locked (#23)
         var payment = new PaymentEntity
         {
             Type = PaymentType.Payment,
-            CurrencyCode = conversion.To,
-            Amount = conversion.ConvertedAmount,
+            CurrencyCode = invoice.CurrencyCode,
+            Amount = invoice.AmountInCurrency,
             AmountBam = invoice.TotalBam,
-            RateToBam = conversion.ToRateToBase,
-            // BAM has no rate, so it has no "valid from" date either
-            RateValidFromUtc = conversion.From == conversion.To ? null : conversion.RateDateUtc,
+            RateToBam = invoice.RateToBam,
+            RateValidFromUtc = invoice.RateValidFromUtc,
             Provider = PaymentProvider.Simulated,
-            PaidAtUtc = nowUtc
+            PaidAtUtc = timeProvider.GetUtcNow().UtcDateTime
         };
 
         invoice.Payments.Add(payment);
@@ -50,7 +47,6 @@ public sealed class PayInvoiceCommandHandler(IAppDbContext ctx, IAppCurrentUser 
         try
         {
             await ctx.SaveChangesAsync(ct);
-
         }
         catch (DbUpdateException)
         {

@@ -2,6 +2,7 @@ import { Component, DestroyRef, inject, OnInit } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { DecimalPipe, Location } from '@angular/common';
 import { HttpErrorResponse } from '@angular/common/http';
+import { FormControl } from '@angular/forms';
 import { MatDialog } from '@angular/material/dialog';
 import { ActivatedRoute, Router } from '@angular/router';
 import { TranslateService } from '@ngx-translate/core';
@@ -79,8 +80,13 @@ export class MyAppointmentDetailsComponent extends BaseComponent implements OnIn
 
   /** must match Clinic:PaymentCurrencies in appsettings.json */
   readonly paymentCurrencies = environment.clinic.paymentCurrencies;
-  /** currency chosen for paying; the first one (BAM) by default */
-  selectedCurrency = this.paymentCurrencies[0];
+  /**
+   * Currency toggle. It always shows the INVOICE's currency (set in syncCurrencyControl);
+   * a click by the user sends PUT .../invoice/currency.
+   */
+  readonly currencyControl = new FormControl<string>(this.paymentCurrencies[0], { nonNullable: true });
+  /** true while PUT .../invoice/currency and the reload of the invoice are running */
+  isChangingCurrency = false;
   /** true while POST .../invoice/payment is running, so the invoice cannot be paid twice */
   isPaying = false;
 
@@ -149,6 +155,46 @@ export class MyAppointmentDetailsComponent extends BaseComponent implements OnIn
       .subscribe((invoice) => {
         this.invoice = invoice;
         this.isInvoiceLoading = false;
+        this.syncCurrencyControl();
+      });
+
+    // A click on another currency: PUT, then reload the invoice in the same chain,
+    // so "Pay" stays disabled until the new amount is shown.
+    this.currencyControl.valueChanges
+      .pipe(
+        filter((code) => !!this.invoice && code !== this.invoice.currencyCode),
+        tap(() => {
+          this.isChangingCurrency = true;
+          this.syncCurrencyControl();
+        }),
+        switchMap((code) => {
+          const appointmentId = this.invoice!.appointmentId;
+          return this.api.changeInvoiceCurrency(appointmentId, code).pipe(
+            switchMap(() => this.api.getInvoice(appointmentId)),
+            // inside switchMap: an error ends only this request, not the whole chain
+            catchError((err: HttpErrorResponse) => {
+              this.isChangingCurrency = false;
+              // the toggle goes back to the invoice's currency, not the clicked one
+              this.syncCurrencyControl();
+              if (err.status === 404) {
+                // the same state as when the invoice could not be loaded
+                this.invoice = null;
+                this.invoiceNotAvailable = true;
+              } else if (err.status !== 401 && err.status !== 403) {
+                // 409 (e.g. already paid), 400 and others: the server's message and a reload
+                this.toaster.error(getErrorMessage(err));
+                this.loadInvoice();
+              }
+              return EMPTY;
+            })
+          );
+        }),
+        takeUntilDestroyed(this.destroyRef)
+      )
+      .subscribe((invoice) => {
+        this.invoice = invoice;
+        this.isChangingCurrency = false;
+        this.syncCurrencyControl();
       });
 
     // paramMap (and not snapshot), so the page also reacts if only :id changes
@@ -189,24 +235,34 @@ export class MyAppointmentDetailsComponent extends BaseComponent implements OnIn
   /** Confirm dialog -> POST .../invoice/payment -> success message and invoice reload. */
   onPay(): void {
     const invoice = this.invoice;
-    if (!invoice || this.isPaying) {
+    if (!invoice || this.isPaying || this.isChangingCurrency) {
       return;
     }
-    const currencyCode = this.selectedCurrency;
+    // the invoice's currency: the server checks that it was not changed in the meantime (409)
+    const currencyCode = invoice.currencyCode;
+    const message =
+      currencyCode === 'BAM'
+        ? 'CLIENT.APPOINTMENTS.INVOICE.PAY_CONFIRM_MESSAGE'
+        : 'CLIENT.APPOINTMENTS.INVOICE.PAY_CONFIRM_MESSAGE_FOREIGN';
 
     this.dialogHelper
-      .confirm('CLIENT.APPOINTMENTS.INVOICE.PAY_CONFIRM_TITLE', 'CLIENT.APPOINTMENTS.INVOICE.PAY_CONFIRM_MESSAGE', {
-        amount: this.decimal.transform(invoice.totalBam, '1.2-2'),
-        currency: this.currencyLabel(currencyCode)
+      .confirm('CLIENT.APPOINTMENTS.INVOICE.PAY_CONFIRM_TITLE', message, {
+        amount: this.decimal.transform(invoice.amountInCurrency, '1.2-2'),
+        currency: this.currencyLabel(currencyCode),
+        amountBam: this.decimal.transform(invoice.totalBam, '1.2-2')
       })
       .pipe(
         filter((result) => result?.button === DialogButton.YES),
-        tap(() => (this.isPaying = true)),
+        tap(() => {
+          this.isPaying = true;
+          this.syncCurrencyControl();
+        }),
         switchMap(() =>
           this.api.payInvoice(invoice.appointmentId, currencyCode).pipe(
             // inside switchMap: an error ends only this request, not the whole chain
             catchError((err: HttpErrorResponse) => {
               this.isPaying = false;
+              this.syncCurrencyControl();
               if (err.status === 404) {
                 // the same state as when the invoice could not be loaded
                 this.invoice = null;
@@ -226,10 +282,26 @@ export class MyAppointmentDetailsComponent extends BaseComponent implements OnIn
       )
       .subscribe(() => {
         this.isPaying = false;
+        this.syncCurrencyControl();
         this.toaster.success(this.translate.instant('CLIENT.APPOINTMENTS.INVOICE.PAID_SUCCESS'));
         // the server is the source of truth: reload, so the card shows "Paid" and the payment
         this.loadInvoice();
       });
+  }
+
+  /**
+   * The toggle shows the invoice's currency and is disabled while a request is running.
+   * emitEvent: false, so these changes do not send a PUT (only a click by the user does).
+   */
+  private syncCurrencyControl(): void {
+    if (this.invoice) {
+      this.currencyControl.setValue(this.invoice.currencyCode, { emitEvent: false });
+    }
+    if (this.isPaying || this.isChangingCurrency) {
+      this.currencyControl.disable({ emitEvent: false });
+    } else {
+      this.currencyControl.enable({ emitEvent: false });
+    }
   }
 
   private resetInvoice(): void {

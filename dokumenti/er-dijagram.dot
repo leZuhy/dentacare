@@ -1,6 +1,6 @@
 digraph DentaCare {
   graph [rankdir=LR, splines=true, nodesep=0.45, ranksep=1.3, fontname="Inter", pad=0.4,
-         labelloc=t, label=<<FONT POINT-SIZE="26"><B>DentaCare – ER dijagram</B></FONT><BR/><FONT POINT-SIZE="18">zeleno: entiteti iz startera, plavo: novi, sivo: šifarnici</FONT><BR/><FONT POINT-SIZE="18">Svi entiteti nasljeđuju BaseEntity: Id, IsDeleted, CreatedAtUtc, ModifiedAtUtc</FONT><BR/><FONT POINT-SIZE="14">Podebljano: izmjene iz #17 (završetak posjete), #20 (račun), #21 (loyalty popust) i #22 (plaćanje)</FONT>>];
+         labelloc=t, label=<<FONT POINT-SIZE="26"><B>DentaCare – ER dijagram</B></FONT><BR/><FONT POINT-SIZE="18">zeleno: entiteti iz startera, plavo: novi, sivo: šifarnici</FONT><BR/><FONT POINT-SIZE="18">Svi entiteti nasljeđuju BaseEntity: Id, IsDeleted, CreatedAtUtc, ModifiedAtUtc</FONT><BR/><FONT POINT-SIZE="14">Podebljano: izmjene iz #17 (završetak posjete), #20 (račun), #21 (loyalty popust), #22 (plaćanje) i #23 (valuta računa)</FONT>>];
   node  [shape=plain, fontname="Inter", fontsize=11];
   edge  [fontname="Inter", fontsize=10, color="#444444", arrowsize=0.7];
 
@@ -61,7 +61,7 @@ digraph DentaCare {
 
   Invoice [label=<<TABLE BORDER="1" CELLBORDER="0" CELLSPACING="0" CELLPADDING="5" COLOR="#333333">
     <TR><TD BGCOLOR="#1565C0"><FONT COLOR="white"><B>Invoice</B></FONT></TD></TR>
-    <TR><TD ALIGN="LEFT" BALIGN="LEFT">PK Id<BR/>FK AppointmentId (unique)<BR/>SubtotalBam, DiscountBam, TotalBam<BR/><B>DiscountPercent</B><BR/><B>LoyaltyTierName (null)</B><BR/>Status (Unpaid/Paid/Refunded)<BR/><B>IssuedAtUtc</B></TD></TR></TABLE>>];
+    <TR><TD ALIGN="LEFT" BALIGN="LEFT">PK Id<BR/>FK AppointmentId (unique)<BR/>SubtotalBam, DiscountBam, TotalBam<BR/><B>DiscountPercent</B><BR/><B>LoyaltyTierName (null)</B><BR/><B>CurrencyCode (BAM/EUR), AmountInCurrency</B><BR/><B>RateToBam, RateValidFromUtc (null)</B><BR/><B>CurrencyChangedAtUtc (null)</B><BR/>Status (Unpaid/Paid/Refunded)<BR/><B>IssuedAtUtc</B></TD></TR></TABLE>>];
 
   Payment [label=<<TABLE BORDER="1" CELLBORDER="0" CELLSPACING="0" CELLPADDING="5" COLOR="#333333">
     <TR><TD BGCOLOR="#1565C0"><FONT COLOR="white"><B>Payment</B></FONT></TD></TR>

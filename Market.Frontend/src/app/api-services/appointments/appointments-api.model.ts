@@ -158,7 +158,7 @@ export type InvoiceStatus = 'Unpaid' | 'Paid';
 /**
  * Response of GET api/appointments/{id}/invoice
  * Corresponds to: GetAppointmentInvoiceQueryDto.cs
- * All amounts are in KM.
+ * Amounts ending with "Bam" are in KM; amountInCurrency is in currencyCode.
  */
 export interface GetAppointmentInvoiceQueryDto {
   id: number;
@@ -176,6 +176,14 @@ export interface GetAppointmentInvoiceQueryDto {
   loyaltyTierName: string | null;
   /** subtotalBam - discountBam */
   totalBam: number;
+  /** currency of the invoice: "BAM" (new invoice) or the one the patient chose ("EUR") */
+  currencyCode: string;
+  /** totalBam in currencyCode, locked when the currency was chosen (= totalBam for BAM) */
+  amountInCurrency: number;
+  /** how many KM one unit of currencyCode is worth (EUR 1.95583, BAM 1) */
+  rateToBam: number;
+  /** UTC, from when the locked rate is valid; null for BAM */
+  rateValidFromUtc: string | null;
   /** one row = one procedure (the same service can appear more than once); the first is the booked one */
   items: GetAppointmentInvoiceQueryItemDto[];
   /** null while the invoice is Unpaid */
@@ -215,9 +223,18 @@ export interface GetAppointmentInvoiceQueryPaymentDto {
 /**
  * Body of POST api/appointments/{id}/invoice/payment
  * Corresponds to: PayInvoiceCommand.cs
- * Only the currency: the server calculates the amount from the invoice.
+ * Only the currency, as a confirmation: the server copies the amount and rate from the invoice.
  */
 export interface PayInvoiceCommand {
+  /** must be the invoice's currencyCode (otherwise 409) */
+  currencyCode: string;
+}
+
+/**
+ * Body of PUT api/appointments/{id}/invoice/currency
+ * Corresponds to: ChangeInvoiceCurrencyCommand.cs
+ */
+export interface ChangeInvoiceCurrencyCommand {
   /** one of environment.clinic.paymentCurrencies */
   currencyCode: string;
 }

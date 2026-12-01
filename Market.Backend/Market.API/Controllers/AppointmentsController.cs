@@ -6,13 +6,14 @@ using Market.Application.Modules.Appointments.Queries.GetMyById;
 using Market.Application.Modules.Appointments.Queries.ListMy;
 using Market.Application.Modules.Appointments.Queries.GetDentistSchedule;
 using Market.Application.Modules.Appointments.Queries.ListRescheduleFreeSlots;
+using Market.Application.Modules.Billing.Invoices.Queries.GetAppointmentInvoice;
 using Market.Application.Modules.Billing.Payments.Commands.Pay;
 using Market.Shared.Constants;
 using Market.Shared.Dtos;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
 using static System.Net.Mime.MediaTypeNames;
-using Market.Application.Modules.Billing.Invoices.Queries.GetAppointmentInvoice;
+using Market.Application.Modules.Billing.Invoices.Commands.ChangeCurrency;
 
 namespace Market.API.Controllers;
 
@@ -157,6 +158,25 @@ public sealed class AppointmentsController(ISender sender) : ControllerBase
     public async Task<ActionResult<GetAppointmentInvoiceQueryDto>> GetInvoice(int id, CancellationToken ct)
     {
         return await sender.Send(new GetAppointmentInvoiceQuery { AppointmentId = id }, ct);
+    }
+
+    /// <summary>
+    /// The logged-in patient changes the currency of the unpaid invoice of own appointment.
+    /// The server converts the total and locks the amount and rate on the invoice.
+    /// </summary>
+    [HttpPut("{id:int}/invoice/currency")]
+    [Authorize(Policy = PolicyNames.Patient)]
+    [ProducesResponseType(StatusCodes.Status204NoContent)]
+    [ProducesResponseType(typeof(ErrorDto), StatusCodes.Status400BadRequest)]
+    [ProducesResponseType(StatusCodes.Status401Unauthorized)]
+    [ProducesResponseType(StatusCodes.Status403Forbidden)]
+    [ProducesResponseType(typeof(ErrorDto),StatusCodes.Status404NotFound)]
+    [ProducesResponseType(typeof(ErrorDto), StatusCodes.Status409Conflict)]
+    public async Task<IActionResult> ChangeInvoiceCurrency(int id, [FromBody] ChangeInvoiceCurrencyCommand command, CancellationToken ct)
+    {
+        command.AppointmentId = id;
+        await sender.Send(command, ct);
+        return NoContent();
     }
 
     /// <summary>

@@ -224,13 +224,32 @@
               <dd class="total">{{ invoice.totalBam | number: '1.2-2' }} KM</dd>
             </dl>
 
-            <!-- Unpaid: choose the currency and pay. The amount in EUR is calculated by the server. -->
+            <!-- Unpaid: amount due in the invoice's currency (locked by the server), currency choice and pay -->
             @if (invoice.status === 'Unpaid') {
+              <dl class="invoice-totals amount-due">
+                <dt class="total">{{ 'CLIENT.APPOINTMENTS.INVOICE.AMOUNT_DUE' | translate }}</dt>
+                <dd class="total">
+                  {{ invoice.amountInCurrency | number: '1.2-2' }} {{ currencyLabel(invoice.currencyCode) }}
+                  @if (invoice.currencyCode !== 'BAM') {
+                    <span class="muted">({{ invoice.totalBam | number: '1.2-2' }} KM)</span>
+                  }
+                </dd>
+
+                @if (invoice.currencyCode !== 'BAM') {
+                  <dt>{{ 'CLIENT.APPOINTMENTS.INVOICE.RATE' | translate }}</dt>
+                  <dd>
+                    1 {{ invoice.currencyCode }} = {{ invoice.rateToBam | number: '1.2-6' }} KM,
+                    {{ 'CLIENT.APPOINTMENTS.INVOICE.RATE_VALID_FROM' | translate: {
+                         date: (invoice.rateValidFromUtc | clinicTime: 'date')
+                       } }}
+                  </dd>
+                }
+              </dl>
+
               <div class="pay-row">
+                <!-- disabled through currencyControl (syncCurrencyControl), not [disabled] -->
                 <mat-button-toggle-group
-                  [value]="selectedCurrency"
-                  (change)="selectedCurrency = $event.value"
-                  [disabled]="isPaying"
+                  [formControl]="currencyControl"
                   [attr.aria-label]="'CLIENT.APPOINTMENTS.INVOICE.CURRENCY_LABEL' | translate"
                   hideSingleSelectionIndicator
                 >
@@ -239,7 +258,12 @@
                   }
                 </mat-button-toggle-group>
 
-                <button mat-flat-button type="button" [disabled]="isPaying" (click)="onPay()">
+                <button
+                  mat-flat-button
+                  type="button"
+                  [disabled]="isPaying || isChangingCurrency"
+                  (click)="onPay()"
+                >
                   <mat-icon>payments</mat-icon>
                   {{ 'CLIENT.APPOINTMENTS.INVOICE.PAY' | translate }}
                 </button>

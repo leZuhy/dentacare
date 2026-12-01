@@ -33,6 +33,10 @@ public sealed class GetAppointmentInvoiceQueryHandler(IAppDbContext ctx,
                 DiscountPercent = x.DiscountPercent,
                 LoyaltyTierName = x.LoyaltyTierName,
                 TotalBam = x.TotalBam,
+                CurrencyCode = x.CurrencyCode,
+                AmountInCurrency = x.AmountInCurrency,
+                RateToBam = x.RateToBam,
+                RateValidFromUtc = x.RateValidFromUtc,
                 Items = x.Appointment.Services
                     .OrderBy(s => s.Id)
                     .Select(s => new GetAppointmentInvoiceQueryItemDto

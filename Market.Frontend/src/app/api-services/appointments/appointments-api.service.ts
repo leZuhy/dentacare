@@ -7,6 +7,7 @@ import {
   CompleteAppointmentCommand,
   CreateAppointmentCommand,
   CreateAppointmentCommandDto,
+  ChangeInvoiceCurrencyCommand,
   GetAppointmentInvoiceQueryDto,
   GetDentistScheduleQueryDto,
   GetDentistScheduleRequest,
@@ -67,14 +68,29 @@ export class AppointmentsApiService {
 
   /**
    * POST api/appointments/{id}/invoice/payment -> 201 + { id } of the payment (Patient only).
-   * id is the APPOINTMENT id. Only the currency is sent; the server calculates the amount.
+   * id is the APPOINTMENT id. The currency only confirms the invoice's currency;
+   * the server copies the amount and rate from the invoice.
    * 400 when the currency is empty or not allowed (Clinic:PaymentCurrencies).
    * 404 when the appointment does not exist, belongs to someone else, or has no invoice.
-   * 409 when the invoice is already paid (also on a double click).
+   * 409 when the invoice is already paid (also on a double click)
+   * or when the currency is not the invoice's currency (changed in the meantime).
    */
   payInvoice(appointmentId: number, currencyCode: string): Observable<CreatedResponse> {
     const payload: PayInvoiceCommand = { currencyCode };
     return this.http.post<CreatedResponse>(`${this.baseUrl}/${appointmentId}/invoice/payment`, payload);
+  }
+
+  /**
+   * PUT api/appointments/{id}/invoice/currency -> 204 (Patient only).
+   * id is the APPOINTMENT id. The server converts totalBam at today's rate
+   * and locks the amount and the rate on the invoice.
+   * 400 when the currency is empty or not allowed (Clinic:PaymentCurrencies).
+   * 404 when the appointment does not exist, belongs to someone else, or has no invoice.
+   * 409 when the invoice is not Unpaid.
+   */
+  changeInvoiceCurrency(appointmentId: number, currencyCode: string): Observable<void> {
+    const payload: ChangeInvoiceCurrencyCommand = { currencyCode };
+    return this.http.put<void>(`${this.baseUrl}/${appointmentId}/invoice/currency`, payload);
   }
 
   /**
