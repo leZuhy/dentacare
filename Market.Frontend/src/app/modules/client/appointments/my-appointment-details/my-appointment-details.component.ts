@@ -1,6 +1,6 @@
 import { Component, DestroyRef, inject, OnInit } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
-import { Location } from '@angular/common';
+import { DecimalPipe, Location } from '@angular/common';
 import { HttpErrorResponse } from '@angular/common/http';
 import { MatDialog } from '@angular/material/dialog';
 import { ActivatedRoute, Router } from '@angular/router';
@@ -38,9 +38,9 @@ const LIST_URL = '/client/appointments';
   standalone: false,
   templateUrl: './my-appointment-details.component.html',
   styleUrl: './my-appointment-details.component.scss',
-  // the pipe is also needed in TypeScript (text of the confirm dialog), so it is provided here
-  // and injected like a service; this instance lives only as long as this component
-  providers: [ClinicTimePipe]
+  // the pipes are also needed in TypeScript (text of the confirm dialogs), so they are provided
+  // here and injected like a service; these instances live only as long as this component
+  providers: [ClinicTimePipe, DecimalPipe]
 })
 export class MyAppointmentDetailsComponent extends BaseComponent implements OnInit {
   private api = inject(AppointmentsApiService);
@@ -52,6 +52,7 @@ export class MyAppointmentDetailsComponent extends BaseComponent implements OnIn
   private toaster = inject(ToasterService);
   private translate = inject(TranslateService);
   private clinicTime = inject(ClinicTimePipe);
+  private decimal = inject(DecimalPipe);
   private dialog = inject(MatDialog);
 
   appointment: GetMyAppointmentByIdQueryDto | null = null;
@@ -75,6 +76,13 @@ export class MyAppointmentDetailsComponent extends BaseComponent implements OnIn
   invoiceErrorMessage: string | null = null;
   /** columns of the invoice items table */
   readonly invoiceColumns = ['serviceName', 'priceBam'];
+
+  /** must match Clinic:PaymentCurrencies in appsettings.json */
+  readonly paymentCurrencies = environment.clinic.paymentCurrencies;
+  /** currency chosen for paying; the first one (BAM) by default */
+  selectedCurrency = this.paymentCurrencies[0];
+  /** true while POST .../invoice/payment is running, so the invoice cannot be paid twice */
+  isPaying = false;
 
   private id: number | null = null;
   /** every next() = "load the appointment this.id" (also used by "Try again") */
@@ -168,6 +176,60 @@ export class MyAppointmentDetailsComponent extends BaseComponent implements OnIn
     if (this.appointment) {
       this.loadInvoice$.next(this.appointment.id);
     }
+  }
+
+  /** "BAM" -> "KM", "EUR" -> "EUR"; a currency without a translation is shown as its code. */
+  currencyLabel(code: string): string {
+    const key = `CLIENT.APPOINTMENTS.INVOICE.CURRENCY.${code}`;
+    const label = this.translate.instant(key);
+    // instant() returns the key itself when there is no translation
+    return label === key ? code : label;
+  }
+
+  /** Confirm dialog -> POST .../invoice/payment -> success message and invoice reload. */
+  onPay(): void {
+    const invoice = this.invoice;
+    if (!invoice || this.isPaying) {
+      return;
+    }
+    const currencyCode = this.selectedCurrency;
+
+    this.dialogHelper
+      .confirm('CLIENT.APPOINTMENTS.INVOICE.PAY_CONFIRM_TITLE', 'CLIENT.APPOINTMENTS.INVOICE.PAY_CONFIRM_MESSAGE', {
+        amount: this.decimal.transform(invoice.totalBam, '1.2-2'),
+        currency: this.currencyLabel(currencyCode)
+      })
+      .pipe(
+        filter((result) => result?.button === DialogButton.YES),
+        tap(() => (this.isPaying = true)),
+        switchMap(() =>
+          this.api.payInvoice(invoice.appointmentId, currencyCode).pipe(
+            // inside switchMap: an error ends only this request, not the whole chain
+            catchError((err: HttpErrorResponse) => {
+              this.isPaying = false;
+              if (err.status === 404) {
+                // the same state as when the invoice could not be loaded
+                this.invoice = null;
+                this.invoiceNotAvailable = true;
+              } else if (err.status === 409) {
+                // probably already paid (e.g. in another tab): show the server's message and reload
+                this.toaster.error(getErrorMessage(err));
+                this.loadInvoice();
+              } else if (err.status !== 401 && err.status !== 403) {
+                this.toaster.error(getErrorMessage(err));
+              }
+              return EMPTY;
+            })
+          )
+        ),
+        takeUntilDestroyed(this.destroyRef)
+      )
+      .subscribe(() => {
+        this.isPaying = false;
+        this.toaster.success(this.translate.instant('CLIENT.APPOINTMENTS.INVOICE.PAID_SUCCESS'));
+        // the server is the source of truth: reload, so the card shows "Paid" and the payment
+        this.loadInvoice();
+      });
   }
 
   private resetInvoice(): void {

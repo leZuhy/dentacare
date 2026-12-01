@@ -6,6 +6,7 @@ using Market.Application.Modules.Appointments.Queries.GetMyById;
 using Market.Application.Modules.Appointments.Queries.ListMy;
 using Market.Application.Modules.Appointments.Queries.GetDentistSchedule;
 using Market.Application.Modules.Appointments.Queries.ListRescheduleFreeSlots;
+using Market.Application.Modules.Billing.Payments.Commands.Pay;
 using Market.Shared.Constants;
 using Market.Shared.Dtos;
 using Microsoft.AspNetCore.Http;
@@ -156,5 +157,23 @@ public sealed class AppointmentsController(ISender sender) : ControllerBase
     public async Task<ActionResult<GetAppointmentInvoiceQueryDto>> GetInvoice(int id, CancellationToken ct)
     {
         return await sender.Send(new GetAppointmentInvoiceQuery { AppointmentId = id }, ct);
+    }
+
+    /// <summary>
+    /// The logged-in patient pays the invoice of own completed appointment in KM or EUR (simulated).
+    /// </summary>
+    [HttpPost("{id:int}/invoice/payment")]
+    [Authorize(Policy = PolicyNames.Patient)]
+    [ProducesResponseType(StatusCodes.Status201Created)]
+    [ProducesResponseType(typeof(ErrorDto), StatusCodes.Status400BadRequest)]
+    [ProducesResponseType(StatusCodes.Status401Unauthorized)]
+    [ProducesResponseType(StatusCodes.Status403Forbidden)]
+    [ProducesResponseType(typeof(ErrorDto), StatusCodes.Status404NotFound)]
+    [ProducesResponseType(typeof(ErrorDto), StatusCodes.Status409Conflict)]
+    public async Task<ActionResult<int>> PayInvoice(int id, [FromBody] PayInvoiceCommand command, CancellationToken ct)
+    {
+        command.AppointmentId = id;
+        var paymentId = await sender.Send(command, ct);
+        return StatusCode(StatusCodes.Status201Created, new { id = paymentId });
     }
 }

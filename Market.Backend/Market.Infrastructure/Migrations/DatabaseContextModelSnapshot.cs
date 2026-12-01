@@ -206,6 +206,69 @@ namespace Market.Infrastructure.Migrations
                     b.ToTable("Invoices", (string)null);
                 });
 
+            modelBuilder.Entity("Market.Domain.Entities.Billing.PaymentEntity", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<decimal>("Amount")
+                        .HasPrecision(10, 2)
+                        .HasColumnType("decimal(10,2)");
+
+                    b.Property<decimal>("AmountBam")
+                        .HasPrecision(10, 2)
+                        .HasColumnType("decimal(10,2)");
+
+                    b.Property<DateTime>("CreatedAtUtc")
+                        .HasColumnType("datetime2");
+
+                    b.Property<string>("CurrencyCode")
+                        .IsRequired()
+                        .HasMaxLength(3)
+                        .HasColumnType("nchar(3)")
+                        .IsFixedLength();
+
+                    b.Property<int>("InvoiceId")
+                        .HasColumnType("int");
+
+                    b.Property<bool>("IsDeleted")
+                        .HasColumnType("bit");
+
+                    b.Property<DateTime?>("ModifiedAtUtc")
+                        .HasColumnType("datetime2");
+
+                    b.Property<DateTime>("PaidAtUtc")
+                        .HasColumnType("datetime2");
+
+                    b.Property<int>("Provider")
+                        .HasColumnType("int");
+
+                    b.Property<string>("ProviderReference")
+                        .HasMaxLength(255)
+                        .HasColumnType("nvarchar(255)");
+
+                    b.Property<decimal>("RateToBam")
+                        .HasPrecision(18, 6)
+                        .HasColumnType("decimal(18,6)");
+
+                    b.Property<DateTime?>("RateValidFromUtc")
+                        .HasColumnType("datetime2");
+
+                    b.Property<int>("Type")
+                        .HasColumnType("int");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("InvoiceId")
+                        .IsUnique()
+                        .HasFilter("[Type] = 1 AND [IsDeleted] = 0");
+
+                    b.ToTable("Payments", (string)null);
+                });
+
             modelBuilder.Entity("Market.Domain.Entities.Catalog.DentalServiceEntity", b =>
                 {
                     b.Property<int>("Id")
@@ -1047,6 +1110,17 @@ namespace Market.Infrastructure.Migrations
                     b.Navigation("Appointment");
                 });
 
+            modelBuilder.Entity("Market.Domain.Entities.Billing.PaymentEntity", b =>
+                {
+                    b.HasOne("Market.Domain.Entities.Billing.InvoiceEntity", "Invoice")
+                        .WithMany("Payments")
+                        .HasForeignKey("InvoiceId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.Navigation("Invoice");
+                });
+
             modelBuilder.Entity("Market.Domain.Entities.Catalog.DentalServiceEntity", b =>
                 {
                     b.HasOne("Market.Domain.Entities.Catalog.ServiceCategoryEntity", "Category")
@@ -1158,6 +1232,11 @@ namespace Market.Infrastructure.Migrations
                     b.Navigation("MedicalRecord");
 
                     b.Navigation("Services");
+                });
+
+            modelBuilder.Entity("Market.Domain.Entities.Billing.InvoiceEntity", b =>
+                {
+                    b.Navigation("Payments");
                 });
 
             modelBuilder.Entity("Market.Domain.Entities.Catalog.ServiceCategoryEntity", b =>

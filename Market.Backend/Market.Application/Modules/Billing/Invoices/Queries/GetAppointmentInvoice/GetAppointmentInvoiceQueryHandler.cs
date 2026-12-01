@@ -1,4 +1,5 @@
-﻿using System;
+﻿using Market.Domain.Entities.Billing;
+using System;
 using System.Collections.Generic;
 using System.Text;
 
@@ -39,7 +40,20 @@ public sealed class GetAppointmentInvoiceQueryHandler(IAppDbContext ctx,
                         PriceBam = s.PriceAtTimeBam,
                         ServiceName = s.DentalService.Name
                     })
-                    .ToList()
+                    .ToList(),
+
+                Payment = x.Payments
+                    .Where(p => p.Type == PaymentType.Payment)
+                    .Select(p => new GetAppointmentInvoiceQueryPaymentDto
+                    {
+                       CurrencyCode = p.CurrencyCode,
+                       Amount = p.Amount,
+                       AmountBam = p.AmountBam,
+                       RateToBam = p.RateToBam,
+                       RateValidFromUtc = p.RateValidFromUtc,
+                       PaidAtUtc = p.PaidAtUtc
+                    })
+                    .FirstOrDefault()
             })
             .FirstOrDefaultAsync(ct)
             ?? throw new MarketNotFoundException("Racun nije pronaden.");

@@ -1,0 +1,117 @@
+digraph DentaCare {
+  graph [rankdir=LR, splines=true, nodesep=0.45, ranksep=1.3, fontname="Inter", pad=0.4,
+         labelloc=t, label=<<FONT POINT-SIZE="26"><B>DentaCare – ER dijagram</B></FONT><BR/><FONT POINT-SIZE="18">zeleno: entiteti iz startera, plavo: novi, sivo: šifarnici</FONT><BR/><FONT POINT-SIZE="18">Svi entiteti nasljeđuju BaseEntity: Id, IsDeleted, CreatedAtUtc, ModifiedAtUtc</FONT><BR/><FONT POINT-SIZE="14">Podebljano: izmjene iz #17 (završetak posjete), #20 (račun), #21 (loyalty popust) i #22 (plaćanje)</FONT>>];
+  node  [shape=plain, fontname="Inter", fontsize=11];
+  edge  [fontname="Inter", fontsize=10, color="#444444", arrowsize=0.7];
+
+  // header colors
+  // new: #1565C0, starter: #2E7D32, sifarnik: #78909C
+
+  MarketUser [label=<<TABLE BORDER="1" CELLBORDER="0" CELLSPACING="0" CELLPADDING="5" COLOR="#333333">
+    <TR><TD BGCOLOR="#2E7D32"><FONT COLOR="white"><B>MarketUser (starter, izmijenjen)</B></FONT></TD></TR>
+    <TR><TD ALIGN="LEFT" BALIGN="LEFT">PK Id<BR/>Email, PasswordHash<BR/>Firstname, Lastname<BR/>Role (enum: Admin/Dentist/Patient)<BR/>IsEnabled, TokenVersion<BR/>Address, City</TD></TR></TABLE>>];
+
+  Specialization [label=<<TABLE BORDER="1" CELLBORDER="0" CELLSPACING="0" CELLPADDING="5" COLOR="#333333">
+    <TR><TD BGCOLOR="#78909C"><FONT COLOR="white"><B>Specialization (šifarnik)</B></FONT></TD></TR>
+    <TR><TD ALIGN="LEFT" BALIGN="LEFT">PK Id<BR/>Name</TD></TR></TABLE>>];
+
+  LoyaltyTier [label=<<TABLE BORDER="1" CELLBORDER="0" CELLSPACING="0" CELLPADDING="5" COLOR="#333333">
+    <TR><TD BGCOLOR="#1565C0"><FONT COLOR="white"><B>LoyaltyTier</B></FONT></TD></TR>
+    <TR><TD ALIGN="LEFT" BALIGN="LEFT">PK Id<BR/>Name (Bronze/Silver/Gold)<BR/>MinPoints<BR/>DiscountPercent</TD></TR></TABLE>>];
+
+  RefreshToken [label=<<TABLE BORDER="1" CELLBORDER="0" CELLSPACING="0" CELLPADDING="5" COLOR="#333333">
+    <TR><TD BGCOLOR="#2E7D32"><FONT COLOR="white"><B>RefreshToken (starter)</B></FONT></TD></TR>
+    <TR><TD ALIGN="LEFT" BALIGN="LEFT">PK Id<BR/>FK UserId<BR/>TokenHash, ExpiresAtUtc<BR/>IsRevoked, RevokedAtUtc<BR/>Fingerprint</TD></TR></TABLE>>];
+
+  PasswordResetToken [label=<<TABLE BORDER="1" CELLBORDER="0" CELLSPACING="0" CELLPADDING="5" COLOR="#333333">
+    <TR><TD BGCOLOR="#2E7D32"><FONT COLOR="white"><B>PasswordResetToken (starter)</B></FONT></TD></TR>
+    <TR><TD ALIGN="LEFT" BALIGN="LEFT">PK Id<BR/>FK UserId<BR/>TokenHash, ExpiresAtUtc<BR/>UsedAtUtc</TD></TR></TABLE>>];
+
+  ServiceCategory [label=<<TABLE BORDER="1" CELLBORDER="0" CELLSPACING="0" CELLPADDING="5" COLOR="#333333">
+    <TR><TD BGCOLOR="#78909C"><FONT COLOR="white"><B>ServiceCategory (šifarnik)</B></FONT></TD></TR>
+    <TR><TD ALIGN="LEFT" BALIGN="LEFT">PK Id<BR/>Name</TD></TR></TABLE>>];
+
+  Patient [label=<<TABLE BORDER="1" CELLBORDER="0" CELLSPACING="0" CELLPADDING="5" COLOR="#333333">
+    <TR><TD BGCOLOR="#1565C0"><FONT COLOR="white"><B>Patient</B></FONT></TD></TR>
+    <TR><TD ALIGN="LEFT" BALIGN="LEFT">PK Id<BR/>FK UserId (unique)<BR/>Phone, DateOfBirth</TD></TR></TABLE>>];
+
+  Dentist [label=<<TABLE BORDER="1" CELLBORDER="0" CELLSPACING="0" CELLPADDING="5" COLOR="#333333">
+    <TR><TD BGCOLOR="#1565C0"><FONT COLOR="white"><B>Dentist</B></FONT></TD></TR>
+    <TR><TD ALIGN="LEFT" BALIGN="LEFT">PK Id<BR/>FK UserId (unique)<BR/>FK SpecializationId<BR/>Bio<BR/>ScheduleVersion</TD></TR></TABLE>>];
+
+  LoyaltyAccount [label=<<TABLE BORDER="1" CELLBORDER="0" CELLSPACING="0" CELLPADDING="5" COLOR="#333333">
+    <TR><TD BGCOLOR="#1565C0"><FONT COLOR="white"><B>LoyaltyAccount</B></FONT></TD></TR>
+    <TR><TD ALIGN="LEFT" BALIGN="LEFT">PK Id<BR/>FK PatientId (unique)<BR/>FK TierId<BR/>PointsBalance, LifetimePoints</TD></TR></TABLE>>];
+
+  DentalService [label=<<TABLE BORDER="1" CELLBORDER="0" CELLSPACING="0" CELLPADDING="5" COLOR="#333333">
+    <TR><TD BGCOLOR="#1565C0"><FONT COLOR="white"><B>DentalService</B></FONT></TD></TR>
+    <TR><TD ALIGN="LEFT" BALIGN="LEFT">PK Id<BR/>FK CategoryId<BR/>Name, Description<BR/>PriceBam, DurationMinutes<BR/>IsActive</TD></TR></TABLE>>];
+
+  Appointment [label=<<TABLE BORDER="1" CELLBORDER="0" CELLSPACING="0" CELLPADDING="5" COLOR="#333333">
+    <TR><TD BGCOLOR="#1565C0"><FONT COLOR="white"><B>Appointment</B></FONT></TD></TR>
+    <TR><TD ALIGN="LEFT" BALIGN="LEFT">PK Id<BR/>FK PatientId<BR/>FK DentistId<BR/>StartUtc, EndUtc<BR/>Status (Scheduled/Cancelled/Completed)<BR/>CancelledAtUtc<BR/>FK CancelledByUserId (null)<BR/><B>CompletedAtUtc (null)</B></TD></TR></TABLE>>];
+
+  WorkingHours [label=<<TABLE BORDER="1" CELLBORDER="0" CELLSPACING="0" CELLPADDING="5" COLOR="#333333">
+    <TR><TD BGCOLOR="#1565C0"><FONT COLOR="white"><B>WorkingHours</B></FONT></TD></TR>
+    <TR><TD ALIGN="LEFT" BALIGN="LEFT">PK Id<BR/>FK DentistId<BR/>DayOfWeek<BR/>StartTime, EndTime</TD></TR></TABLE>>];
+
+  AppointmentService [label=<<TABLE BORDER="1" CELLBORDER="0" CELLSPACING="0" CELLPADDING="5" COLOR="#333333">
+    <TR><TD BGCOLOR="#1565C0"><FONT COLOR="white"><B>AppointmentService</B></FONT></TD></TR>
+    <TR><TD ALIGN="LEFT" BALIGN="LEFT">PK Id<BR/>FK AppointmentId<BR/>FK DentalServiceId<BR/>PriceAtTimeBam</TD></TR></TABLE>>];
+
+  Invoice [label=<<TABLE BORDER="1" CELLBORDER="0" CELLSPACING="0" CELLPADDING="5" COLOR="#333333">
+    <TR><TD BGCOLOR="#1565C0"><FONT COLOR="white"><B>Invoice</B></FONT></TD></TR>
+    <TR><TD ALIGN="LEFT" BALIGN="LEFT">PK Id<BR/>FK AppointmentId (unique)<BR/>SubtotalBam, DiscountBam, TotalBam<BR/><B>DiscountPercent</B><BR/><B>LoyaltyTierName (null)</B><BR/>Status (Unpaid/Paid/Refunded)<BR/><B>IssuedAtUtc</B></TD></TR></TABLE>>];
+
+  Payment [label=<<TABLE BORDER="1" CELLBORDER="0" CELLSPACING="0" CELLPADDING="5" COLOR="#333333">
+    <TR><TD BGCOLOR="#1565C0"><FONT COLOR="white"><B>Payment</B></FONT></TD></TR>
+    <TR><TD ALIGN="LEFT" BALIGN="LEFT">PK Id<BR/>FK InvoiceId<BR/><B>Type (Payment/Refund)</B><BR/><B>CurrencyCode (snapshot)</B><BR/><B>Amount, AmountBam</B><BR/><B>RateToBam</B><BR/><B>RateValidFromUtc (null), PaidAtUtc</B><BR/><B>Provider (Simulated/Stripe)</B><BR/><B>ProviderReference (null)</B><BR/><B>unique (InvoiceId) gdje Type = Payment</B></TD></TR></TABLE>>];
+
+  Currency [label=<<TABLE BORDER="1" CELLBORDER="0" CELLSPACING="0" CELLPADDING="5" COLOR="#333333">
+    <TR><TD BGCOLOR="#2E7D32"><FONT COLOR="white"><B>Currency (starter)</B></FONT></TD></TR>
+    <TR><TD ALIGN="LEFT" BALIGN="LEFT">PK Id<BR/>Code (BAM, EUR), Name, Symbol<BR/>DecimalPlaces, IsBase, IsEnabled</TD></TR></TABLE>>];
+
+  ExchangeRate [label=<<TABLE BORDER="1" CELLBORDER="0" CELLSPACING="0" CELLPADDING="5" COLOR="#333333">
+    <TR><TD BGCOLOR="#2E7D32"><FONT COLOR="white"><B>ExchangeRate (starter)</B></FONT></TD></TR>
+    <TR><TD ALIGN="LEFT" BALIGN="LEFT">PK Id<BR/>FK CurrencyId<BR/>RateToBase, ValidFromUtc<BR/>Source</TD></TR></TABLE>>];
+
+  MedicalRecord [label=<<TABLE BORDER="1" CELLBORDER="0" CELLSPACING="0" CELLPADDING="5" COLOR="#333333">
+    <TR><TD BGCOLOR="#1565C0"><FONT COLOR="white"><B>MedicalRecord</B></FONT></TD></TR>
+    <TR><TD ALIGN="LEFT" BALIGN="LEFT">PK Id<BR/>FK AppointmentId (unique)<BR/><B>Findings</B><BR/><B>Therapy (null)</B></TD></TR></TABLE>>];
+
+  Review [label=<<TABLE BORDER="1" CELLBORDER="0" CELLSPACING="0" CELLPADDING="5" COLOR="#333333">
+    <TR><TD BGCOLOR="#1565C0"><FONT COLOR="white"><B>Review</B></FONT></TD></TR>
+    <TR><TD ALIGN="LEFT" BALIGN="LEFT">PK Id<BR/>FK AppointmentId (unique)<BR/>Rating (1-5), Comment<BR/>(izmjena da, brisanje ne)</TD></TR></TABLE>>];
+
+  LoyaltyTransaction [label=<<TABLE BORDER="1" CELLBORDER="0" CELLSPACING="0" CELLPADDING="5" COLOR="#333333">
+    <TR><TD BGCOLOR="#1565C0"><FONT COLOR="white"><B>LoyaltyTransaction</B></FONT></TD></TR>
+    <TR><TD ALIGN="LEFT" BALIGN="LEFT">PK Id<BR/>FK LoyaltyAccountId<BR/>FK InvoiceId (null)<BR/>Points (+/-)<BR/>Type (Earned/Redeemed/Reversed)</TD></TR></TABLE>>];
+
+  { rank=same; MarketUser; Specialization; }
+  { rank=same; LoyaltyTier; RefreshToken; PasswordResetToken; ServiceCategory; Patient; Dentist; }
+  { rank=same; LoyaltyAccount; DentalService; Appointment; WorkingHours; }
+  { rank=same; AppointmentService; Invoice; Currency; MedicalRecord; Review; }
+  { rank=same; LoyaltyTransaction; Payment; ExchangeRate; }
+
+  MarketUser -> RefreshToken [label="1 : N"];
+  MarketUser -> PasswordResetToken [label="1 : N"];
+  MarketUser -> Patient [label="1 : 1"];
+  MarketUser -> Dentist [label="1 : 1"];
+  MarketUser -> Appointment [label="1 : N"];
+  Specialization -> Dentist [label="1 : N"];
+  LoyaltyTier -> LoyaltyAccount [label="1 : N"];
+  ServiceCategory -> DentalService [label="1 : N"];
+  Patient -> LoyaltyAccount [label="1 : 1"];
+  Patient -> Appointment [label="1 : N"];
+  Dentist -> Appointment [label="1 : N"];
+  Dentist -> WorkingHours [label="1 : N"];
+  DentalService -> AppointmentService [label="1 : N"];
+  Appointment -> AppointmentService [label="1 : N"];
+  Appointment -> Invoice [label="1 : 0..1"];
+  Appointment -> MedicalRecord [label="1 : 0..1"];
+  Appointment -> Review [label="1 : 0..1"];
+  LoyaltyAccount -> LoyaltyTransaction [label="1 : N"];
+  Invoice -> LoyaltyTransaction [label="1 : N"];
+  Invoice -> Payment [label="1 : N"];
+  Currency -> ExchangeRate [label="1 : N"];
+}
