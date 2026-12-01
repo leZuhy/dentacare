@@ -178,6 +178,13 @@
   }
 }
 
+// "Amount due" is separate from the calculation above it
+.amount-due {
+  margin-top: 16px;
+  padding-top: 16px;
+  border-top: 1px solid rgba(0, 0, 0, 0.12);
+}
+
 // currency choice and "Pay", on the right below the total; they wrap on a narrow screen
 .pay-row {
   display: flex;
