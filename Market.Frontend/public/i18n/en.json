@@ -293,7 +293,8 @@
         "PAYMENT_TITLE": "Paid",
         "PAID_AMOUNT": "Amount",
         "RATE": "Exchange rate",
-        "PAID_AT": "Paid on"
+        "PAID_AT": "Paid on",
+        "POINTS_AWARDED": "Loyalty points earned"
       }
     },
     "SCHEDULE": {

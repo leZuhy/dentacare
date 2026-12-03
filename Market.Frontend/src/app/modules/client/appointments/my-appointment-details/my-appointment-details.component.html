@@ -70,7 +70,10 @@
           @if (appointment.cancelledByRole) {
             <dt>{{ 'CLIENT.APPOINTMENTS.CANCELLED_BY_LABEL' | translate }}</dt>
             <dd>
-              {{ 'CLIENT.APPOINTMENTS.CANCELLED_BY.' + (appointment.cancelledByRole | uppercase) | translate }}
+              {{
+                'CLIENT.APPOINTMENTS.CANCELLED_BY.' + (appointment.cancelledByRole | uppercase)
+                  | translate
+              }}
             </dd>
           }
         </dl>
@@ -78,7 +81,9 @@
         <h3 class="section-title">{{ 'CLIENT.APPOINTMENTS.SERVICES' | translate }}</h3>
         <table mat-table [dataSource]="appointment.services" class="services-table">
           <ng-container matColumnDef="name">
-            <th mat-header-cell *matHeaderCellDef>{{ 'CLIENT.APPOINTMENTS.SERVICE' | translate }}</th>
+            <th mat-header-cell *matHeaderCellDef>
+              {{ 'CLIENT.APPOINTMENTS.SERVICE' | translate }}
+            </th>
             <td mat-cell *matCellDef="let service">{{ service.name }}</td>
             <td mat-footer-cell *matFooterCellDef>{{ 'CLIENT.APPOINTMENTS.TOTAL' | translate }}</td>
           </ng-container>
@@ -87,7 +92,9 @@
             <th mat-header-cell *matHeaderCellDef class="price-cell">
               {{ 'CLIENT.APPOINTMENTS.PRICE' | translate }}
             </th>
-            <td mat-cell *matCellDef="let service" class="price-cell">{{ service.priceAtTimeBam | money }}</td>
+            <td mat-cell *matCellDef="let service" class="price-cell">
+              {{ service.priceAtTimeBam | money }}
+            </td>
             <td mat-footer-cell *matFooterCellDef class="price-cell">
               {{ appointment.totalPriceBam | money }}
             </td>
@@ -132,12 +139,13 @@
 
           @if (isTooLateToCancel) {
             <p class="action-note">
-              {{ 'CLIENT.APPOINTMENTS.CANCEL_TOO_LATE' | translate: { hours: cancellationMinHours } }}
+              {{
+                'CLIENT.APPOINTMENTS.CANCEL_TOO_LATE' | translate: { hours: cancellationMinHours }
+              }}
             </p>
           }
         </mat-card-actions>
       }
-
     </mat-card>
 
     <!-- Invoice: only for a completed visit. Amounts are always in KM (not the header currency). -->
@@ -154,7 +162,9 @@
                   [class]="'invoice-' + (invoice.status | lowercase)"
                   disableRipple
                 >
-                  {{ 'CLIENT.APPOINTMENTS.INVOICE.STATUS.' + (invoice.status | uppercase) | translate }}
+                  {{
+                    'CLIENT.APPOINTMENTS.INVOICE.STATUS.' + (invoice.status | uppercase) | translate
+                  }}
                 </mat-chip>
               </mat-chip-set>
             </mat-card-subtitle>
@@ -169,7 +179,9 @@
               <span>{{ 'PUBLIC.CATALOG.LOADING' | translate }}</span>
             </div>
           } @else if (invoiceNotAvailable) {
-            <p class="invoice-note">{{ 'CLIENT.APPOINTMENTS.INVOICE.NOT_AVAILABLE' | translate }}</p>
+            <p class="invoice-note">
+              {{ 'CLIENT.APPOINTMENTS.INVOICE.NOT_AVAILABLE' | translate }}
+            </p>
           } @else if (invoiceErrorMessage) {
             <p class="invoice-note">{{ invoiceErrorMessage }}</p>
             <button mat-stroked-button type="button" (click)="loadInvoice()">
@@ -184,7 +196,9 @@
 
             <table mat-table [dataSource]="invoice.items" class="services-table">
               <ng-container matColumnDef="serviceName">
-                <th mat-header-cell *matHeaderCellDef>{{ 'CLIENT.APPOINTMENTS.SERVICE' | translate }}</th>
+                <th mat-header-cell *matHeaderCellDef>
+                  {{ 'CLIENT.APPOINTMENTS.SERVICE' | translate }}
+                </th>
                 <td mat-cell *matCellDef="let item">{{ item.serviceName }}</td>
               </ng-container>
 
@@ -209,10 +223,14 @@
               @if (invoice.discountBam > 0) {
                 <dt>
                   @if (invoice.loyaltyTierName) {
-                    {{ 'CLIENT.APPOINTMENTS.INVOICE.LOYALTY_DISCOUNT' | translate: {
-                         tier: invoice.loyaltyTierName,
-                         percent: (invoice.discountPercent | number: '1.0-2')
-                       } }}
+                    {{
+                      'CLIENT.APPOINTMENTS.INVOICE.LOYALTY_DISCOUNT'
+                        | translate
+                          : {
+                              tier: invoice.loyaltyTierName,
+                              percent: (invoice.discountPercent | number: '1.0-2'),
+                            }
+                    }}
                   } @else {
                     {{ 'CLIENT.APPOINTMENTS.INVOICE.DISCOUNT' | translate }}
                   }
@@ -229,7 +247,8 @@
               <dl class="invoice-totals amount-due">
                 <dt class="total">{{ 'CLIENT.APPOINTMENTS.INVOICE.AMOUNT_DUE' | translate }}</dt>
                 <dd class="total">
-                  {{ invoice.amountInCurrency | number: '1.2-2' }} {{ currencyLabel(invoice.currencyCode) }}
+                  {{ invoice.amountInCurrency | number: '1.2-2' }}
+                  {{ currencyLabel(invoice.currencyCode) }}
                   @if (invoice.currencyCode !== 'BAM') {
                     <span class="muted">({{ invoice.totalBam | number: '1.2-2' }} KM)</span>
                   }
@@ -239,9 +258,13 @@
                   <dt>{{ 'CLIENT.APPOINTMENTS.INVOICE.RATE' | translate }}</dt>
                   <dd>
                     1 {{ invoice.currencyCode }} = {{ invoice.rateToBam | number: '1.2-6' }} KM,
-                    {{ 'CLIENT.APPOINTMENTS.INVOICE.RATE_VALID_FROM' | translate: {
-                         date: (invoice.rateValidFromUtc | clinicTime: 'date')
-                       } }}
+                    {{
+                      'CLIENT.APPOINTMENTS.INVOICE.RATE_VALID_FROM'
+                        | translate
+                          : {
+                              date: (invoice.rateValidFromUtc | clinicTime: 'date'),
+                            }
+                    }}
                   </dd>
                 }
               </dl>
@@ -287,11 +310,16 @@
 
                 @if (payment.currencyCode !== 'BAM') {
                   <dt>{{ 'CLIENT.APPOINTMENTS.INVOICE.RATE' | translate }}</dt>
-                  <dd>1 {{ payment.currencyCode }} = {{ payment.rateToBam | number: '1.2-6' }} KM</dd>
+                  <dd>
+                    1 {{ payment.currencyCode }} = {{ payment.rateToBam | number: '1.2-6' }} KM
+                  </dd>
                 }
 
                 <dt>{{ 'CLIENT.APPOINTMENTS.INVOICE.PAID_AT' | translate }}</dt>
                 <dd>{{ payment.paidAtUtc | clinicTime: 'dateTime' }}</dd>
+
+                <dt>{{ 'CLIENT.APPOINTMENTS.INVOICE.POINTS_AWARDED' | translate }}</dt>
+                <dd>+{{ payment.pointsAwarded }}</dd>
               </dl>
             }
           }

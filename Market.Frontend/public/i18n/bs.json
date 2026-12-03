@@ -293,7 +293,8 @@
         "PAYMENT_TITLE": "Plaćeno",
         "PAID_AMOUNT": "Iznos",
         "RATE": "Kurs",
-        "PAID_AT": "Datum plaćanja"
+        "PAID_AT": "Datum plaćanja",
+        "POINTS_AWARDED": "Dobijeni loyalty bodovi"
       }
     },
     "SCHEDULE": {
