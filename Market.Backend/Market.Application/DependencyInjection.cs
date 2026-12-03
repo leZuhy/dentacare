@@ -1,5 +1,6 @@
 ﻿using Market.Application.Common.Behaviors;
 using Market.Application.Modules.Appointments.Common;
+using Market.Application.Modules.Loyalty.Common;
 using Microsoft.Extensions.DependencyInjection;
 using System.Reflection;
 
@@ -25,6 +26,9 @@ public static class DependencyInjection
 
         // Shared slot rules for booking and rescheduling (#58)
         services.AddScoped<AppointmentSlotChecker>();
+
+        // Loyalty points for a payment (#24), used by simulated and later Stripe payment
+        services.AddScoped<LoyaltyPointsService>();
 
         return services;
     }

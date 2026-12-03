@@ -263,6 +263,9 @@ namespace Market.Infrastructure.Migrations
                     b.Property<DateTime>("PaidAtUtc")
                         .HasColumnType("datetime2");
 
+                    b.Property<int>("PointsAwarded")
+                        .HasColumnType("int");
+
                     b.Property<int>("Provider")
                         .HasColumnType("int");
 

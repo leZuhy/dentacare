@@ -1,4 +1,5 @@
-﻿using Market.Domain.Entities.Billing;
+﻿using Market.Application.Modules.Loyalty.Common;
+using Market.Domain.Entities.Billing;
 using System;
 using System.Collections.Generic;
 using System.Text;
@@ -6,7 +7,7 @@ using System.Text;
 namespace Market.Application.Modules.Billing.Payments.Commands.Pay;
 
 public sealed class PayInvoiceCommandHandler(IAppDbContext ctx, IAppCurrentUser currentUser,
-    TimeProvider timeProvider) : IRequestHandler<PayInvoiceCommand, int>
+    TimeProvider timeProvider, LoyaltyPointsService loyaltyPointsService) : IRequestHandler<PayInvoiceCommand, int>
 {
     public async Task<int> Handle(PayInvoiceCommand request, CancellationToken ct)
     {
@@ -16,6 +17,7 @@ public sealed class PayInvoiceCommandHandler(IAppDbContext ctx, IAppCurrentUser 
         //    Somebody else's invoice, a missing appointment and an appointment without an invoice give the same 404.
         //    Tracked (no AsNoTracking), because the invoice is changed below.
         var invoice = await ctx.Invoices
+            .Include(x => x.Appointment)
             .Where(x => x.AppointmentId == request.AppointmentId && x.Appointment.Patient.UserId == userId)
             .FirstOrDefaultAsync(ct)
             ?? throw new MarketNotFoundException("Racun nije pronaden.");
@@ -43,6 +45,8 @@ public sealed class PayInvoiceCommandHandler(IAppDbContext ctx, IAppCurrentUser 
 
         invoice.Payments.Add(payment);
         invoice.Status = InvoiceStatus.Paid;
+
+        await loyaltyPointsService.AwardForPaymentAsync(invoice.Appointment.PatientId, payment, ct);
 
         try
         {

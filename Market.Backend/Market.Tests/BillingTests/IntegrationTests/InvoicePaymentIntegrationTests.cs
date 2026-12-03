@@ -101,9 +101,9 @@ public class InvoicePaymentIntegrationTests
     }
 
     /// <summary>A Scheduled appointment that started an hour ago, with the booked service at 50 KM.</summary>
-    private async Task<int> AddStartedAppointmentAsync(string patientEmail, int dentistId)
+    private async Task<int> AddStartedAppointmentAsync(string patientEmail, int dentistId, decimal priceBam = 50m)
     {
-        var serviceId = await AddServiceAsync();
+        var serviceId = await AddServiceAsync(priceBam);
 
         using var scope = _factory.Services.CreateScope();
         var db = scope.ServiceProvider.GetRequiredService<DatabaseContext>();
@@ -123,7 +123,7 @@ public class InvoicePaymentIntegrationTests
             Status = AppointmentStatus.Scheduled,
             Services = new List<AppointmentServiceEntity>
             {
-                new() { DentalServiceId = serviceId, PriceAtTimeBam = 50m }
+                new() { DentalServiceId = serviceId, PriceAtTimeBam = priceBam }
             }
         };
         db.Appointments.Add(appointment);
@@ -145,11 +145,11 @@ public class InvoicePaymentIntegrationTests
     }
 
     /// <summary>A completed appointment with an unpaid invoice of 50 KM. Returns its id and the patient's email.</summary>
-    private async Task<(int Id, string PatientEmail)> AddCompletedAppointmentAsync()
+    private async Task<(int Id, string PatientEmail)> AddCompletedAppointmentAsync(decimal priceAtBam = 50m)
     {
         var (dentistId, dentist) = await CreateDentistAsync();
         var patientEmail = await RegisterPatientAsync();
-        var id = await AddStartedAppointmentAsync(patientEmail, dentistId);
+        var id = await AddStartedAppointmentAsync(patientEmail, dentistId, priceAtBam);
         await CompleteAsync(dentist, id);
         return (id, patientEmail);
     }
@@ -162,6 +162,34 @@ public class InvoicePaymentIntegrationTests
     /// <summary>Sends the currency change request.</summary>
     private static Task<HttpResponseMessage> ChangeCurrencyAsync(HttpClient patient, int appointmentId, string currencyCode) =>
         patient.PutAsJsonAsync(CurrencyUrl(appointmentId), new { CurrencyCode = currencyCode });
+
+    /// <summary>Points and tier name of the patient's loyalty account, read from the database.</summary>
+    private async Task<(int PointsBalance, int LifetimePoints, string TierName)> GetLoyaltyAsync(string patientEmail)
+    {
+        using var scope = _factory.Services.CreateScope();
+        var db = scope.ServiceProvider.GetRequiredService<DatabaseContext>();
+
+        var account = await db.LoyaltyAccounts
+            .Where(a => a.Patient.User.Email == patientEmail)
+            .Select(a => new { a.PointsBalance, a.LifetimePoints, TierName = a.Tier.Name })
+            .SingleAsync();
+
+        return (account.PointsBalance, account.LifetimePoints, account.TierName);
+    }
+
+    /// <summary>Sets the patient's points directly in the database. The tier is not changed.</summary>
+    private async Task SetPointsAsync(string patientEmail, int points)
+    {
+        using var scope = _factory.Services.CreateScope();
+        var db = scope.ServiceProvider.GetRequiredService<DatabaseContext>();
+
+        var account = await db.LoyaltyAccounts.SingleAsync(a => a.Patient.User.Email == patientEmail);
+        account.PointsBalance = points;
+        account.LifetimePoints = points;
+        await db.SaveChangesAsync();
+    }
+
+
 
     // ===== tests =====
 
@@ -411,5 +439,88 @@ public class InvoicePaymentIntegrationTests
         var invoice = await patient.GetFromJsonAsync<GetAppointmentInvoiceQueryDto>(InvoiceUrl(id));
         Assert.Equal(InvoiceStatus.Unpaid, invoice!.Status);
         Assert.Null(invoice.Payment);
+
+
+    }
+
+    // ===== #24: loyalty points =====
+
+    [Fact]
+    public async Task Pay_8970Km_Awards89Points()
+    {
+        // Arrange: invoice of 89.70 KM
+        var (id, patientEmail) = await AddCompletedAppointmentAsync(89.70m);
+        var patient = await _factory.GetAuthenticatedClientAsync(patientEmail, PatientPassword);
+
+        // Act
+        var response = await PayAsync(patient, id, "BAM");
+
+        // Assert: 89 points (rounded down) on both counters and on the payment
+        Assert.Equal(HttpStatusCode.Created, response.StatusCode);
+
+        var loyalty = await GetLoyaltyAsync(patientEmail);
+        Assert.Equal(89, loyalty.PointsBalance);
+        Assert.Equal(89, loyalty.LifetimePoints);
+
+        var invoice = await patient.GetFromJsonAsync<GetAppointmentInvoiceQueryDto>(InvoiceUrl(id));
+        Assert.Equal(89, invoice!.Payment!.PointsAwarded);
+    }
+
+    [Fact]
+    public async Task Pay_InEur_PointsAreFromAmountBam()
+    {
+        // Arrange: invoice of 89.70 KM switched to EUR (45.86 EUR)
+        var (id, patientEmail) = await AddCompletedAppointmentAsync(89.70m);
+        var patient = await _factory.GetAuthenticatedClientAsync(patientEmail, PatientPassword);
+        Assert.Equal(HttpStatusCode.NoContent, (await ChangeCurrencyAsync(patient, id, "EUR")).StatusCode);
+
+        // Act
+        var response = await PayAsync(patient, id, "EUR");
+
+        // Assert: 89 points from the KM amount, not 45 from the EUR amount
+        Assert.Equal(HttpStatusCode.Created, response.StatusCode);
+
+        var invoice = await patient.GetFromJsonAsync<GetAppointmentInvoiceQueryDto>(InvoiceUrl(id));
+        Assert.Equal("EUR", invoice!.Payment!.CurrencyCode);
+        Assert.Equal(89, invoice.Payment.PointsAwarded);
+        Assert.Equal(89, (await GetLoyaltyAsync(patientEmail)).LifetimePoints);
+    }
+
+    [Fact]
+    public async Task Pay_ReachesSilverThreshold_TierBecomesSilver()
+    {
+        // Arrange: 450 points (still Bronze) and an invoice of 60 KM
+        var (id, patientEmail) = await AddCompletedAppointmentAsync(60m);
+        await SetPointsAsync(patientEmail, 450);
+        var patient = await _factory.GetAuthenticatedClientAsync(patientEmail, PatientPassword);
+
+        // Act
+        var response = await PayAsync(patient, id, "BAM");
+
+        // Assert: 450 + 60 = 510, over the Silver threshold (500)
+        Assert.Equal(HttpStatusCode.Created, response.StatusCode);
+
+        var loyalty = await GetLoyaltyAsync(patientEmail);
+        Assert.Equal(510, loyalty.LifetimePoints);
+        Assert.Equal("Silver", loyalty.TierName);
+    }
+
+    [Fact]
+    public async Task Pay_SecondTime_Returns409_PointsUnchanged()
+    {
+        // Arrange: invoice of 50 KM already paid, so the patient has 50 points
+        var (id, patientEmail) = await AddCompletedAppointmentAsync();
+        var patient = await _factory.GetAuthenticatedClientAsync(patientEmail, PatientPassword);
+        Assert.Equal(HttpStatusCode.Created, (await PayAsync(patient, id, "BAM")).StatusCode);
+
+        // Act
+        var response = await PayAsync(patient, id, "BAM");
+
+        // Assert: the failed payment adds no points
+        Assert.Equal(HttpStatusCode.Conflict, response.StatusCode);
+
+        var loyalty = await GetLoyaltyAsync(patientEmail);
+        Assert.Equal(50, loyalty.PointsBalance);
+        Assert.Equal(50, loyalty.LifetimePoints);
     }
 }

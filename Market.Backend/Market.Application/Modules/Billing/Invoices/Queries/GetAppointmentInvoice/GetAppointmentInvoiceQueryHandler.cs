@@ -55,7 +55,8 @@ public sealed class GetAppointmentInvoiceQueryHandler(IAppDbContext ctx,
                        AmountBam = p.AmountBam,
                        RateToBam = p.RateToBam,
                        RateValidFromUtc = p.RateValidFromUtc,
-                       PaidAtUtc = p.PaidAtUtc
+                       PaidAtUtc = p.PaidAtUtc,
+                       PointsAwarded = p.PointsAwarded
                     })
                     .FirstOrDefault()
             })

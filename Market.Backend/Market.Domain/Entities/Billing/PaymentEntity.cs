@@ -22,6 +22,7 @@ public sealed class PaymentEntity : BaseEntity
     public PaymentProvider Provider { get; set; }
     public string? ProviderReference { get; set; }
     public DateTime PaidAtUtc { get; set; }
+    public int PointsAwarded { get; set; }
 
     public static class Constraints
     {

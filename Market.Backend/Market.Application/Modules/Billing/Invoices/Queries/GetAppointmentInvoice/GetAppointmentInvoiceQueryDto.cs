@@ -60,4 +60,7 @@ public sealed class GetAppointmentInvoiceQueryPaymentDto
     /// <summary>From when the used rate was valid. Null for BAM.</summary>
     public required DateTime? RateValidFromUtc { get; init; }
     public required DateTime PaidAtUtc { get; init; }
+
+    /// <summary>Loyalty points the patient got for this payment.</summary>
+    public required int PointsAwarded { get; init; }
 }
