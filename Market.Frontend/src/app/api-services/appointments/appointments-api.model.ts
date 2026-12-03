@@ -216,6 +216,8 @@ export interface GetAppointmentInvoiceQueryPaymentDto {
   rateValidFromUtc: string | null;
   /** UTC, ends with "Z" */
   paidAtUtc: string;
+  /** loyalty points the patient got for this payment (1 per paid KM) */
+  pointsAwarded: number;
 }
 
 // === PAYMENT (Patient only, own appointment only) ===
