@@ -1,6 +1,6 @@
 digraph DentaCare {
   graph [rankdir=LR, splines=true, nodesep=0.45, ranksep=1.3, fontname="Inter", pad=0.4,
-         labelloc=t, label=<<FONT POINT-SIZE="26"><B>DentaCare – ER dijagram</B></FONT><BR/><FONT POINT-SIZE="18">zeleno: entiteti iz startera, plavo: novi, sivo: šifarnici</FONT><BR/><FONT POINT-SIZE="18">Svi entiteti nasljeđuju BaseEntity: Id, IsDeleted, CreatedAtUtc, ModifiedAtUtc</FONT><BR/><FONT POINT-SIZE="14">Podebljano: izmjene iz #17 (završetak posjete), #20 (račun), #21 (loyalty popust), #22 (plaćanje) i #23 (valuta računa)</FONT>>];
+         labelloc=t, label=<<FONT POINT-SIZE="26"><B>DentaCare – ER dijagram</B></FONT><BR/><FONT POINT-SIZE="18">zeleno: entiteti iz startera, plavo: novi, sivo: šifarnici</FONT><BR/><FONT POINT-SIZE="18">Svi entiteti nasljeđuju BaseEntity: Id, IsDeleted, CreatedAtUtc, ModifiedAtUtc</FONT><BR/><FONT POINT-SIZE="14">Podebljano: izmjene iz #17 (završetak posjete), #20 (račun), #21 (loyalty popust), #22 (plaćanje), #23 (valuta računa) i #24 (loyalty bodovi)</FONT>>];
   node  [shape=plain, fontname="Inter", fontsize=11];
   edge  [fontname="Inter", fontsize=10, color="#444444", arrowsize=0.7];
 
@@ -65,7 +65,7 @@ digraph DentaCare {
 
   Payment [label=<<TABLE BORDER="1" CELLBORDER="0" CELLSPACING="0" CELLPADDING="5" COLOR="#333333">
     <TR><TD BGCOLOR="#1565C0"><FONT COLOR="white"><B>Payment</B></FONT></TD></TR>
-    <TR><TD ALIGN="LEFT" BALIGN="LEFT">PK Id<BR/>FK InvoiceId<BR/><B>Type (Payment/Refund)</B><BR/><B>CurrencyCode (snapshot)</B><BR/><B>Amount, AmountBam</B><BR/><B>RateToBam</B><BR/><B>RateValidFromUtc (null), PaidAtUtc</B><BR/><B>Provider (Simulated/Stripe)</B><BR/><B>ProviderReference (null)</B><BR/><B>unique (InvoiceId) gdje Type = Payment</B></TD></TR></TABLE>>];
+    <TR><TD ALIGN="LEFT" BALIGN="LEFT">PK Id<BR/>FK InvoiceId<BR/><B>Type (Payment/Refund)</B><BR/><B>CurrencyCode (snapshot)</B><BR/><B>Amount, AmountBam</B><BR/><B>RateToBam</B><BR/><B>RateValidFromUtc (null), PaidAtUtc</B><BR/><B>PointsAwarded</B><BR/><B>Provider (Simulated/Stripe)</B><BR/><B>ProviderReference (null)</B><BR/><B>unique (InvoiceId) gdje Type = Payment</B></TD></TR></TABLE>>];
 
   Currency [label=<<TABLE BORDER="1" CELLBORDER="0" CELLSPACING="0" CELLPADDING="5" COLOR="#333333">
     <TR><TD BGCOLOR="#2E7D32"><FONT COLOR="white"><B>Currency (starter)</B></FONT></TD></TR>
@@ -83,15 +83,12 @@ digraph DentaCare {
     <TR><TD BGCOLOR="#1565C0"><FONT COLOR="white"><B>Review</B></FONT></TD></TR>
     <TR><TD ALIGN="LEFT" BALIGN="LEFT">PK Id<BR/>FK AppointmentId (unique)<BR/>Rating (1-5), Comment<BR/>(izmjena da, brisanje ne)</TD></TR></TABLE>>];
 
-  LoyaltyTransaction [label=<<TABLE BORDER="1" CELLBORDER="0" CELLSPACING="0" CELLPADDING="5" COLOR="#333333">
-    <TR><TD BGCOLOR="#1565C0"><FONT COLOR="white"><B>LoyaltyTransaction</B></FONT></TD></TR>
-    <TR><TD ALIGN="LEFT" BALIGN="LEFT">PK Id<BR/>FK LoyaltyAccountId<BR/>FK InvoiceId (null)<BR/>Points (+/-)<BR/>Type (Earned/Redeemed/Reversed)</TD></TR></TABLE>>];
 
   { rank=same; MarketUser; Specialization; }
   { rank=same; LoyaltyTier; RefreshToken; PasswordResetToken; ServiceCategory; Patient; Dentist; }
   { rank=same; LoyaltyAccount; DentalService; Appointment; WorkingHours; }
   { rank=same; AppointmentService; Invoice; Currency; MedicalRecord; Review; }
-  { rank=same; LoyaltyTransaction; Payment; ExchangeRate; }
+  { rank=same; Payment; ExchangeRate; }
 
   MarketUser -> RefreshToken [label="1 : N"];
   MarketUser -> PasswordResetToken [label="1 : N"];
@@ -110,8 +107,6 @@ digraph DentaCare {
   Appointment -> Invoice [label="1 : 0..1"];
   Appointment -> MedicalRecord [label="1 : 0..1"];
   Appointment -> Review [label="1 : 0..1"];
-  LoyaltyAccount -> LoyaltyTransaction [label="1 : N"];
-  Invoice -> LoyaltyTransaction [label="1 : N"];
   Invoice -> Payment [label="1 : N"];
   Currency -> ExchangeRate [label="1 : N"];
 }
