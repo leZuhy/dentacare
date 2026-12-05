@@ -1,4 +1,4 @@
-import { Component, DestroyRef, inject, OnInit } from '@angular/core';
+import { Component, DestroyRef, HostListener, inject, OnInit } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { DecimalPipe, Location } from '@angular/common';
 import { HttpErrorResponse } from '@angular/common/http';
@@ -89,14 +89,33 @@ export class MyAppointmentDetailsComponent extends BaseComponent implements OnIn
   isChangingCurrency = false;
   /** true while POST .../invoice/payment is running, so the invoice cannot be paid twice */
   isPaying = false;
+  /**
+   * true while POST .../invoice/stripe-checkout is running and after it, while the browser
+   * goes to the Stripe page (the page is left, so it is not set back to false on success)
+   */
+  isRedirectingToStripe = false;
 
   private id: number | null = null;
   /** every next() = "load the appointment this.id" (also used by "Try again") */
   private readonly load$ = new Subject<void>();
   /** every next(id) = "load the invoice of appointment id" */
   private readonly loadInvoice$ = new Subject<number>();
+  /** every next(id) = "create a Stripe session for the invoice of appointment id and go there" */
+  private readonly stripeCheckout$ = new Subject<number>();
 
   ngOnInit(): void {
+    // Stripe sends the patient back here with ?payment=cancelled when they give up on its page.
+    // The parameter is removed (replaceUrl), so the message is not shown again after F5.
+    if (this.route.snapshot.queryParamMap.get('payment') === 'cancelled') {
+      this.toaster.info(this.translate.instant('CLIENT.APPOINTMENTS.INVOICE.PAYMENT_CANCELLED'));
+      this.router.navigate([], {
+        relativeTo: this.route,
+        queryParams: { payment: null },
+        queryParamsHandling: 'merge',
+        replaceUrl: true
+      });
+    }
+
     // switchMap: when the id changes, the old request is cancelled
     this.load$
       .pipe(
@@ -197,6 +216,39 @@ export class MyAppointmentDetailsComponent extends BaseComponent implements OnIn
         this.syncCurrencyControl();
       });
 
+    // "Pay by card": the server creates a Stripe session, then the browser goes to its page
+    this.stripeCheckout$
+      .pipe(
+        tap(() => {
+          this.isRedirectingToStripe = true;
+          this.syncCurrencyControl();
+        }),
+        switchMap((appointmentId) =>
+          this.api.createStripeCheckout(appointmentId).pipe(
+            // inside switchMap: an error ends only this request, not the whole chain
+            catchError((err: HttpErrorResponse) => {
+              this.isRedirectingToStripe = false;
+              this.syncCurrencyControl();
+              if (err.status === 404) {
+                // the same state as when the invoice could not be loaded
+                this.invoice = null;
+                this.invoiceNotAvailable = true;
+              } else if (err.status !== 401 && err.status !== 403) {
+                // 409 (already paid, Stripe not available) and others: the server's message and a reload
+                this.toaster.error(getErrorMessage(err));
+                this.loadInvoice();
+              }
+              return EMPTY;
+            })
+          )
+        ),
+        takeUntilDestroyed(this.destroyRef)
+      )
+      .subscribe((checkout) => {
+        // the same tab; Stripe later sends the browser back to .../stripe-return or ?payment=cancelled
+        window.location.href = checkout.url;
+      });
+
     // paramMap (and not snapshot), so the page also reacts if only :id changes
     this.route.paramMap
       .pipe(takeUntilDestroyed(this.destroyRef))
@@ -235,7 +287,7 @@ export class MyAppointmentDetailsComponent extends BaseComponent implements OnIn
   /** Confirm dialog -> POST .../invoice/payment -> success message and invoice reload. */
   onPay(): void {
     const invoice = this.invoice;
-    if (!invoice || this.isPaying || this.isChangingCurrency) {
+    if (!invoice || this.isPaymentBusy) {
       return;
     }
     // the invoice's currency: the server checks that it was not changed in the meantime (409)
@@ -290,6 +342,34 @@ export class MyAppointmentDetailsComponent extends BaseComponent implements OnIn
   }
 
   /**
+   * "Pay by card": no confirm dialog here, the patient confirms on the Stripe page.
+   * The amount and currency are the ones locked on the invoice.
+   */
+  onPayWithCard(): void {
+    if (!this.invoice || this.isPaymentBusy) {
+      return;
+    }
+    this.stripeCheckout$.next(this.invoice.appointmentId);
+  }
+
+  /**
+   * When the patient clicks the browser's "Back" on the Stripe page, the browser may show this
+   * page from its memory (persisted = true), with the buttons still disabled. Enable them again.
+   */
+  @HostListener('window:pageshow', ['$event'])
+  onPageShow(event: PageTransitionEvent): void {
+    if (event.persisted) {
+      this.isRedirectingToStripe = false;
+      this.syncCurrencyControl();
+    }
+  }
+
+  /** true while any payment request runs: the pay buttons and the currency toggle are disabled */
+  get isPaymentBusy(): boolean {
+    return this.isPaying || this.isChangingCurrency || this.isRedirectingToStripe;
+  }
+
+  /**
    * The toggle shows the invoice's currency and is disabled while a request is running.
    * emitEvent: false, so these changes do not send a PUT (only a click by the user does).
    */
@@ -297,7 +377,7 @@ export class MyAppointmentDetailsComponent extends BaseComponent implements OnIn
     if (this.invoice) {
       this.currencyControl.setValue(this.invoice.currencyCode, { emitEvent: false });
     }
-    if (this.isPaying || this.isChangingCurrency) {
+    if (this.isPaymentBusy) {
       this.currencyControl.disable({ emitEvent: false });
     } else {
       this.currencyControl.enable({ emitEvent: false });

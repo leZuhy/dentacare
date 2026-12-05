@@ -8,6 +8,7 @@ import {AccountModule} from '../account/account-module';
 import {MyAppointmentsComponent} from './appointments/my-appointments/my-appointments.component';
 import {MyAppointmentDetailsComponent} from './appointments/my-appointment-details/my-appointment-details.component';
 import {RescheduleAppointmentDialogComponent} from './appointments/reschedule-appointment-dialog/reschedule-appointment-dialog.component';
+import {StripeReturnComponent} from './appointments/stripe-return/stripe-return.component';
 import {DentistScheduleComponent} from './schedule/dentist-schedule/dentist-schedule.component';
 import {CompleteAppointmentDialogComponent} from './schedule/complete-appointment-dialog/complete-appointment-dialog.component';
 
@@ -19,6 +20,7 @@ import {CompleteAppointmentDialogComponent} from './schedule/complete-appointmen
     MyAppointmentsComponent,
     MyAppointmentDetailsComponent,
     RescheduleAppointmentDialogComponent,
+    StripeReturnComponent,
     DentistScheduleComponent,
     CompleteAppointmentDialogComponent
   ],
