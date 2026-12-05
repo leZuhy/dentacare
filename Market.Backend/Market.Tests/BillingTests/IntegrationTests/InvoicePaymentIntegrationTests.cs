@@ -190,6 +190,46 @@ public class InvoicePaymentIntegrationTests
     }
 
 
+    private sealed record CheckoutResponse(string Url);
+
+    private static string StripeCheckoutUrl(int id) => $"api/appointments/{id}/invoice/stripe-checkout";
+    private static string StripeConfirmUrl(int id) => $"api/appointments/{id}/invoice/stripe-confirm";
+
+    /// <summary>Starts a card payment (no body) and returns the id of the fake Stripe session.</summary>
+    private static async Task<string> CheckoutAsync(HttpClient patient, int appointmentId)
+    {
+        var response = await patient.PostAsync(StripeCheckoutUrl(appointmentId), null);
+        Assert.Equal(HttpStatusCode.OK, response.StatusCode);
+
+        var body = await response.Content.ReadFromJsonAsync<CheckoutResponse>();
+        return FakeStripeGateway.SessionIdFromUrl(body!.Url);
+    }
+
+    /// <summary>Sends the confirm request with the session id from the return address.</summary>
+    private static Task<HttpResponseMessage> ConfirmAsync(HttpClient patient, int appointmentId, string sessionId) =>
+        patient.PostAsJsonAsync(StripeConfirmUrl(appointmentId), new { SessionId = sessionId });
+
+    /// <summary>Payments of the appointment's invoice, read from the database.</summary>
+    private async Task<List<PaymentEntity>> GetPaymentsAsync(int appointmentId)
+    {
+        using var scope = _factory.Services.CreateScope();
+        var db = scope.ServiceProvider.GetRequiredService<DatabaseContext>();
+
+        return await db.Payments
+            .AsNoTracking()
+            .Where(p => p.Invoice.AppointmentId == appointmentId)
+            .ToListAsync();
+    }
+
+    /// <summary>Another completed appointment (new dentist, invoice of 50 KM) of the same patient.</summary>
+    private async Task<int> AddCompletedAppointmentForAsync(string patientEmail)
+    {
+        var (dentistId, dentist) = await CreateDentistAsync();
+        var id = await AddStartedAppointmentAsync(patientEmail, dentistId);
+        await CompleteAsync(dentist, id);
+        return id;
+    }
+
 
     // ===== tests =====
 
@@ -522,5 +562,201 @@ public class InvoicePaymentIntegrationTests
         var loyalty = await GetLoyaltyAsync(patientEmail);
         Assert.Equal(50, loyalty.PointsBalance);
         Assert.Equal(50, loyalty.LifetimePoints);
+    }
+
+    // ===== Stripe (#73) =====
+
+    [Fact]
+    public async Task StripeCheckout_AfterChangeToEur_SessionHasLockedAmountAndReturnUrl()
+    {
+        // Arrange: invoice of 50 KM locked in EUR (25.56)
+        var (id, patientEmail) = await AddCompletedAppointmentAsync();
+        var patient = await _factory.GetAuthenticatedClientAsync(patientEmail, PatientPassword);
+        Assert.Equal(HttpStatusCode.NoContent, (await ChangeCurrencyAsync(patient, id, "EUR")).StatusCode);
+
+        // Act
+        var sessionId = await CheckoutAsync(patient, id);
+
+        // Assert: the session is for this invoice, its locked amount, and returns to this appointment
+        var invoice = await patient.GetFromJsonAsync<GetAppointmentInvoiceQueryDto>(InvoiceUrl(id));
+        var session = _factory.Stripe.Get(sessionId);
+        Assert.Equal(invoice!.Id, session.InvoiceId);
+        Assert.Equal(25.56m, session.Amount);
+        Assert.Equal("EUR", session.CurrencyCode);
+        Assert.Contains($"/client/appointments/{id}/stripe-return", session.SuccessUrl);
+        Assert.Contains($"/client/appointments/{id}?payment=cancelled", session.CancelUrl);
+
+        // Checkout alone does not pay
+        Assert.Equal(InvoiceStatus.Unpaid, invoice.Status);
+    }
+
+    [Fact]
+    public async Task StripeCheckout_PaidInvoice_Returns409()
+    {
+        // Arrange
+        var (id, patientEmail) = await AddCompletedAppointmentAsync();
+        var patient = await _factory.GetAuthenticatedClientAsync(patientEmail, PatientPassword);
+        Assert.Equal(HttpStatusCode.Created, (await PayAsync(patient, id, "BAM")).StatusCode);
+
+        // Act
+        var response = await patient.PostAsync(StripeCheckoutUrl(id), null);
+
+        // Assert
+        Assert.Equal(HttpStatusCode.Conflict, response.StatusCode);
+    }
+
+    [Fact]
+    public async Task StripeCheckout_OtherPatientsInvoice_Returns404()
+    {
+        // Arrange
+        var (id, _) = await AddCompletedAppointmentAsync();
+        var otherEmail = await RegisterPatientAsync();
+        var other = await _factory.GetAuthenticatedClientAsync(otherEmail, PatientPassword);
+
+        // Act
+        var response = await other.PostAsync(StripeCheckoutUrl(id), null);
+
+        // Assert
+        Assert.Equal(HttpStatusCode.NotFound, response.StatusCode);
+    }
+
+    [Fact]
+    public async Task StripeConfirm_PaidSession_SavesStripePaymentAndPoints()
+    {
+        // Arrange: checkout, then the patient pays on the Stripe page
+        var (id, patientEmail) = await AddCompletedAppointmentAsync();
+        var patient = await _factory.GetAuthenticatedClientAsync(patientEmail, PatientPassword);
+        var sessionId = await CheckoutAsync(patient, id);
+        _factory.Stripe.MarkPaid(sessionId);
+
+        // Act
+        var response = await ConfirmAsync(patient, id, sessionId);
+
+        // Assert: invoice paid, payment from Stripe with the session id, 50 points
+        Assert.Equal(HttpStatusCode.OK, response.StatusCode);
+
+        var invoice = await patient.GetFromJsonAsync<GetAppointmentInvoiceQueryDto>(InvoiceUrl(id));
+        Assert.Equal(InvoiceStatus.Paid, invoice!.Status);
+        Assert.Equal(50m, invoice.Payment!.Amount);
+        Assert.Equal(50, invoice.Payment.PointsAwarded);
+
+        var payment = Assert.Single(await GetPaymentsAsync(id));
+        Assert.Equal(PaymentProvider.Stripe, payment.Provider);
+        Assert.Equal(sessionId, payment.ProviderReference);
+
+        var loyalty = await GetLoyaltyAsync(patientEmail);
+        Assert.Equal(50, loyalty.LifetimePoints);
+    }
+
+    [Fact]
+    public async Task StripeConfirm_UnpaidSession_Returns409()
+    {
+        // Arrange: checkout, but the patient did not pay
+        var (id, patientEmail) = await AddCompletedAppointmentAsync();
+        var patient = await _factory.GetAuthenticatedClientAsync(patientEmail, PatientPassword);
+        var sessionId = await CheckoutAsync(patient, id);
+
+        // Act
+        var response = await ConfirmAsync(patient, id, sessionId);
+
+        // Assert: nothing is saved
+        Assert.Equal(HttpStatusCode.Conflict, response.StatusCode);
+        Assert.Empty(await GetPaymentsAsync(id));
+    }
+
+    [Fact]
+    public async Task StripeConfirm_UnknownSession_Returns409()
+    {
+        // Arrange: a session id Stripe has never seen (typed by hand)
+        var (id, patientEmail) = await AddCompletedAppointmentAsync();
+        var patient = await _factory.GetAuthenticatedClientAsync(patientEmail, PatientPassword);
+
+        // Act
+        var response = await ConfirmAsync(patient, id, "cs_test_izmisljena");
+
+        // Assert
+        Assert.Equal(HttpStatusCode.Conflict, response.StatusCode);
+        Assert.Empty(await GetPaymentsAsync(id));
+    }
+
+    [Fact]
+    public async Task StripeConfirm_SessionOfOtherInvoice_Returns409()
+    {
+        // Arrange: the patient has two invoices and pays the first one on Stripe
+        var (firstId, patientEmail) = await AddCompletedAppointmentAsync();
+        var secondId = await AddCompletedAppointmentForAsync(patientEmail);
+        var patient = await _factory.GetAuthenticatedClientAsync(patientEmail, PatientPassword);
+        var sessionId = await CheckoutAsync(patient, firstId);
+        _factory.Stripe.MarkPaid(sessionId);
+
+        // Act: the paid session of the first invoice is sent for the second one
+        var response = await ConfirmAsync(patient, secondId, sessionId);
+
+        // Assert: the second invoice is not paid
+        Assert.Equal(HttpStatusCode.Conflict, response.StatusCode);
+        Assert.Empty(await GetPaymentsAsync(secondId));
+    }
+
+    [Fact]
+    public async Task StripeConfirm_SameSessionTwice_OnePaymentAndPointsOnce()
+    {
+        // Arrange: paid and confirmed once
+        var (id, patientEmail) = await AddCompletedAppointmentAsync();
+        var patient = await _factory.GetAuthenticatedClientAsync(patientEmail, PatientPassword);
+        var sessionId = await CheckoutAsync(patient, id);
+        _factory.Stripe.MarkPaid(sessionId);
+        var first = await ConfirmAsync(patient, id, sessionId);
+        var firstPayment = await first.Content.ReadFromJsonAsync<CreatedResponse>();
+
+        // Act: the same confirm again (second click, refreshed page)
+        var second = await ConfirmAsync(patient, id, sessionId);
+
+        // Assert: the same payment, still one row and 50 points
+        Assert.Equal(HttpStatusCode.OK, second.StatusCode);
+        var secondPayment = await second.Content.ReadFromJsonAsync<CreatedResponse>();
+        Assert.Equal(firstPayment!.Id, secondPayment!.Id);
+
+        Assert.Single(await GetPaymentsAsync(id));
+        var loyalty = await GetLoyaltyAsync(patientEmail);
+        Assert.Equal(50, loyalty.LifetimePoints);
+    }
+
+    [Fact]
+    public async Task StripeConfirm_InvoicePaidOtherwise_Returns409()
+    {
+        // Arrange: a paid Stripe session, but the invoice was paid by the simulated payment first
+        var (id, patientEmail) = await AddCompletedAppointmentAsync();
+        var patient = await _factory.GetAuthenticatedClientAsync(patientEmail, PatientPassword);
+        var sessionId = await CheckoutAsync(patient, id);
+        _factory.Stripe.MarkPaid(sessionId);
+        Assert.Equal(HttpStatusCode.Created, (await PayAsync(patient, id, "BAM")).StatusCode);
+
+        // Act
+        var response = await ConfirmAsync(patient, id, sessionId);
+
+        // Assert: still only the simulated payment
+        Assert.Equal(HttpStatusCode.Conflict, response.StatusCode);
+        var payment = Assert.Single(await GetPaymentsAsync(id));
+        Assert.Equal(PaymentProvider.Simulated, payment.Provider);
+    }
+
+    [Fact]
+    public async Task StripeConfirm_OtherPatientsInvoice_Returns404()
+    {
+        // Arrange: patient A has a paid session; patient B sends it for A's appointment
+        var (id, ownerEmail) = await AddCompletedAppointmentAsync();
+        var owner = await _factory.GetAuthenticatedClientAsync(ownerEmail, PatientPassword);
+        var sessionId = await CheckoutAsync(owner, id);
+        _factory.Stripe.MarkPaid(sessionId);
+
+        var otherEmail = await RegisterPatientAsync();
+        var other = await _factory.GetAuthenticatedClientAsync(otherEmail, PatientPassword);
+
+        // Act
+        var response = await ConfirmAsync(other, id, sessionId);
+
+        // Assert: 404 and nothing saved
+        Assert.Equal(HttpStatusCode.NotFound, response.StatusCode);
+        Assert.Empty(await GetPaymentsAsync(id));
     }
 }

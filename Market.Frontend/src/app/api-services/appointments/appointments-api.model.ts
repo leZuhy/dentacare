@@ -241,6 +241,24 @@ export interface ChangeInvoiceCurrencyCommand {
   currencyCode: string;
 }
 
+/**
+ * Response of POST api/appointments/{id}/invoice/stripe-checkout
+ * Corresponds to: CreateStripeCheckoutCommandDto.cs
+ */
+export interface CreateStripeCheckoutCommandDto {
+  /** address of the Stripe payment page; the browser is sent there */
+  url: string;
+}
+
+/**
+ * Body of POST api/appointments/{id}/invoice/stripe-confirm
+ * Corresponds to: ConfirmStripePaymentCommand.cs
+ */
+export interface ConfirmStripePaymentCommand {
+  /** session_id that Stripe put into the return address (cs_test_...) */
+  sessionId: string;
+}
+
 // === DENTIST SCHEDULE (READ, Dentist only, only the dentist's own appointments) ===
 
 /**

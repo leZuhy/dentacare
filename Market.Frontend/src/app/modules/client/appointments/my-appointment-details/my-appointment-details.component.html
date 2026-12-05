@@ -281,17 +281,30 @@
                   }
                 </mat-button-toggle-group>
 
+                <!-- simulated payment, with a confirm dialog -->
                 <button
                   mat-flat-button
                   type="button"
-                  [disabled]="isPaying || isChangingCurrency"
+                  [disabled]="isPaymentBusy"
                   (click)="onPay()"
                 >
                   <mat-icon>payments</mat-icon>
                   {{ 'CLIENT.APPOINTMENTS.INVOICE.PAY' | translate }}
                 </button>
+
+                <!-- Stripe (test mode): the patient confirms on the Stripe page -->
+                <button
+                  mat-stroked-button
+                  type="button"
+                  [disabled]="isPaymentBusy"
+                  (click)="onPayWithCard()"
+                >
+                  <mat-icon>credit_card</mat-icon>
+                  {{ 'CLIENT.APPOINTMENTS.INVOICE.PAY_CARD' | translate }}
+                </button>
               </div>
               <p class="pay-note">{{ 'CLIENT.APPOINTMENTS.INVOICE.PAY_NOTE' | translate }}</p>
+              <p class="pay-note">{{ 'CLIENT.APPOINTMENTS.INVOICE.PAY_CARD_NOTE' | translate }}</p>
             }
 
             <!-- Paid: what was paid, in which currency and at which rate (Paid without payment: only the chip) -->

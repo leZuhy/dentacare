@@ -5,6 +5,7 @@ import { ClientHomeComponent } from './client-home/client-home.component';
 import { MyProfileComponent } from '../account/my-profile/my-profile.component';
 import { MyAppointmentsComponent } from './appointments/my-appointments/my-appointments.component';
 import { MyAppointmentDetailsComponent } from './appointments/my-appointment-details/my-appointment-details.component';
+import { StripeReturnComponent } from './appointments/stripe-return/stripe-return.component';
 import { DentistScheduleComponent } from './schedule/dentist-schedule/dentist-schedule.component';
 import { myAuthData, myAuthGuard } from '../../core/guards/my-auth-guard';
 
@@ -28,6 +29,14 @@ const routes: Routes = [
       {
         path: 'appointments/:id',
         component: MyAppointmentDetailsComponent,
+        canActivate: [myAuthGuard],
+        data: myAuthData({ requirePatient: true })
+      },
+      // Stripe sends the browser back here after a card payment (?session_id=...);
+      // must match Stripe:SuccessUrl in the backend appsettings
+      {
+        path: 'appointments/:id/stripe-return',
+        component: StripeReturnComponent,
         canActivate: [myAuthGuard],
         data: myAuthData({ requirePatient: true })
       },

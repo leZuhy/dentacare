@@ -7,7 +7,9 @@ import {
   CompleteAppointmentCommand,
   CreateAppointmentCommand,
   CreateAppointmentCommandDto,
+  CreateStripeCheckoutCommandDto,
   ChangeInvoiceCurrencyCommand,
+  ConfirmStripePaymentCommand,
   GetAppointmentInvoiceQueryDto,
   GetDentistScheduleQueryDto,
   GetDentistScheduleRequest,
@@ -91,6 +93,37 @@ export class AppointmentsApiService {
   changeInvoiceCurrency(appointmentId: number, currencyCode: string): Observable<void> {
     const payload: ChangeInvoiceCurrencyCommand = { currencyCode };
     return this.http.put<void>(`${this.baseUrl}/${appointmentId}/invoice/currency`, payload);
+  }
+
+  /**
+   * POST api/appointments/{id}/invoice/stripe-checkout -> 200 + { url } (Patient only, no body).
+   * id is the APPOINTMENT id. The Stripe session is made for the amount and currency
+   * locked on the invoice.
+   * 404 when the appointment does not exist, belongs to someone else, or has no invoice.
+   * 409 when the invoice is not Unpaid or Stripe is not available at the moment.
+   */
+  createStripeCheckout(appointmentId: number): Observable<CreateStripeCheckoutCommandDto> {
+    return this.http.post<CreateStripeCheckoutCommandDto>(
+      `${this.baseUrl}/${appointmentId}/invoice/stripe-checkout`,
+      {}
+    );
+  }
+
+  /**
+   * POST api/appointments/{id}/invoice/stripe-confirm -> 200 + { id } of the payment (Patient only).
+   * id is the APPOINTMENT id. The server asks Stripe whether the session is paid.
+   * Calling it again for an already confirmed session is safe (the same payment id comes back).
+   * 400 when sessionId is empty or too long.
+   * 404 when the appointment does not exist, belongs to someone else, or has no invoice.
+   * 409 when the session is not paid, does not belong to this invoice,
+   * or the invoice was paid in another way.
+   */
+  confirmStripePayment(appointmentId: number, sessionId: string): Observable<CreatedResponse> {
+    const payload: ConfirmStripePaymentCommand = { sessionId };
+    return this.http.post<CreatedResponse>(
+      `${this.baseUrl}/${appointmentId}/invoice/stripe-confirm`,
+      payload
+    );
   }
 
   /**

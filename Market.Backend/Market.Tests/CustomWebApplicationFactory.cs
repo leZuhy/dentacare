@@ -31,9 +31,21 @@ public class CustomWebApplicationFactory<TProgram> : WebApplicationFactory<Progr
     public const string FrontendBaseUrl = "http://localhost:4200";
 
     /// <summary>
+    /// Stripe return addresses (appsettings.json has them empty). The Stripe gateway itself is replaced in tests.
+    /// </summary>
+    public const string StripeSuccessUrl =
+        "http://localhost:4200/client/appointments/{APPOINTMENT_ID}/stripe-return?session_id={CHECKOUT_SESSION_ID}";
+    public const string StripeCancelUrl = "http://localhost:4200/client/appointments/{APPOINTMENT_ID}?payment=cancelled";
+
+    /// <summary>
     /// Every email the API "sends" during the tests (e.g. the password reset link).
     /// </summary>
     public CapturingEmailSender Emails { get; } = new();
+
+    /// <summary>
+    /// Stripe without Stripe: every Checkout Session is kept in memory (see <see cref="FakeStripeGateway"/>).
+    /// </summary>
+    public FakeStripeGateway Stripe { get; } = new();
 
     // Access token per account, so every test does not have to log in again
     private readonly Dictionary<string, string> _cachedTokens = new();
@@ -46,12 +58,16 @@ public class CustomWebApplicationFactory<TProgram> : WebApplicationFactory<Progr
         // registers services, and AddAPI stops the startup when Jwt:Key is missing.
         builder.UseSetting("Jwt:Key", TestJwtKey);
         builder.UseSetting("Frontend:BaseUrl", FrontendBaseUrl);
+        builder.UseSetting("Stripe:SuccessUrl", StripeSuccessUrl);
+        builder.UseSetting("Stripe:CancelUrl", StripeCancelUrl);
 
         // ConfigureTestServices runs after Program.cs registrations, so it replaces LoggingEmailSender.
         builder.ConfigureTestServices(services =>
         {
             services.RemoveAll<IEmailSender>();
             services.AddSingleton<IEmailSender>(Emails);
+            services.RemoveAll<IStripeGateway>();
+            services.AddSingleton<IStripeGateway>(Stripe);
         });
     }
 
