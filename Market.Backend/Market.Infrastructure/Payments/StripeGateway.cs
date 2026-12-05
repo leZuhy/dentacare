@@ -1,0 +1,104 @@
+﻿using Market.Application.Abstractions;
+using Market.Application.Common.Exceptions;
+using Market.Application.Modules.Billing.Payments;
+using Market.Shared.Options;
+using Microsoft.Extensions.Options;
+using Stripe;
+using Stripe.Checkout;
+using System;
+using System.Collections.Generic;
+using System.Text;
+
+namespace Market.Infrastructure.Payments;
+
+/// <summary>
+/// IStripeGateway with Stripe.net (Stripe Checkout, test mode). The key comes from "Stripe:SecretKey" (user-secrets).
+/// </summary>
+public sealed class StripeGateway(IOptions<StripeOptions> options) : IStripeGateway
+{
+    private const string InvoiceIdMetadataKey = "invoiceId";
+    private const string PaidStatus = "paid";
+    private const string UnavailableMessage = "Placanje karticom trenutno nije moguce.";
+
+    private StripeClient? _client;
+
+    // One client for the whole application, made on the first card payment
+    private StripeClient Client => _client ??= CreateClient();
+
+    public async Task<StripeCheckoutSession> CreateCheckoutSessionAsync(
+        int invoiceId, decimal amount, string currencyCode, string successUrl, string cancelUrl, CancellationToken ct)
+    {
+        var sessionOptions = new SessionCreateOptions
+        {
+            Mode = "payment",
+            SuccessUrl = successUrl,
+            CancelUrl = cancelUrl,
+            LineItems =
+            [
+                new SessionLineItemOptions
+                {
+                    Quantity = 1,
+                    PriceData = new SessionLineItemPriceDataOptions
+                    {
+                        Currency = currencyCode.ToLowerInvariant(),
+                        UnitAmount = MinorUnits.ToMinorUnits(amount),
+                        ProductData = new SessionLineItemPriceDataProductDataOptions
+                        {
+                            Name = $"DentaCare racun #{invoiceId}"
+                        }
+                    }
+                }
+            ],
+            Metadata = new Dictionary<string, string>
+            {
+                [InvoiceIdMetadataKey] = invoiceId.ToString()
+            }
+        };
+
+        try
+        {
+            var session = await Client.V1.Checkout.Sessions.CreateAsync(sessionOptions, cancellationToken: ct);
+            return new StripeCheckoutSession(session.Id, session.Url);
+        }
+        catch(StripeException)
+        {
+            throw new MarketConflictException(UnavailableMessage);
+        }
+    }
+
+    public async Task<StripeSessionInfo?> GetSessionAsync(string sessionId,CancellationToken ct)
+    {
+        Session session;
+        try
+        {
+            session = await Client.V1.Checkout.Sessions.GetAsync(sessionId, cancellationToken: ct);
+        }
+        catch (StripeException ex) when (ex.StripeError?.Code == "resource_missing")
+        {
+            return null;
+        }
+        catch (StripeException)
+        {
+            throw new MarketConflictException(UnavailableMessage);
+        }
+
+        int? invoiceId = session.Metadata.TryGetValue(InvoiceIdMetadataKey, out var value) && int.TryParse(value, out var id)
+            ? id
+            : null;
+
+        return new StripeSessionInfo(
+            session.PaymentStatus == PaidStatus,
+            invoiceId,
+            MinorUnits.FromMinorUnits(session.AmountTotal ?? 0),
+            session.Currency.ToUpperInvariant());
+    }
+
+    private StripeClient CreateClient()
+    {
+        var secretKey = options.Value.SecretKey;
+        if(string.IsNullOrWhiteSpace(secretKey))
+            throw new InvalidOperationException("Stripe:SecretKey is not set (user-secrets or environment variable Stripe__SecretKey).");
+
+        return new StripeClient(secretKey);
+    }
+}

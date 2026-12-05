@@ -2,6 +2,7 @@
 using Market.Infrastructure.Common;
 using Market.Infrastructure.Database;
 using Market.Infrastructure.Email;
+using Market.Infrastructure.Payments;
 using Market.Shared.Constants;
 using Market.Shared.Options;
 using Microsoft.Extensions.Configuration;
@@ -62,6 +63,14 @@ public static class DependencyInjection
                 o => TimeZoneInfo.TryFindSystemTimeZoneById(o.TimeZoneId, out _),
                 $"{ClinicOptions.SectionName}:{nameof(ClinicOptions.TimeZoneId)} is not a known time zone.")
             .ValidateOnStart();
+
+        // Stripe Checkout (#73): URLs from appsettings, SecretKey from user-secrets
+        services.AddOptions<StripeOptions>()
+            .Bind(configuration.GetSection(StripeOptions.SectionName))
+            .ValidateDataAnnotations()
+            .ValidateOnStart();
+
+        services.AddSingleton<IStripeGateway, StripeGateway>();
 
         // Currency conversion (reads rates from the database)
         services.AddScoped<ICurrencyConverter, CurrencyConverter>();

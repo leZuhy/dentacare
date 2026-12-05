@@ -1,0 +1,38 @@
+﻿using System;
+using System.Collections.Generic;
+using System.Text;
+
+namespace Market.Application.Abstractions;
+
+/// <summary>
+/// Card payment through Stripe Checkout (hosted payment page, test mode).
+/// Implemented with Stripe.net in Market.Infrastructure; replaced by a fake in integration tests.
+/// Amounts are in the currency itself (25.56 EUR); the implementation converts them to minor units.
+/// </summary>
+public interface IStripeGateway
+{
+    /// <summary>
+    /// Creates a Checkout Session for one invoice. The invoice id is saved in the session's metadata.
+    /// </summary>
+    Task<StripeCheckoutSession> CreateCheckoutSessionAsync(
+        int invoiceId,
+        decimal amount,
+        string currencyCode,
+        string successUrl,
+        string cancelUrl,
+        CancellationToken ct);
+
+    /// <summary>Reads a Checkout Session from Stripe.</summary>
+    /// <returns>null when Stripe does not know the session id.</returns>
+    Task<StripeSessionInfo?> GetSessionAsync(string sessionId, CancellationToken ct);
+}
+
+/// <param name="SessionId">Stripe id of the session, e.g. "cs_test_...".</param>
+/// <param name="Url">Address of the Stripe payment page.</param>
+public sealed record StripeCheckoutSession(string SessionId, string Url);
+
+/// <param name="IsPaid">True when Stripe says the session is paid.</param>
+/// <param name="InvoiceId">Invoice id from the session's metadata; null when missing.</param>
+/// <param name="Amount">Total of the session in the currency (2556 minor units -> 25.56).</param>
+/// <param name="CurrencyCode">Currency code, upper case ("EUR").</param>
+public sealed record StripeSessionInfo(bool IsPaid, int? InvoiceId, decimal Amount, string CurrencyCode);

@@ -14,6 +14,8 @@ using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
 using static System.Net.Mime.MediaTypeNames;
 using Market.Application.Modules.Billing.Invoices.Commands.ChangeCurrency;
+using Market.Application.Modules.Billing.Payments.Commands.CreateStripeCheckout;
+using Market.Application.Modules.Billing.Payments.Commands.ConfirmStripePayment;
 
 namespace Market.API.Controllers;
 
@@ -195,5 +197,41 @@ public sealed class AppointmentsController(ISender sender) : ControllerBase
         command.AppointmentId = id;
         var paymentId = await sender.Send(command, ct);
         return StatusCode(StatusCodes.Status201Created, new { id = paymentId });
+    }
+
+    /// <summary>
+    /// The logged-in patient starts a card payment (Stripe Checkout) for the unpaid invoice of own appointment.
+    /// Returns the address of the Stripe payment page.
+    /// </summary>
+    [HttpPost("{id:int}/invoice/stripe-checkout")]
+    [Authorize(Policy = PolicyNames.Patient)]
+    [ProducesResponseType(typeof(CreateStripeCheckoutCommandDto), StatusCodes.Status200OK)]
+    [ProducesResponseType(StatusCodes.Status401Unauthorized)]
+    [ProducesResponseType(StatusCodes.Status403Forbidden)]
+    [ProducesResponseType(typeof(ErrorDto), StatusCodes.Status404NotFound)]
+    [ProducesResponseType(typeof(ErrorDto), StatusCodes.Status409Conflict)]
+    public async Task<ActionResult<CreateStripeCheckoutCommandDto>> CreateStripeCheckout(int id, CancellationToken ct)
+    {
+        var result = await sender.Send(new CreateStripeCheckoutCommand { AppointmentId = id }, ct);
+        return Ok(result);
+    }
+
+    /// <summary>
+    /// The logged-in patient confirms a card payment after returning from Stripe.
+    /// The server asks Stripe about the session; a repeated confirm of the same session returns the same payment.
+    /// </summary>
+    [HttpPost("{id:int}/invoice/stripe-confirm")]
+    [Authorize(Policy = PolicyNames.Patient)]
+    [ProducesResponseType(StatusCodes.Status200OK)]
+    [ProducesResponseType(typeof(ErrorDto), StatusCodes.Status400BadRequest)]
+    [ProducesResponseType(StatusCodes.Status401Unauthorized)]
+    [ProducesResponseType(StatusCodes.Status403Forbidden)]
+    [ProducesResponseType(typeof(ErrorDto), StatusCodes.Status404NotFound)]
+    [ProducesResponseType(typeof(ErrorDto), StatusCodes.Status409Conflict)]
+    public async Task<IActionResult> ConfirmStripePayment(int id, ConfirmStripePaymentCommand command, CancellationToken ct)
+    {
+        command.AppointmentId = id;
+        var paymentId = await sender.Send(command, ct);
+        return Ok(new { id = paymentId });
     }
 }
