@@ -144,6 +144,16 @@
     );
   }
 
+  .status-chip.invoice-refunded {
+    @include mat.chips-overrides(
+      (
+        elevated-container-color: #eeeeee,
+        label-text-color: #616161,
+        outline-color: transparent,
+      )
+    );
+  }
+
   .loading {
     padding: 16px 0;
   }

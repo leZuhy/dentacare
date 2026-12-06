@@ -270,7 +270,8 @@
         "ISSUED_AT": "Issued on",
         "STATUS": {
           "UNPAID": "Unpaid",
-          "PAID": "Paid"
+          "PAID": "Paid",
+          "REFUNDED": "Refunded"
         },
         "SUBTOTAL": "Subtotal",
         "DISCOUNT": "Discount",
@@ -300,7 +301,12 @@
         "PAID_AMOUNT": "Amount",
         "RATE": "Exchange rate",
         "PAID_AT": "Paid on",
-        "POINTS_AWARDED": "Loyalty points earned"
+        "POINTS_AWARDED": "Loyalty points earned",
+        "REFUND_TITLE": "Refunded",
+        "REFUNDED_AMOUNT": "Amount",
+        "REFUNDED_AT": "Refunded on",
+        "POINTS_REVERSED": "Loyalty points taken back",
+        "POINTS_REVERSED_VALUE": "−{{points}} points"
       }
     },
     "SCHEDULE": {
@@ -360,6 +366,7 @@
       "CLINIC": "CLINIC",
       "DENTISTS": "Dentists",
       "WORKING_HOURS": "Working hours",
+      "INVOICES": "Invoices",
       "LOYALTY": "LOYALTY",
       "LOYALTY_TIERS": "Tiers"
     }
@@ -454,6 +461,28 @@
     "DELETE_TITLE": "Delete tier",
     "DELETE_MESSAGE": "Are you sure you want to delete the tier \"{{name}}\"?",
     "BASE_TIER_HINT": "The base tier always starts at 0 points: every new patient gets it."
+  },
+  "INVOICES": {
+    "TITLE": "Invoices",
+    "SUBTITLE": "Paid and refunded invoices, newest first.",
+    "FILTER_SEARCH": "Patient (first or last name)",
+    "PATIENT": "Patient",
+    "VISIT": "Visit",
+    "TOTAL": "Total",
+    "PAID": "Paid",
+    "PROVIDER": "Method",
+    "PROVIDERS": {
+      "SIMULATED": "Simulated",
+      "STRIPE": "Card"
+    },
+    "STATUS": "Status",
+    "NO_DATA": "No invoices.",
+    "REFUND": "Refund",
+    "REFUND_CONFIRM_TITLE": "Refund",
+    "REFUND_CONFIRM_MESSAGE": "Refund {{amount}} {{currency}} to {{patient}}? The loyalty points earned for this payment will be taken from the patient. A refund cannot be undone.",
+    "REFUND_CONFIRM_MESSAGE_STRIPE": "Refund {{amount}} {{currency}} to {{patient}}? The money goes back to the card used for the payment. The loyalty points earned for this payment will be taken from the patient. A refund cannot be undone.",
+    "REFUNDED_SUCCESS": "The money has been refunded.",
+    "NOT_FOUND": "The invoice was not found."
   },
   "DENTISTS": {
     "TITLE": "Dentists",

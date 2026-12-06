@@ -1,0 +1,136 @@
+<div class="container">
+  <!-- Header -->
+  <div class="header-card">
+    <div class="title-section">
+      <div class="title-icon"><mat-icon>receipt_long</mat-icon></div>
+      <div>
+        <h1>{{ 'INVOICES.TITLE' | translate }}</h1>
+        <p class="subtitle">{{ 'INVOICES.SUBTITLE' | translate }}</p>
+      </div>
+    </div>
+  </div>
+
+  <section class="table-card">
+    <!-- Filters: every change goes to the URL (see the component) -->
+    <form class="table-toolbar" [formGroup]="filters">
+      <mat-form-field appearance="outline" subscriptSizing="dynamic" class="filter-field search-field">
+        <mat-label>{{ 'INVOICES.FILTER_SEARCH' | translate }}</mat-label>
+        <input matInput formControlName="search" [maxlength]="limits.searchMaxLength" />
+        <mat-icon matSuffix>search</mat-icon>
+      </mat-form-field>
+
+      <mat-form-field appearance="outline" subscriptSizing="dynamic" class="filter-field">
+        <mat-label>{{ 'INVOICES.STATUS' | translate }}</mat-label>
+        <mat-select formControlName="status">
+          <mat-option [value]="null">{{ 'COMMON.ALL' | translate }}</mat-option>
+          @for (status of limits.statusValues; track status) {
+            <mat-option [value]="status">
+              {{ 'CLIENT.APPOINTMENTS.INVOICE.STATUS.' + (status | uppercase) | translate }}
+            </mat-option>
+          }
+        </mat-select>
+      </mat-form-field>
+
+      <button
+        mat-stroked-button
+        type="button"
+        class="clear-button"
+        (click)="clearFilters()"
+        [disabled]="!hasActiveFilters"
+      >
+        <mat-icon>filter_alt_off</mat-icon>
+        {{ 'PUBLIC.CATALOG.CLEAR_FILTERS' | translate }}
+      </button>
+    </form>
+
+    @if (errorMessage) {
+      <div class="state">
+        <p>{{ errorMessage }}</p>
+        <button mat-stroked-button color="primary" type="button" (click)="loadPagedData()">
+          <mat-icon>refresh</mat-icon>
+          {{ 'COMMON.RETRY' | translate }}
+        </button>
+      </div>
+    } @else {
+      <table mat-table [dataSource]="items" [class.loading]="isLoading">
+        <ng-container matColumnDef="patientFullName">
+          <th mat-header-cell *matHeaderCellDef>{{ 'INVOICES.PATIENT' | translate }}</th>
+          <td mat-cell *matCellDef="let invoice">{{ invoice.patientFullName }}</td>
+        </ng-container>
+
+        <ng-container matColumnDef="visitStartUtc">
+          <th mat-header-cell *matHeaderCellDef>{{ 'INVOICES.VISIT' | translate }}</th>
+          <td mat-cell *matCellDef="let invoice">{{ invoice.visitStartUtc | clinicTime: 'dateTime' }}</td>
+        </ng-container>
+
+        <!-- always in KM (not through "money", which converts to the header currency) -->
+        <ng-container matColumnDef="totalBam">
+          <th mat-header-cell *matHeaderCellDef class="amount-cell">{{ 'INVOICES.TOTAL' | translate }}</th>
+          <td mat-cell *matCellDef="let invoice" class="amount-cell">
+            {{ invoice.totalBam | number: '1.2-2' }} KM
+          </td>
+        </ng-container>
+
+        <!-- what the patient really paid, in the payment's currency -->
+        <ng-container matColumnDef="payment">
+          <th mat-header-cell *matHeaderCellDef class="amount-cell">{{ 'INVOICES.PAID' | translate }}</th>
+          <td mat-cell *matCellDef="let invoice" class="amount-cell">
+            {{ invoice.paymentAmount | number: '1.2-2' }} {{ currencyLabel(invoice.paymentCurrencyCode) }}
+          </td>
+        </ng-container>
+
+        <ng-container matColumnDef="provider">
+          <th mat-header-cell *matHeaderCellDef>{{ 'INVOICES.PROVIDER' | translate }}</th>
+          <td mat-cell *matCellDef="let invoice">
+            {{ 'INVOICES.PROVIDERS.' + (invoice.provider | uppercase) | translate }}
+          </td>
+        </ng-container>
+
+        <ng-container matColumnDef="status">
+          <th mat-header-cell *matHeaderCellDef>{{ 'INVOICES.STATUS' | translate }}</th>
+          <td mat-cell *matCellDef="let invoice">
+            <mat-chip-set>
+              <mat-chip
+                class="status-chip"
+                [class]="'invoice-' + (invoice.status | lowercase)"
+                disableRipple
+              >
+                {{ 'CLIENT.APPOINTMENTS.INVOICE.STATUS.' + (invoice.status | uppercase) | translate }}
+              </mat-chip>
+            </mat-chip-set>
+          </td>
+        </ng-container>
+
+        <!-- refund only for a paid invoice -->
+        <ng-container matColumnDef="actions">
+          <th mat-header-cell *matHeaderCellDef class="actions-cell">{{ 'COMMON.ACTIONS' | translate }}</th>
+          <td mat-cell *matCellDef="let invoice" class="actions-cell">
+            @if (invoice.status === 'Paid') {
+              <button
+                mat-stroked-button
+                color="warn"
+                type="button"
+                [disabled]="refundingId === invoice.id"
+                (click)="onRefund(invoice)"
+              >
+                <mat-icon>undo</mat-icon>
+                {{ 'INVOICES.REFUND' | translate }}
+              </button>
+            }
+          </td>
+        </ng-container>
+
+        <tr mat-header-row *matHeaderRowDef="displayedColumns"></tr>
+        <tr mat-row *matRowDef="let row; columns: displayedColumns"></tr>
+
+        <tr class="mat-row" *matNoDataRow>
+          <td class="mat-cell no-data" [attr.colspan]="displayedColumns.length">
+            {{ (isLoading ? 'COMMON.LOADING' : 'INVOICES.NO_DATA') | translate }}
+          </td>
+        </tr>
+      </table>
+
+      <app-fit-paginator-bar [vm]="this" />
+    }
+  </section>
+</div>

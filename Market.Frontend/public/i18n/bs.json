@@ -270,7 +270,8 @@
         "ISSUED_AT": "Datum izdavanja",
         "STATUS": {
           "UNPAID": "Neplaćen",
-          "PAID": "Plaćen"
+          "PAID": "Plaćen",
+          "REFUNDED": "Vraćen"
         },
         "SUBTOTAL": "Međuzbir",
         "DISCOUNT": "Popust",
@@ -300,7 +301,12 @@
         "PAID_AMOUNT": "Iznos",
         "RATE": "Kurs",
         "PAID_AT": "Datum plaćanja",
-        "POINTS_AWARDED": "Dobijeni loyalty bodovi"
+        "POINTS_AWARDED": "Dobijeni loyalty bodovi",
+        "REFUND_TITLE": "Vraćeno",
+        "REFUNDED_AMOUNT": "Iznos",
+        "REFUNDED_AT": "Datum povrata",
+        "POINTS_REVERSED": "Oduzeti loyalty bodovi",
+        "POINTS_REVERSED_VALUE": "−{{points}} bodova"
       }
     },
     "SCHEDULE": {
@@ -360,6 +366,7 @@
       "CLINIC": "KLINIKA",
       "DENTISTS": "Stomatolozi",
       "WORKING_HOURS": "Radno vrijeme",
+      "INVOICES": "Računi",
       "LOYALTY": "LOJALNOST",
       "LOYALTY_TIERS": "Nivoi"
     }
@@ -454,6 +461,28 @@
     "DELETE_TITLE": "Brisanje nivoa",
     "DELETE_MESSAGE": "Da li ste sigurni da želite obrisati nivo „{{name}}”?",
     "BASE_TIER_HINT": "Početni nivo uvijek počinje od 0 bodova: dobija ga svaki novi pacijent."
+  },
+  "INVOICES": {
+    "TITLE": "Računi",
+    "SUBTITLE": "Plaćeni i vraćeni računi, od najnovijeg.",
+    "FILTER_SEARCH": "Pacijent (ime ili prezime)",
+    "PATIENT": "Pacijent",
+    "VISIT": "Posjeta",
+    "TOTAL": "Ukupno",
+    "PAID": "Plaćeno",
+    "PROVIDER": "Način",
+    "PROVIDERS": {
+      "SIMULATED": "Simulirano",
+      "STRIPE": "Kartica"
+    },
+    "STATUS": "Status",
+    "NO_DATA": "Nema računa.",
+    "REFUND": "Povrat",
+    "REFUND_CONFIRM_TITLE": "Povrat novca",
+    "REFUND_CONFIRM_MESSAGE": "Vratiti {{amount}} {{currency}} pacijentu {{patient}}? Pacijentu će biti oduzeti loyalty bodovi dobijeni za ovo plaćanje. Povrat se ne može poništiti.",
+    "REFUND_CONFIRM_MESSAGE_STRIPE": "Vratiti {{amount}} {{currency}} pacijentu {{patient}}? Novac se vraća na karticu kojom je plaćeno. Pacijentu će biti oduzeti loyalty bodovi dobijeni za ovo plaćanje. Povrat se ne može poništiti.",
+    "REFUNDED_SUCCESS": "Novac je vraćen.",
+    "NOT_FOUND": "Račun nije pronađen."
   },
   "DENTISTS": {
     "TITLE": "Stomatolozi",
