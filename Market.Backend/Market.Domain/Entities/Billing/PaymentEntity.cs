@@ -6,8 +6,8 @@ using System.Text;
 namespace Market.Domain.Entities.Billing;
 
 /// <summary>
-/// One payment (or later refund) of an invoice.
-/// Amounts and rate are saved as they were at the moment of payment.
+/// One payment or refund of an invoice (Type).
+/// Amounts and rate are saved as they were at the moment of payment; a refund copies them from the payment.
 /// </summary>
 public sealed class PaymentEntity : BaseEntity
 {
@@ -21,6 +21,7 @@ public sealed class PaymentEntity : BaseEntity
     public DateTime? RateValidFromUtc { get; set; }
     public PaymentProvider Provider { get; set; }
     public string? ProviderReference { get; set; }
+    /// <summary>When the money moved: payment time for a payment, refund time for a refund.</summary>
     public DateTime PaidAtUtc { get; set; }
     public int PointsAwarded { get; set; }
 

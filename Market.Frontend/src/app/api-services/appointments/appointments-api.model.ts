@@ -153,7 +153,7 @@ export interface GetMyAppointmentByIdServiceDto {
 // === INVOICE (READ, only for the user's own appointment) ===
 
 /** Status of an invoice, exactly as the server returns it (enum name of InvoiceStatus.cs). */
-export type InvoiceStatus = 'Unpaid' | 'Paid';
+export type InvoiceStatus = 'Unpaid' | 'Paid' | 'Refunded';
 
 /**
  * Response of GET api/appointments/{id}/invoice
@@ -186,8 +186,10 @@ export interface GetAppointmentInvoiceQueryDto {
   rateValidFromUtc: string | null;
   /** one row = one procedure (the same service can appear more than once); the first is the booked one */
   items: GetAppointmentInvoiceQueryItemDto[];
-  /** null while the invoice is Unpaid */
+  /** null while the invoice is Unpaid; stays filled after a refund */
   payment: GetAppointmentInvoiceQueryPaymentDto | null;
+  /** null unless the invoice was refunded */
+  refund: GetAppointmentInvoiceQueryRefundDto | null;
 }
 
 /**
@@ -218,6 +220,21 @@ export interface GetAppointmentInvoiceQueryPaymentDto {
   paidAtUtc: string;
   /** loyalty points the patient got for this payment (1 per paid KM) */
   pointsAwarded: number;
+}
+
+/**
+ * Refund of the invoice (admin): the same currency and amount as the payment.
+ * Corresponds to: GetAppointmentInvoiceQueryRefundDto.cs
+ */
+export interface GetAppointmentInvoiceQueryRefundDto {
+  /** "BAM" or "EUR" */
+  currencyCode: string;
+  /** refunded amount in currencyCode */
+  amount: number;
+  /** UTC, ends with "Z" */
+  refundedAtUtc: string;
+  /** loyalty points taken back from the patient (a positive number) */
+  pointsReversed: number;
 }
 
 // === PAYMENT (Patient only, own appointment only) ===

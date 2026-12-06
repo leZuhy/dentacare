@@ -307,8 +307,9 @@
               <p class="pay-note">{{ 'CLIENT.APPOINTMENTS.INVOICE.PAY_CARD_NOTE' | translate }}</p>
             }
 
-            <!-- Paid: what was paid, in which currency and at which rate (Paid without payment: only the chip) -->
-            @if (invoice.status === 'Paid' && invoice.payment; as payment) {
+            <!-- Paid / Refunded: what was paid, in which currency and at which rate
+                 (the payment stays after a refund; without a payment: only the chip) -->
+            @if (invoice.status !== 'Unpaid' && invoice.payment; as payment) {
               <h3 class="section-title payment-title">
                 {{ 'CLIENT.APPOINTMENTS.INVOICE.PAYMENT_TITLE' | translate }}
               </h3>
@@ -333,6 +334,28 @@
 
                 <dt>{{ 'CLIENT.APPOINTMENTS.INVOICE.POINTS_AWARDED' | translate }}</dt>
                 <dd>+{{ payment.pointsAwarded }}</dd>
+              </dl>
+            }
+
+            <!-- Refunded: read from invoice.refund (the admin returned the money) -->
+            @if (invoice.status === 'Refunded' && invoice.refund; as refund) {
+              <h3 class="section-title payment-title">
+                {{ 'CLIENT.APPOINTMENTS.INVOICE.REFUND_TITLE' | translate }}
+              </h3>
+              <dl class="summary">
+                <dt>{{ 'CLIENT.APPOINTMENTS.INVOICE.REFUNDED_AMOUNT' | translate }}</dt>
+                <dd>{{ refund.amount | number: '1.2-2' }} {{ currencyLabel(refund.currencyCode) }}</dd>
+
+                <dt>{{ 'CLIENT.APPOINTMENTS.INVOICE.REFUNDED_AT' | translate }}</dt>
+                <dd>{{ refund.refundedAtUtc | clinicTime: 'date' }}</dd>
+
+                <dt>{{ 'CLIENT.APPOINTMENTS.INVOICE.POINTS_REVERSED' | translate }}</dt>
+                <dd>
+                  {{
+                    'CLIENT.APPOINTMENTS.INVOICE.POINTS_REVERSED_VALUE'
+                      | translate: { points: refund.pointsReversed }
+                  }}
+                </dd>
               </dl>
             }
           }

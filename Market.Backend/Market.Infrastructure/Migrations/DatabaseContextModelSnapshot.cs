@@ -285,9 +285,13 @@ namespace Market.Infrastructure.Migrations
 
                     b.HasKey("Id");
 
-                    b.HasIndex("InvoiceId")
+                    b.HasIndex(new[] { "InvoiceId" }, "IX_Payments_InvoiceId")
                         .IsUnique()
                         .HasFilter("[Type] = 1 AND [IsDeleted] = 0");
+
+                    b.HasIndex(new[] { "InvoiceId" }, "IX_Payments_InvoiceId_Refund")
+                        .IsUnique()
+                        .HasFilter("[Type] = 2 AND [IsDeleted] = 0");
 
                     b.ToTable("Payments", (string)null);
                 });

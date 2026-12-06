@@ -1,4 +1,5 @@
 ﻿using Market.Application.Abstractions;
+using Market.Application.Common.Exceptions;
 using System.Collections.Concurrent;
 
 namespace Market.Tests;
@@ -32,6 +33,21 @@ public sealed class FakeStripeGateway : IStripeGateway
         return Task.FromResult(info);
     }
 
+    public Task<string> RefundAsync(int invoiceId, string sessionId, CancellationToken ct)
+    {
+        if (!_sessions.TryGetValue(sessionId, out var session) || !session.IsPaid || session.RefundFails)
+            throw new MarketConflictException("Povrat karticom trenutno nije moguc.");
+
+        // Same answer for a repeated request, like Stripe's idempotency key
+        if (session.RefundId is not null)
+            return Task.FromResult(session.RefundId);
+
+        var refundId = $"re_test_{Guid.NewGuid():N}";
+        _sessions[sessionId] = session with { RefundId = refundId };
+
+        return Task.FromResult(refundId);
+    }
+
     /// <summary>Session id from the url returned by checkout (the fake url ends with it).</summary>
     public static string SessionIdFromUrl(string url) => url[UrlPrefix.Length..];
 
@@ -40,7 +56,11 @@ public sealed class FakeStripeGateway : IStripeGateway
 
     /// <summary>The patient paid on the Stripe page.</summary>
     public void MarkPaid(string sessionId) => _sessions[sessionId] = _sessions[sessionId] with { IsPaid = true };
+
+    /// <summary>Stripe will refuse the refund of this session.</summary>
+    public void FailRefund(string sessionId) => _sessions[sessionId] = _sessions[sessionId] with { RefundFails = true };
 }
 
 public sealed record FakeStripeSession(
-    int InvoiceId, decimal Amount, string CurrencyCode, string SuccessUrl, string CancelUrl, bool IsPaid);
+    int InvoiceId, decimal Amount, string CurrencyCode, string SuccessUrl, string CancelUrl, bool IsPaid,
+    bool RefundFails = false, string? RefundId = null);

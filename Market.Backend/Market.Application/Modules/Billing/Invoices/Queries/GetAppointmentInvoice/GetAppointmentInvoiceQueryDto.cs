@@ -39,6 +39,9 @@ public sealed class GetAppointmentInvoiceQueryDto
 
     /// <summary>Payment of the invoice. Null while the invoice is unpaid.</summary>
     public required GetAppointmentInvoiceQueryPaymentDto? Payment { get; init; }
+
+    /// <summary>Refund of the invoice. Null unless the invoice was refunded.</summary>
+    public required GetAppointmentInvoiceQueryRefundDto? Refund { get; init; }
 }
 
 /// <summary>One item (procedure) on the invoice.</summary>
@@ -63,4 +66,15 @@ public sealed class GetAppointmentInvoiceQueryPaymentDto
 
     /// <summary>Loyalty points the patient got for this payment.</summary>
     public required int PointsAwarded { get; init; }
+}
+
+/// <summary>Refund of the invoice: same currency and amount as the payment. Times are UTC.</summary>
+public sealed class GetAppointmentInvoiceQueryRefundDto
+{
+    public required string CurrencyCode { get; init; }
+    public required decimal Amount { get; init; }
+    public required DateTime RefundedAtUtc { get; init; }
+
+    /// <summary>Loyalty points taken back from the patient (positive number).</summary>
+    public required int PointsReversed { get; init; }
 }

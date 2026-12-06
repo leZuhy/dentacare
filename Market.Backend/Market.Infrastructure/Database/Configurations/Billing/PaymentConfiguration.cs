@@ -44,9 +44,16 @@ public sealed class PaymentConfiguration : IEntityTypeConfiguration<PaymentEntit
             .HasForeignKey(x => x.InvoiceId)
             .OnDelete(DeleteBehavior.Restrict);
 
+        // One payment per invoice
         builder
-            .HasIndex(x => x.InvoiceId)
+            .HasIndex(x => x.InvoiceId, "IX_Payments_InvoiceId")
             .IsUnique()
             .HasFilter("[Type] = 1 AND [IsDeleted] = 0");
+
+        // One refund per invoice
+        builder
+            .HasIndex(x => x.InvoiceId, "IX_Payments_InvoiceId_Refund")
+            .IsUnique()
+            .HasFilter("[Type] = 2 AND [IsDeleted] = 0");
     }
 }

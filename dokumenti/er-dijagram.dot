@@ -65,7 +65,7 @@ digraph DentaCare {
 
   Payment [label=<<TABLE BORDER="1" CELLBORDER="0" CELLSPACING="0" CELLPADDING="5" COLOR="#333333">
     <TR><TD BGCOLOR="#1565C0"><FONT COLOR="white"><B>Payment</B></FONT></TD></TR>
-    <TR><TD ALIGN="LEFT" BALIGN="LEFT">PK Id<BR/>FK InvoiceId<BR/><B>Type (Payment/Refund)</B><BR/><B>CurrencyCode (snapshot)</B><BR/><B>Amount, AmountBam</B><BR/><B>RateToBam</B><BR/><B>RateValidFromUtc (null), PaidAtUtc</B><BR/><B>PointsAwarded</B><BR/><B>Provider (Simulated/Stripe)</B><BR/><B>ProviderReference (null)</B><BR/><B>unique (InvoiceId) gdje Type = Payment</B></TD></TR></TABLE>>];
+    <TR><TD ALIGN="LEFT" BALIGN="LEFT">PK Id<BR/>FK InvoiceId<BR/><B>Type (Payment/Refund)</B><BR/><B>CurrencyCode (snapshot)</B><BR/><B>Amount, AmountBam</B><BR/><B>RateToBam</B><BR/><B>RateValidFromUtc (null), PaidAtUtc</B><BR/><B>PointsAwarded</B><BR/><B>Provider (Simulated/Stripe)</B><BR/><B>ProviderReference (null)</B><BR/><B>unique (InvoiceId) gdje Type = Payment</B><BR/><B>unique (InvoiceId) gdje Type = Refund</B></TD></TR></TABLE>>];
 
   Currency [label=<<TABLE BORDER="1" CELLBORDER="0" CELLSPACING="0" CELLPADDING="5" COLOR="#333333">
     <TR><TD BGCOLOR="#2E7D32"><FONT COLOR="white"><B>Currency (starter)</B></FONT></TD></TR>
