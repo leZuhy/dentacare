@@ -58,6 +58,16 @@ public sealed class GetAppointmentInvoiceQueryHandler(IAppDbContext ctx,
                        PaidAtUtc = p.PaidAtUtc,
                        PointsAwarded = p.PointsAwarded
                     })
+                    .FirstOrDefault(),
+                Refund = x.Payments
+                    .Where(p => p.Type == PaymentType.Refund)
+                    .Select(p => new GetAppointmentInvoiceQueryRefundDto
+                    {
+                        CurrencyCode = p.CurrencyCode,
+                        Amount = p.Amount,
+                        RefundedAtUtc = p.PaidAtUtc,
+                        PointsReversed = -p.PointsAwarded
+                    })
                     .FirstOrDefault()
             })
             .FirstOrDefaultAsync(ct)

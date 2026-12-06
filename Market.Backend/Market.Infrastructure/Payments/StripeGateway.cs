@@ -16,6 +16,7 @@ namespace Market.Infrastructure.Payments;
 /// </summary>
 public sealed class StripeGateway(IOptions<StripeOptions> options) : IStripeGateway
 {
+    private const string RefundUnavailableMessage = "Povrat karticom trenutno nije moguc.";
     private const string InvoiceIdMetadataKey = "invoiceId";
     private const string PaidStatus = "paid";
     private const string UnavailableMessage = "Placanje karticom trenutno nije moguce.";
@@ -93,6 +94,31 @@ public sealed class StripeGateway(IOptions<StripeOptions> options) : IStripeGate
             session.Currency.ToUpperInvariant());
     }
 
+    public async Task<string> RefundAsync(int invoiceId, string sessionId, CancellationToken ct)
+    {
+        try
+        {
+            // The money of a Checkout Session is held by its PaymentIntent
+            var session = await Client.V1.Checkout.Sessions.GetAsync(sessionId, cancellationToken: ct);
+            if (string.IsNullOrEmpty(session.PaymentIntentId))
+                throw new MarketConflictException(RefundUnavailableMessage);
+
+            var refundOptions = new RefundCreateOptions { PaymentIntent = session.PaymentIntentId };
+
+            // Same key for the same invoice: a repeated request returns the first refund
+            var requestOptions = new RequestOptions { IdempotencyKey = $"refund-invoice-{invoiceId}" };
+
+            var refund = await Client.V1.Refunds.CreateAsync(refundOptions, requestOptions, ct);
+            if (refund.Status is "failed" or "canceled")
+                throw new MarketConflictException(RefundUnavailableMessage);
+
+            return refund.Id;
+        }
+        catch (StripeException)
+        {
+            throw new MarketConflictException(RefundUnavailableMessage);
+        }
+    }
     private StripeClient CreateClient()
     {
         var secretKey = options.Value.SecretKey;

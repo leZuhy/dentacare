@@ -25,6 +25,13 @@ public interface IStripeGateway
     /// <summary>Reads a Checkout Session from Stripe.</summary>
     /// <returns>null when Stripe does not know the session id.</returns>
     Task<StripeSessionInfo?> GetSessionAsync(string sessionId, CancellationToken ct);
+
+    /// <summary>
+    /// Refunds the full amount paid in a Checkout Session.
+    /// Asking twice for the same invoice gives the same refund (no second refund).
+    /// </summary>
+    /// <returns>Stripe id of the refund, e.g. "re_...".</returns>
+    Task<string> RefundAsync(int invoiceId, string sessionId, CancellationToken ct);
 }
 
 /// <param name="SessionId">Stripe id of the session, e.g. "cs_test_...".</param>
