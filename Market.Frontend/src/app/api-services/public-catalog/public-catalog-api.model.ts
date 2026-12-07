@@ -56,9 +56,34 @@ export interface ListPublicDentistsQueryDto {
   specializationId: number;
   specializationName: string;
   bio: string | null;
+  /** average of all ratings, rounded to 1 decimal; null = no ratings yet */
+  averageRating: number | null;
+  ratingCount: number;
 }
 
 export type ListPublicDentistsResponse = PageResult<ListPublicDentistsQueryDto>;
+
+/**
+ * Query parameters for GET api/public/dentists/{id}/ratings (only paging; the id is in the route)
+ * Corresponds to: ListPublicDentistRatingsQuery.cs
+ */
+export class ListPublicDentistRatingsRequest extends BasePagedQuery {}
+
+/**
+ * One review in GET api/public/dentists/{id}/ratings (newest first)
+ * Corresponds to: ListPublicDentistRatingsQueryDto.cs
+ */
+export interface ListPublicDentistRatingsQueryDto {
+  id: number;
+  score: number;
+  comment: string | null;
+  /** UTC string */
+  createdAtUtc: string;
+  /** first name and the first letter of the last name, e.g. "Amar B." */
+  patientDisplayName: string;
+}
+
+export type ListPublicDentistRatingsResponse = PageResult<ListPublicDentistRatingsQueryDto>;
 
 /**
  * Item for GET api/public/service-categories and GET api/public/specializations

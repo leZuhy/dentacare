@@ -14,6 +14,7 @@ import { CurrencySelectorComponent } from './components/currency-selector/curren
 import { StoreHeaderComponent } from './components/store-header/store-header.component';
 import { MoneyPipe } from './pipes/money.pipe';
 import { ClinicTimePipe } from './pipes/clinic-time.pipe';
+import { RatingStarsComponent } from './components/rating-stars/rating-stars.component';
 
 @NgModule({
   declarations: [
@@ -26,6 +27,7 @@ import { ClinicTimePipe } from './pipes/clinic-time.pipe';
     StoreHeaderComponent,
     MoneyPipe,
     ClinicTimePipe,
+    RatingStarsComponent,
   ],
   imports: [
     CommonModule,
@@ -51,6 +53,7 @@ import { ClinicTimePipe } from './pipes/clinic-time.pipe';
     MoneyPipe,
     materialModules,
     ClinicTimePipe,
+    RatingStarsComponent,
   ],
 })
 export class SharedModule {}

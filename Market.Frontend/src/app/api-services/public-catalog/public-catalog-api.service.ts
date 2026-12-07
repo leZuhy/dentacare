@@ -4,6 +4,8 @@ import { Observable } from 'rxjs';
 import { environment } from '../../../environments/environment';
 import { buildHttpParams } from '../../core/models/build-http-params';
 import {
+  ListPublicDentistRatingsRequest,
+  ListPublicDentistRatingsResponse,
   ListPublicDentistsRequest,
   ListPublicDentistsResponse,
   ListPublicFreeSlotsQueryDto,
@@ -35,6 +37,20 @@ export class PublicCatalogApiService {
     return this.http.get<ListPublicDentistsResponse>(`${this.baseUrl}/dentists`, {
       params: buildHttpParams(request),
     });
+  }
+
+  /**
+   * GET api/public/dentists/{id}/ratings?paging... -> reviews of one dentist, newest first.
+   * 404 when the dentist does not exist or is not active.
+   */
+  listDentistRatings(
+    dentistId: number,
+    request: ListPublicDentistRatingsRequest
+  ): Observable<ListPublicDentistRatingsResponse> {
+    return this.http.get<ListPublicDentistRatingsResponse>(
+      `${this.baseUrl}/dentists/${dentistId}/ratings`,
+      { params: buildHttpParams(request) }
+    );
   }
 
   /** GET api/public/service-categories -> categories with at least one active service */

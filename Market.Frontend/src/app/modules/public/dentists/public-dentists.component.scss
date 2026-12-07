@@ -14,3 +14,14 @@
 .catalog-card mat-card-content {
   padding-bottom: 16px;
 }
+
+.rating-row {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin: 8px 0;
+
+  .muted {
+    color: shop-page.$text-light;
+  }
+}

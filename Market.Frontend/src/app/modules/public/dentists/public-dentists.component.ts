@@ -1,6 +1,7 @@
 import { Component, DestroyRef, inject, OnInit } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { FormControl, FormGroup, Validators } from '@angular/forms';
+import { MatDialog } from '@angular/material/dialog';
 import { ActivatedRoute, ParamMap, Params, Router } from '@angular/router';
 import { catchError, debounceTime, EMPTY, filter, Subject, switchMap, tap } from 'rxjs';
 import { PublicCatalogApiService } from '../../../api-services/public-catalog/public-catalog-api.service';
@@ -14,6 +15,10 @@ import { PageResult } from '../../../core/models/paging/page-result';
 import { getErrorMessage } from '../../../core/interceptors/error-logging-interceptor.service';
 import { PUBLIC_CATALOG_CONSTRAINTS } from '../public-catalog-constraints';
 import { readPaging, readPositiveInt, readSearch, urlValue } from '../public-catalog-query-params';
+import {
+  DentistRatingsDialogComponent,
+  DentistRatingsDialogData
+} from './dentist-ratings-dialog/dentist-ratings-dialog.component';
 
 /** Control names = URL parameter names = API parameter names. */
 interface DentistsFilterForm {
@@ -39,6 +44,7 @@ export class PublicDentistsComponent
   private route = inject(ActivatedRoute);
   private router = inject(Router);
   private destroyRef = inject(DestroyRef);
+  private dialog = inject(MatDialog);
 
   readonly limits = PUBLIC_CATALOG_CONSTRAINTS;
 
@@ -147,6 +153,28 @@ export class PublicDentistsComponent
       return;
     }
     super.handlePageResult(result);
+  }
+
+  /**
+   * "Reviews": a dialog that loads the dentist's reviews itself.
+   * Nothing comes back from it, so afterClosed() is not needed.
+   */
+  openRatings(dentist: ListPublicDentistsQueryDto): void {
+    // C#: like new DentistRatingsForm(data).ShowDialog()
+    this.dialog.open<DentistRatingsDialogComponent, DentistRatingsDialogData>(
+      DentistRatingsDialogComponent,
+      {
+        data: {
+          dentistId: dentist.id,
+          dentistFullName: `${dentist.firstname} ${dentist.lastname}`,
+          averageRating: dentist.averageRating,
+          ratingCount: dentist.ratingCount
+        },
+        width: '640px',
+        maxWidth: '95vw',
+        autoFocus: 'dialog'
+      }
+    );
   }
 
   clearFilters(): void {

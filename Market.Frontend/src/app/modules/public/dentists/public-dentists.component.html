@@ -76,10 +76,29 @@
             <mat-card-subtitle>{{ dentist.specializationName }}</mat-card-subtitle>
           </mat-card-header>
           <mat-card-content>
+            <!-- average of all ratings; the number uses the app locale (bs-BA), so 4,3 -->
+            <div class="rating-row">
+              @if (dentist.averageRating !== null) {
+                <app-rating-stars [score]="dentist.averageRating" />
+                <strong>{{ dentist.averageRating | number: '1.1-1' }}</strong>
+                <span class="muted">({{ dentist.ratingCount }})</span>
+              } @else {
+                <span class="muted">{{ 'RATINGS.NO_RATINGS' | translate }}</span>
+              }
+            </div>
+
             @if (dentist.bio) {
               <p class="description">{{ dentist.bio }}</p>
             }
           </mat-card-content>
+          @if (dentist.ratingCount > 0) {
+            <mat-card-actions align="end">
+              <button mat-stroked-button type="button" (click)="openRatings(dentist)">
+                <mat-icon>reviews</mat-icon>
+                {{ 'PUBLIC.DENTISTS.RATINGS.BUTTON' | translate }}
+              </button>
+            </mat-card-actions>
+          }
         </mat-card>
       }
     </div>

@@ -1,0 +1,78 @@
+@use '../../../public/catalog-page';
+@use '../../../public/shop-page';
+
+@include catalog-page.layout;
+
+.muted {
+  color: shop-page.$text-light;
+}
+
+.summary-card {
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  gap: 8px;
+  padding: 16px;
+  margin-bottom: 16px;
+
+  .average {
+    font-size: 20px;
+  }
+}
+
+// one card under another
+.rating-list {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  margin-bottom: 16px;
+  transition: opacity 0.2s;
+
+  &.reloading {
+    opacity: 0.5;
+  }
+}
+
+.rating-card {
+  padding: 16px;
+}
+
+.rating-header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 12px;
+
+  .patient {
+    font-weight: 600;
+  }
+}
+
+.comment {
+  margin: 8px 0;
+  // keeps the patient's line breaks, and a long word does not break the card
+  white-space: pre-line;
+  overflow-wrap: anywhere;
+}
+
+// label on the left, value on the right; one below the other on a phone
+.dates {
+  display: grid;
+  grid-template-columns: max-content 1fr;
+  gap: 4px 16px;
+  margin: 0;
+  font-size: 14px;
+
+  dt {
+    font-weight: 600;
+  }
+
+  dd {
+    margin: 0;
+  }
+
+  @media (max-width: 600px) {
+    grid-template-columns: 1fr;
+    gap: 2px;
+  }
+}

@@ -115,7 +115,8 @@
       "DENTISTS": "Stomatolozi",
       "BOOK": "Zakaži termin",
       "MY_APPOINTMENTS": "Moji termini",
-      "MY_SCHEDULE": "Moj raspored"
+      "MY_SCHEDULE": "Moj raspored",
+      "MY_RATINGS": "Moje ocjene"
     },
     "CATALOG": {
       "CLEAR_FILTERS": "Očisti filtere",
@@ -148,7 +149,13 @@
       "SEARCH_PLACEHOLDER": "Ime i prezime",
       "SPECIALIZATION": "Specijalizacija",
       "ALL_SPECIALIZATIONS": "Sve",
-      "EMPTY_TITLE": "Nema stomatologa za odabrane filtere"
+      "EMPTY_TITLE": "Nema stomatologa za odabrane filtere",
+      "RATINGS": {
+        "BUTTON": "Recenzije",
+        "TITLE": "Recenzije: {{name}}",
+        "EMPTY": "Još nema recenzija.",
+        "NOT_FOUND": "Stomatolog nije dostupan."
+      }
     },
     "BOOKING": {
       "TITLE": "Zakazivanje termina",
@@ -265,6 +272,26 @@
         "CLOSE": "Odustani",
         "SUCCESS": "Termin je pomjeren."
       },
+      "RATING": {
+        "TITLE": "Ocjena",
+        "NOT_RATED": "Termin još nije ocijenjen.",
+        "RATED_AT": "Ocijenjeno {{date}}",
+        "SCORE": "Ocjena stomatologa",
+        "SCORE_REQUIRED": "Izaberite ocjenu od 1 do 5 zvjezdica.",
+        "STAR_LABEL": {
+          "1": "1 zvjezdica",
+          "2": "2 zvjezdice",
+          "3": "3 zvjezdice",
+          "4": "4 zvjezdice",
+          "5": "5 zvjezdica"
+        },
+        "COMMENT": "Komentar (opciono)",
+        "SUBMIT": "Ocijeni",
+        "SAVE_CHANGE": "Sačuvaj izmjenu",
+        "CREATED": "Hvala na ocjeni.",
+        "UPDATED": "Ocjena je izmijenjena.",
+        "APPOINTMENT_UNAVAILABLE": "Termin nije dostupan."
+      },
       "INVOICE": {
         "TITLE": "Račun",
         "ISSUED_AT": "Datum izdavanja",
@@ -308,6 +335,14 @@
         "POINTS_REVERSED": "Oduzeti loyalty bodovi",
         "POINTS_REVERSED_VALUE": "−{{points}} bodova"
       }
+    },
+    "RATINGS": {
+      "TITLE": "Moje ocjene",
+      "INTRO": "Ocjene koje su pacijenti dali za vaše završene termine, najnovije prve.",
+      "EMPTY_TEXT": "Ocjene se pojavljuju kad pacijenti ocijene završene posjete.",
+      "NO_COMMENT": "Bez komentara",
+      "APPOINTMENT": "Termin",
+      "RATED_AT": "Ocijenjeno"
     },
     "SCHEDULE": {
       "TITLE": "Moj raspored",
@@ -641,6 +676,11 @@
       "ERROR_NETWORK": "Greška u mreži. Provjerite internet konekciju.",
       "ARE_YOU_SURE": "Da li ste sigurni?"
     }
+  },
+  "RATINGS": {
+    "STARS_LABEL": "Ocjena {{score}} od {{max}}",
+    "NO_RATINGS": "Još nema ocjena",
+    "MODIFIED": "(izmijenjeno {{date}})"
   },
   "PAGINATION": {
     "ITEMS_PER_PAGE": "Stavki po stranici",
