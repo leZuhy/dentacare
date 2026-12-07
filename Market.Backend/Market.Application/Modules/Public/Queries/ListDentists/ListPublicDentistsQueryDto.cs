@@ -11,4 +11,7 @@ public sealed class ListPublicDentistsQueryDto
     public required int SpecializationId { get; init; }
     public required string SpecializationName { get; init; }
     public required string? Bio { get; init; }
+
+    public required decimal? AverageRating { get; init; }
+    public required int RatingCount { get; init; }
 }

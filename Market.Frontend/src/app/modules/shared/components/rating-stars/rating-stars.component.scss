@@ -1,0 +1,16 @@
+.rating-stars {
+  display: inline-flex;
+  align-items: center;
+  vertical-align: middle;
+
+  mat-icon {
+    font-size: 20px;
+    width: 20px;
+    height: 20px;
+    color: #bdbdbd;
+
+    &.full {
+      color: #f9a825;
+    }
+  }
+}

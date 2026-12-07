@@ -115,7 +115,8 @@
       "DENTISTS": "Dentists",
       "BOOK": "Book an appointment",
       "MY_APPOINTMENTS": "My appointments",
-      "MY_SCHEDULE": "My schedule"
+      "MY_SCHEDULE": "My schedule",
+      "MY_RATINGS": "My ratings"
     },
     "CATALOG": {
       "CLEAR_FILTERS": "Clear filters",
@@ -148,7 +149,13 @@
       "SEARCH_PLACEHOLDER": "First and last name",
       "SPECIALIZATION": "Specialization",
       "ALL_SPECIALIZATIONS": "All",
-      "EMPTY_TITLE": "No dentists match the selected filters"
+      "EMPTY_TITLE": "No dentists match the selected filters",
+      "RATINGS": {
+        "BUTTON": "Reviews",
+        "TITLE": "Reviews: {{name}}",
+        "EMPTY": "No reviews yet.",
+        "NOT_FOUND": "The dentist is not available."
+      }
     },
     "BOOKING": {
       "TITLE": "Book an appointment",
@@ -265,6 +272,26 @@
         "CLOSE": "Cancel",
         "SUCCESS": "The appointment has been rescheduled."
       },
+      "RATING": {
+        "TITLE": "Rating",
+        "NOT_RATED": "This appointment has not been rated yet.",
+        "RATED_AT": "Rated on {{date}}",
+        "SCORE": "Dentist rating",
+        "SCORE_REQUIRED": "Choose a rating from 1 to 5 stars.",
+        "STAR_LABEL": {
+          "1": "1 star",
+          "2": "2 stars",
+          "3": "3 stars",
+          "4": "4 stars",
+          "5": "5 stars"
+        },
+        "COMMENT": "Comment (optional)",
+        "SUBMIT": "Rate",
+        "SAVE_CHANGE": "Save change",
+        "CREATED": "Thank you for your rating.",
+        "UPDATED": "The rating has been changed.",
+        "APPOINTMENT_UNAVAILABLE": "The appointment is not available."
+      },
       "INVOICE": {
         "TITLE": "Invoice",
         "ISSUED_AT": "Issued on",
@@ -308,6 +335,14 @@
         "POINTS_REVERSED": "Loyalty points taken back",
         "POINTS_REVERSED_VALUE": "−{{points}} points"
       }
+    },
+    "RATINGS": {
+      "TITLE": "My ratings",
+      "INTRO": "Ratings patients gave for your completed appointments, newest first.",
+      "EMPTY_TEXT": "Ratings appear when patients rate completed visits.",
+      "NO_COMMENT": "No comment",
+      "APPOINTMENT": "Appointment",
+      "RATED_AT": "Rated on"
     },
     "SCHEDULE": {
       "TITLE": "My schedule",
@@ -641,6 +676,11 @@
       "ERROR_NETWORK": "Network error. Please check your internet connection.",
       "ARE_YOU_SURE": "Are you sure?"
     }
+  },
+  "RATINGS": {
+    "STARS_LABEL": "Rating {{score}} out of {{max}}",
+    "NO_RATINGS": "No ratings yet",
+    "MODIFIED": "(changed {{date}})"
   },
   "PAGINATION": {
     "ITEMS_PER_PAGE": "Items per page",

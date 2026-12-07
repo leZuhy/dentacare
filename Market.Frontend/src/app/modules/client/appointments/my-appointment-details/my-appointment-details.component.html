@@ -361,6 +361,112 @@
           }
         </mat-card-content>
       </mat-card>
+
+      <!-- Rating (#28): only for a completed visit; there is no delete, only a change -->
+      <mat-card appearance="outlined" class="details-card rating-card">
+        <mat-card-header>
+          <mat-icon mat-card-avatar class="avatar-icon">star_rate</mat-icon>
+          <mat-card-title>{{ 'CLIENT.APPOINTMENTS.RATING.TITLE' | translate }}</mat-card-title>
+        </mat-card-header>
+
+        <mat-card-content>
+          <!-- States: appointment gone (PUT 404) → loading → error → form -->
+          @if (ratingAppointmentUnavailable) {
+            <p class="invoice-note">{{ 'CLIENT.APPOINTMENTS.RATING.APPOINTMENT_UNAVAILABLE' | translate }}</p>
+          } @else if (isRatingLoading) {
+            <div class="loading" aria-live="polite">
+              <mat-spinner diameter="32"></mat-spinner>
+              <span>{{ 'PUBLIC.CATALOG.LOADING' | translate }}</span>
+            </div>
+          } @else if (ratingErrorMessage) {
+            <p class="invoice-note">{{ ratingErrorMessage }}</p>
+            <button mat-stroked-button type="button" (click)="loadRating()">
+              <mat-icon>refresh</mat-icon>
+              {{ 'PUBLIC.CATALOG.RETRY' | translate }}
+            </button>
+          } @else if (isRatingLoaded) {
+            @if (rating) {
+              <!-- dates in the clinic's time zone (clinicTime), never the Angular date pipe -->
+              <p class="rating-info">
+                {{ 'CLIENT.APPOINTMENTS.RATING.RATED_AT' | translate: { date: (rating.createdAtUtc | clinicTime: 'date') } }}
+                @if (rating.modifiedAtUtc) {
+                  {{ 'RATINGS.MODIFIED' | translate: { date: (rating.modifiedAtUtc | clinicTime: 'date') } }}
+                }
+              </p>
+            } @else {
+              <p class="rating-info">{{ 'CLIENT.APPOINTMENTS.RATING.NOT_RATED' | translate }}</p>
+            }
+
+            <!-- general server message (e.g. 400) -->
+            @if (ratingSaveError) {
+              <div class="rating-error" role="alert">
+                <mat-icon>error_outline</mat-icon>
+                <span>{{ ratingSaveError }}</span>
+              </div>
+            }
+
+            <form [formGroup]="ratingForm" (ngSubmit)="onSaveRating()">
+              <!-- one real button per star: Tab moves between them, Enter/Space chooses -->
+              <div
+                class="star-picker"
+                role="group"
+                [attr.aria-label]="'CLIENT.APPOINTMENTS.RATING.SCORE' | translate"
+              >
+                @for (star of starOptions; track star) {
+                  <button
+                    mat-icon-button
+                    type="button"
+                    class="star-button"
+                    [class.full]="(ratingForm.controls.score.value ?? 0) >= star"
+                    [attr.aria-label]="'CLIENT.APPOINTMENTS.RATING.STAR_LABEL.' + star | translate"
+                    [attr.aria-pressed]="ratingForm.controls.score.value === star"
+                    [disabled]="isSavingRating"
+                    (click)="selectScore(star)"
+                  >
+                    <mat-icon>
+                      {{ (ratingForm.controls.score.value ?? 0) >= star ? 'star' : 'star_border' }}
+                    </mat-icon>
+                  </button>
+                }
+              </div>
+              @if (ratingForm.controls.score.touched && ratingForm.controls.score.invalid) {
+                <p class="field-error" role="alert">
+                  <app-fit-field-error
+                    [control]="ratingForm.controls.score"
+                    [messages]="{ required: 'CLIENT.APPOINTMENTS.RATING.SCORE_REQUIRED' }"
+                  />
+                </p>
+              }
+
+              <mat-form-field appearance="outline" class="comment-field">
+                <mat-label>{{ 'CLIENT.APPOINTMENTS.RATING.COMMENT' | translate }}</mat-label>
+                <textarea
+                  matInput
+                  formControlName="comment"
+                  rows="4"
+                  [maxlength]="ratingLimits.commentMaxLength"
+                ></textarea>
+                <mat-hint align="end">
+                  {{ ratingForm.controls.comment.value.length }} / {{ ratingLimits.commentMaxLength }}
+                </mat-hint>
+                <mat-error><app-fit-field-error [control]="ratingForm.controls.comment" /></mat-error>
+              </mat-form-field>
+
+              <div class="rating-actions">
+                <button mat-flat-button type="submit" [disabled]="isSavingRating">
+                  @if (isSavingRating) {
+                    <mat-spinner diameter="18" class="button-spinner"></mat-spinner>
+                  }
+                  {{
+                    (rating ? 'CLIENT.APPOINTMENTS.RATING.SAVE_CHANGE' : 'CLIENT.APPOINTMENTS.RATING.SUBMIT')
+                      | translate
+                  }}
+                </button>
+              </div>
+            </form>
+          }
+        </mat-card-content>
+      </mat-card>
     }
   }
 </div>

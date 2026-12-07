@@ -8,6 +8,7 @@ import { ConverterComponent } from './converter/converter.component';
 import { PublicServicesComponent } from './services/public-services.component';
 import { PublicDentistsComponent } from './dentists/public-dentists.component';
 import { BookingComponent } from './booking/booking.component';
+import { DentistRatingsDialogComponent } from './dentists/dentist-ratings-dialog/dentist-ratings-dialog.component';
 
 @NgModule({
   declarations: [
@@ -17,6 +18,7 @@ import { BookingComponent } from './booking/booking.component';
     PublicServicesComponent,
     PublicDentistsComponent,
     BookingComponent,
+    DentistRatingsDialogComponent,
   ],
   imports: [SharedModule, PublicRoutingModule],
 })

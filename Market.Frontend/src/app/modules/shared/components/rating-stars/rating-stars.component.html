@@ -1,0 +1,12 @@
+<!-- role="img": the reader reads only aria-label, not every single icon -->
+<span
+  class="rating-stars"
+  role="img"
+  [attr.aria-label]="'RATINGS.STARS_LABEL' | translate: { score: (score | number: '1.0-1'), max: max }"
+>
+  @for (position of positions; track position) {
+    <mat-icon aria-hidden="true" [class.full]="position <= fullStars">
+      {{ position <= fullStars ? 'star' : 'star_border' }}
+    </mat-icon>
+  }
+</span>

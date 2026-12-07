@@ -7,6 +7,7 @@ import { MyAppointmentsComponent } from './appointments/my-appointments/my-appoi
 import { MyAppointmentDetailsComponent } from './appointments/my-appointment-details/my-appointment-details.component';
 import { StripeReturnComponent } from './appointments/stripe-return/stripe-return.component';
 import { DentistScheduleComponent } from './schedule/dentist-schedule/dentist-schedule.component';
+import { MyRatingsComponent } from './ratings/my-ratings/my-ratings.component';
 import { myAuthData, myAuthGuard } from '../../core/guards/my-auth-guard';
 
 // Rute ispod /client (guard u app-routing-module.ts: bilo koji prijavljeni korisnik)
@@ -44,6 +45,13 @@ const routes: Routes = [
       {
         path: 'schedule',
         component: DentistScheduleComponent,
+        canActivate: [myAuthGuard],
+        data: myAuthData({ requireDentist: true })
+      },
+      // "Moje ocjene" – samo stomatolog (?page=&pageSize=)
+      {
+        path: 'ratings',
+        component: MyRatingsComponent,
         canActivate: [myAuthGuard],
         data: myAuthData({ requireDentist: true })
       },
