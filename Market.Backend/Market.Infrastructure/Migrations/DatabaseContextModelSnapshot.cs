@@ -113,6 +113,42 @@ namespace Market.Infrastructure.Migrations
                     b.ToTable("AppointmentServices", (string)null);
                 });
 
+            modelBuilder.Entity("Market.Domain.Entities.Appointments.DentistRatingEntity", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<int>("AppointmentId")
+                        .HasColumnType("int");
+
+                    b.Property<string>("Comment")
+                        .HasMaxLength(1000)
+                        .HasColumnType("nvarchar(1000)");
+
+                    b.Property<DateTime>("CreatedAtUtc")
+                        .HasColumnType("datetime2");
+
+                    b.Property<bool>("IsDeleted")
+                        .HasColumnType("bit");
+
+                    b.Property<DateTime?>("ModifiedAtUtc")
+                        .HasColumnType("datetime2");
+
+                    b.Property<int>("Score")
+                        .HasColumnType("int");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("AppointmentId")
+                        .IsUnique()
+                        .HasFilter("[IsDeleted] = 0");
+
+                    b.ToTable("DentistRatings", (string)null);
+                });
+
             modelBuilder.Entity("Market.Domain.Entities.Appointments.MedicalRecordEntity", b =>
                 {
                     b.Property<int>("Id")
@@ -1115,6 +1151,17 @@ namespace Market.Infrastructure.Migrations
                     b.Navigation("DentalService");
                 });
 
+            modelBuilder.Entity("Market.Domain.Entities.Appointments.DentistRatingEntity", b =>
+                {
+                    b.HasOne("Market.Domain.Entities.Appointments.AppointmentEntity", "Appointment")
+                        .WithOne("Rating")
+                        .HasForeignKey("Market.Domain.Entities.Appointments.DentistRatingEntity", "AppointmentId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.Navigation("Appointment");
+                });
+
             modelBuilder.Entity("Market.Domain.Entities.Appointments.MedicalRecordEntity", b =>
                 {
                     b.HasOne("Market.Domain.Entities.Appointments.AppointmentEntity", "Appointment")
@@ -1257,6 +1304,8 @@ namespace Market.Infrastructure.Migrations
                     b.Navigation("Invoice");
 
                     b.Navigation("MedicalRecord");
+
+                    b.Navigation("Rating");
 
                     b.Navigation("Services");
                 });

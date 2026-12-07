@@ -36,4 +36,20 @@ public sealed class PageResult<T>
             TotalPages = includeTotal ? (int)Math.Ceiling(total / (double)paging.PageSize) : 0
         };
     }
+
+    /// <summary>
+    /// The same page with every item changed into another type (e.g. when a value is computed after the query).
+    /// </summary>
+    public PageResult<TOut> Map<TOut>(Func<T, TOut> map)
+    {
+        return new PageResult<TOut>
+        {
+            Items = Items.Select(map).ToList(),
+            PageSize = PageSize,
+            CurrentPage = CurrentPage,
+            IncludedTotal = IncludedTotal,
+            TotalItems = TotalItems,
+            TotalPages = TotalPages
+        };
+    }
 }

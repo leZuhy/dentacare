@@ -8,6 +8,8 @@ using Market.Application.Modules.Appointments.Queries.GetDentistSchedule;
 using Market.Application.Modules.Appointments.Queries.ListRescheduleFreeSlots;
 using Market.Application.Modules.Billing.Invoices.Queries.GetAppointmentInvoice;
 using Market.Application.Modules.Billing.Payments.Commands.Pay;
+using Market.Application.Modules.Ratings.DentistRatings.Commands.Upsert;
+using Market.Application.Modules.Ratings.DentistRatings.Queries.GetByAppointment;
 using Market.Shared.Constants;
 using Market.Shared.Dtos;
 using Microsoft.AspNetCore.Http;
@@ -233,5 +235,43 @@ public sealed class AppointmentsController(ISender sender) : ControllerBase
         command.AppointmentId = id;
         var paymentId = await sender.Send(command, ct);
         return Ok(new { id = paymentId });
+    }
+
+    /// <summary>
+    /// The logged-in patient rates the dentist for own completed appointment.
+    /// First rating → 201 { id }, change of the existing rating → 204.
+    /// </summary>
+    [HttpPut("{id:int}/rating")]
+    [Authorize(Policy = PolicyNames.Patient)]
+    [ProducesResponseType(StatusCodes.Status201Created)]
+    [ProducesResponseType(StatusCodes.Status204NoContent)]
+    [ProducesResponseType(typeof(ErrorDto), StatusCodes.Status400BadRequest)]
+    [ProducesResponseType(StatusCodes.Status401Unauthorized)]
+    [ProducesResponseType(StatusCodes.Status403Forbidden)]
+    [ProducesResponseType(typeof(ErrorDto), StatusCodes.Status404NotFound)]
+    [ProducesResponseType(typeof(ErrorDto), StatusCodes.Status409Conflict)]
+    public async Task<IActionResult> UpsertRating(int id, UpsertDentistRatingCommand command, CancellationToken ct)
+    {
+        command.AppointmentId = id;
+        var result = await sender.Send(command, ct);
+
+        if (result.IsCreated)
+            return StatusCode(StatusCodes.Status201Created, new {id = result.Id});
+
+        return NoContent();
+    }
+
+    /// <summary>
+    /// Rating of an appointment: patient and dentist only their own, admin any.
+    /// No rating yet → 404.
+    /// </summary>
+    [HttpGet("{id:int}/rating")]
+    [Authorize(Policy = PolicyNames.AnyRole)]
+    [ProducesResponseType(typeof(GetDentistRatingByAppointmentQueryDto), StatusCodes.Status200OK)]
+    [ProducesResponseType(StatusCodes.Status401Unauthorized)]
+    [ProducesResponseType(typeof(ErrorDto), StatusCodes.Status404NotFound)]
+    public async Task<ActionResult<GetDentistRatingByAppointmentQueryDto>> GetRating(int id, CancellationToken ct)
+    {
+        return await sender.Send(new GetDentistRatingByAppointmentQuery { AppointmentId = id }, ct);
     }
 }

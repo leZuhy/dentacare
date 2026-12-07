@@ -35,5 +35,8 @@ public sealed class AppointmentEntity : BaseEntity
     /// <summary>Exists only for a completed appointment.</summary>
     public InvoiceEntity? Invoice { get; set; }
 
+    /// <summary>Exists only for a completed appointment that the patient rated.</summary>
+    public DentistRatingEntity? Rating { get; set; }
+
     public ICollection<AppointmentServiceEntity> Services { get; set; } = new List<AppointmentServiceEntity>();
 }

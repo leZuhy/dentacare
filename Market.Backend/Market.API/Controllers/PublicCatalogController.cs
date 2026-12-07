@@ -3,9 +3,11 @@ using Market.Application.Modules.Public.Queries.ListSpecializations;
 using Market.Application.Modules.Public.Queries.ListServices;
 using Market.Application.Modules.Public.Queries.ListDentists;
 using Market.Application.Modules.Public.Queries.ListFreeSlots;
+using Market.Application.Modules.Public.Queries.ListDentistRatings;
 using Market.Shared.Dtos;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
+using Stripe;
 
 namespace Market.API.Controllers;
 
@@ -57,6 +59,19 @@ public sealed class PublicCatalogController(ISender sender) : ControllerBase
     [ProducesResponseType(typeof(ErrorDto), StatusCodes.Status400BadRequest)]
     public async Task<PageResult<ListPublicDentistsQueryDto>> ListDentists([FromQuery] ListPublicDentistsQuery query, CancellationToken ct)
     {
+        return await sender.Send(query, ct);
+    }
+
+    /// <summary>
+    /// Reviews of one dentist, newest first. The patient is shown as "Amar B.", no email.
+    /// </summary>
+    [HttpGet("dentists/{id:int}/ratings")]
+    [ProducesResponseType(typeof(PageResult<ListPublicDentistRatingsQueryDto>), StatusCodes.Status200OK)]
+    [ProducesResponseType(typeof(ErrorDto), StatusCodes.Status404NotFound)]
+    public async Task<PageResult<ListPublicDentistRatingsQueryDto>> ListDentistRatings(
+        int id, [FromQuery] ListPublicDentistRatingsQuery query, CancellationToken ct)
+    {
+        query.DentistId = id;
         return await sender.Send(query, ct);
     }
 
