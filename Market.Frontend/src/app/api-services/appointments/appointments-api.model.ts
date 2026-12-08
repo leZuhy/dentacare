@@ -142,6 +142,20 @@ export interface GetMyAppointmentByIdQueryDto {
   services: GetMyAppointmentByIdServiceDto[];
   /** sum of priceAtTimeBam, without the loyalty discount (that goes on the invoice) */
   totalPriceBam: number;
+  /** findings and therapy; null when the appointment is not completed or has no record */
+  medicalRecord: GetMyAppointmentByIdQueryMedicalRecordDto | null;
+}
+
+/**
+ * The dentist's record of the completed visit.
+ * Corresponds to: GetMyAppointmentByIdQueryMedicalRecordDto.cs
+ */
+export interface GetMyAppointmentByIdQueryMedicalRecordDto {
+  findings: string;
+  /** optional: null when the dentist did not enter a therapy */
+  therapy: string | null;
+  /** UTC, ends with "Z" */
+  completedAtUtc: string;
 }
 
 /** One service of the appointment with the price copied at booking/completion time. */

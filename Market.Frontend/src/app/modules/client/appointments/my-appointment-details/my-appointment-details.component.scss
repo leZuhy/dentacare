@@ -118,6 +118,19 @@
   color: shop-page.$text-light;
 }
 
+// === Findings and therapy card ===
+
+.medical-record-card {
+  margin-top: 16px;
+
+  // the dentist types the text in a textarea: keep its line breaks
+  .record-text {
+    white-space: pre-line;
+    // a very long word (e.g. a pasted link) wraps instead of widening the card
+    overflow-wrap: anywhere;
+  }
+}
+
 // === Invoice card ===
 
 .invoice-card {

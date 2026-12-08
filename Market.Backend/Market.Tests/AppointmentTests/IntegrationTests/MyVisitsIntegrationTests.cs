@@ -1,5 +1,6 @@
 using Market.Application.Common;
 using Market.Application.Modules.Appointments.Queries.GetMyById;
+using Market.Application.Modules.Appointments.Queries.ListMy;
 using Market.Application.Modules.Billing.Invoices.Queries.GetAppointmentInvoice;
 using Market.Application.Modules.Billing.Invoices.Queries.ListMy;
 using Market.Domain.Entities.Appointments;
@@ -301,7 +302,7 @@ public class MyVisitsIntegrationTests
     // ===== deleted dentist doesn't hide the visit =====
 
     [Fact]
-    public async Task DeletedDentist_PatientStillSeesInvoiceDetailsAndFindings()
+    public async Task DeletedDentist_PatientStillSeesVisitsInvoicesAndFindings()
     {
         // Arrange: completed (unpaid) visit, then the admin deletes the dentist
         var (_, patient, dentistId, ids) = await AddPatientWithCompletedAsync(1);
@@ -311,12 +312,19 @@ public class MyVisitsIntegrationTests
 
         // Act
         var list = await patient.GetFromJsonAsync<PageResult<ListMyInvoiceQueryDto>>(MyInvoicesUrl);
+        var appointments = await patient.GetFromJsonAsync<PageResult<ListMyAppointmentsQueryDto>>(
+            "api/appointments/my?period=Past");
         var detailsResponse = await patient.GetAsync(DetailsUrl(ids[0]));
         var invoiceResponse = await patient.GetAsync(InvoiceUrl(ids[0]));
 
-        // Assert: the list, the details (with findings) and the invoice card all still work
+        // Assert: both lists, the details (with findings) and the invoice card all still work
         var item = Assert.Single(list!.Items);
         Assert.Equal("Posjeta Test", item.DentistFullName);
+
+        var appointment = Assert.Single(appointments!.Items);
+        Assert.Equal(ids[0], appointment.Id);
+        Assert.Equal("Posjeta Test", appointment.DentistFullName);
+        Assert.Equal(50m, appointment.TotalPriceBam);
 
         Assert.Equal(HttpStatusCode.OK, detailsResponse.StatusCode);
         var details = await detailsResponse.Content.ReadFromJsonAsync<GetMyAppointmentByIdQueryDto>();

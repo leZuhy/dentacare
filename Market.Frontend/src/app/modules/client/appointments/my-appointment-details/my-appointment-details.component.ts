@@ -32,8 +32,18 @@ import {
   RescheduleAppointmentDialogData
 } from '../reschedule-appointment-dialog/reschedule-appointment-dialog.component';
 
-/** Address of the list; the "Back" button never leaves it (see backToList). */
-const LIST_URL = '/client/appointments';
+/**
+ * Lists that open this page; the "Back" button only goes to one of them (see readBackTarget).
+ * label = translation key of the button text.
+ */
+const APPOINTMENTS_LIST = { url: '/client/appointments', label: 'CLIENT.APPOINTMENTS.BACK_TO_LIST' };
+const INVOICES_LIST = { url: '/client/invoices', label: 'CLIENT.APPOINTMENTS.BACK_TO_INVOICES' };
+
+/** Where the "Back" button goes and what it says. */
+interface BackTarget {
+  url: string;
+  label: string;
+}
 
 /** Typed rating form. C#: like a class with one property per field. */
 interface RatingForm {
@@ -155,7 +165,13 @@ export class MyAppointmentDetailsComponent extends BaseComponent implements OnIn
   /** every next(command) = "send this rating"; see ngOnInit */
   private readonly saveRating$ = new Subject<UpsertDentistRatingCommand>();
 
+  /** "Back" button: "my appointments" by default, "my invoices" when opened from that list */
+  backTarget: BackTarget = APPOINTMENTS_LIST;
+
   ngOnInit(): void {
+    // read once, before any navigation on this page (e.g. removing ?payment) replaces the state
+    this.backTarget = this.readBackTarget();
+
     // Stripe sends the patient back here with ?payment=cancelled when they give up on its page.
     // The parameter is removed (replaceUrl), so the message is not shown again after F5.
     if (this.route.snapshot.queryParamMap.get('payment') === 'cancelled') {
@@ -673,18 +689,33 @@ export class MyAppointmentDetailsComponent extends BaseComponent implements OnIn
       });
   }
 
-  /**
-   * Back to the list WITH the filters it had: the list sends its URL in the router state
-   * (state.listUrl). The browser keeps that state in history, so it also works after F5.
-   * The value is used only if it is the list address; otherwise (e.g. the details page was
-   * opened from a link or a bookmark) we go to the list without filters.
-   */
+  /** Back to the list the page was opened from, with the filters it had (see readBackTarget). */
   backToList(): void {
+    this.router.navigateByUrl(this.backTarget.url);
+  }
+
+  /**
+   * The list ("My appointments" or "My invoices") sends its URL in the router state
+   * (state.listUrl). The browser keeps that state in history, so it also works after F5.
+   * The value is used only if it is the address of one of the two lists; otherwise (e.g. the
+   * page was opened from a link or a bookmark) we go to "My appointments" without filters.
+   */
+  private readBackTarget(): BackTarget {
     const state = this.location.getState() as { listUrl?: unknown } | null;
     const listUrl = state?.listUrl;
-    const isListUrl =
-      typeof listUrl === 'string' && (listUrl === LIST_URL || listUrl.startsWith(`${LIST_URL}?`));
+    if (typeof listUrl !== 'string') {
+      return APPOINTMENTS_LIST;
+    }
 
-    this.router.navigateByUrl(isListUrl ? listUrl : LIST_URL);
+    // exactly the list, or the list with query parameters (not e.g. "/client/invoicesX")
+    const isList = (url: string) => listUrl === url || listUrl.startsWith(`${url}?`);
+
+    if (isList(INVOICES_LIST.url)) {
+      return { url: listUrl, label: INVOICES_LIST.label };
+    }
+    if (isList(APPOINTMENTS_LIST.url)) {
+      return { url: listUrl, label: APPOINTMENTS_LIST.label };
+    }
+    return APPOINTMENTS_LIST;
   }
 }

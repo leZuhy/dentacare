@@ -12,6 +12,7 @@ import {StripeReturnComponent} from './appointments/stripe-return/stripe-return.
 import {DentistScheduleComponent} from './schedule/dentist-schedule/dentist-schedule.component';
 import {CompleteAppointmentDialogComponent} from './schedule/complete-appointment-dialog/complete-appointment-dialog.component';
 import {MyRatingsComponent} from './ratings/my-ratings/my-ratings.component';
+import {MyInvoicesComponent} from './invoices/my-invoices/my-invoices.component';
 
 
 @NgModule({
@@ -24,7 +25,8 @@ import {MyRatingsComponent} from './ratings/my-ratings/my-ratings.component';
     StripeReturnComponent,
     DentistScheduleComponent,
     CompleteAppointmentDialogComponent,
-    MyRatingsComponent
+    MyRatingsComponent,
+    MyInvoicesComponent
   ],
   imports: [
     SharedModule,

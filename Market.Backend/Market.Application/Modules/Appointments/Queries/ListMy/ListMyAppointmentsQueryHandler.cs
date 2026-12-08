@@ -19,9 +19,14 @@ public sealed class ListMyAppointmentsQueryHandler(
             ?? throw new MarketUnauthorizedException("Korisnik nije prijavljen.");
 
         // 2. only this patient's appointments; the check is in the query itself (IDOR)
+        //    global filters are off so a deleted dentist doesn't hide the appointment;
+        //    deleted rows of our own records are excluded by hand
         var q = ctx.Appointments
             .AsNoTracking()
-            .Where(x => x.Patient.UserId == userId);
+            .IgnoreQueryFilters()
+            .Where(x => !x.IsDeleted
+                && x.Patient.UserId == userId
+                && !x.Patient.IsDeleted);
 
         // 3. status filter (optional)
         if (request.Status is not null)
@@ -53,10 +58,11 @@ public sealed class ListMyAppointmentsQueryHandler(
                 Status = x.Status,
                 DentistFullName = x.Dentist.User.Firstname + " " + x.Dentist.User.Lastname,
                 DentalServiceNames = x.Services
-                .OrderBy(s => s.Id)
-                .Select(s => s.DentalService.Name)
-                .ToList(),
-                TotalPriceBam = x.Services.Sum(s => s.PriceAtTimeBam)
+                    .Where(s => !s.IsDeleted)
+                    .OrderBy(s => s.Id)
+                    .Select(s => s.DentalService.Name)
+                    .ToList(),
+                TotalPriceBam = x.Services.Where(s => !s.IsDeleted).Sum(s => s.PriceAtTimeBam)
             });
 
        return await PageResult<ListMyAppointmentsQueryDto>.FromQueryableAsync(projectedQuery, request.Paging, ct);
