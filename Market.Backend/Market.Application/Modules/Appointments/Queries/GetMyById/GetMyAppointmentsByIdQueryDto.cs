@@ -30,6 +30,10 @@ public sealed class GetMyAppointmentByIdQueryDto
 
     /// <summary>Sum of PriceAtTimeBam (full price; the loyalty discount is applied on the invoice).</summary>
     public required decimal TotalPriceBam { get; init; }
+
+    /// <summary>Findings and therapy; null when the appointment is not completed.</summary>
+
+    public required GetMyAppointmentByIdQueryMedicalRecordDto? MedicalRecord { get; init; }
 }
 
 /// <summary>One service (procedure) on the appointment.</summary>
@@ -37,4 +41,12 @@ public sealed class GetMyAppointmentByIdQueryServiceDto
 {
     public required string Name { get; init; }
     public required decimal PriceAtTimeBam { get; init; }
+}
+
+/// <summary>The dentist's record of the completed visit.</summary>
+public sealed class GetMyAppointmentByIdQueryMedicalRecordDto
+{
+    public required string Findings { get; init; }
+    public required string? Therapy { get; init; }
+    public required DateTime CompletedAtUtc { get; init; }
 }

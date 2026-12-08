@@ -15,10 +15,16 @@ public sealed class GetAppointmentInvoiceQueryHandler(IAppDbContext ctx,
 
         var isAdmin = currentUser.IsAdmin;
 
+        // Global filters are off so a deleted dentist doesn't hide the invoice;
+        // deleted rows of our own records are excluded by hand.
         // Somebody else's invoice gives the same 404 as a missing one.
         return await ctx.Invoices
             .AsNoTracking()
-            .Where(x => x.AppointmentId == request.AppointmentId)
+            .IgnoreQueryFilters()
+            .Where(x => x.AppointmentId == request.AppointmentId
+                && !x.IsDeleted
+                && !x.Appointment.IsDeleted
+                && !x.Appointment.Patient.IsDeleted)
             .Where(x => isAdmin
                 || x.Appointment.Patient.UserId == userId
                 || x.Appointment.Dentist.UserId == userId)
@@ -38,6 +44,7 @@ public sealed class GetAppointmentInvoiceQueryHandler(IAppDbContext ctx,
                 RateToBam = x.RateToBam,
                 RateValidFromUtc = x.RateValidFromUtc,
                 Items = x.Appointment.Services
+                    .Where(s => !s.IsDeleted)
                     .OrderBy(s => s.Id)
                     .Select(s => new GetAppointmentInvoiceQueryItemDto
                     {
@@ -47,7 +54,7 @@ public sealed class GetAppointmentInvoiceQueryHandler(IAppDbContext ctx,
                     .ToList(),
 
                 Payment = x.Payments
-                    .Where(p => p.Type == PaymentType.Payment)
+                    .Where(p => p.Type == PaymentType.Payment && !p.IsDeleted)
                     .Select(p => new GetAppointmentInvoiceQueryPaymentDto
                     {
                        CurrencyCode = p.CurrencyCode,
@@ -60,7 +67,7 @@ public sealed class GetAppointmentInvoiceQueryHandler(IAppDbContext ctx,
                     })
                     .FirstOrDefault(),
                 Refund = x.Payments
-                    .Where(p => p.Type == PaymentType.Refund)
+                    .Where(p => p.Type == PaymentType.Refund && !p.IsDeleted)
                     .Select(p => new GetAppointmentInvoiceQueryRefundDto
                     {
                         CurrencyCode = p.CurrencyCode,

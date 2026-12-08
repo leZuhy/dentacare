@@ -12,10 +12,16 @@ public sealed class GetMyAppointmentByIdQueryHandler(
         var userId = currentUser.UserId
             ?? throw new MarketUnauthorizedException("Korisnik nije prijavljen.");
 
+        // Global filters are off so a deleted dentist doesn't hide the appointment;
+        // deleted rows of our own records are excluded by hand.
         // Id AND owner in the same WHERE: somebody else's appointment is simply "not found" (IDOR)
         var dto = await ctx.Appointments
             .AsNoTracking()
-            .Where(x => x.Id == request.Id && x.Patient.UserId == userId)
+            .IgnoreQueryFilters()
+            .Where(x => x.Id == request.Id 
+            && !x.IsDeleted
+            && x.Patient.UserId == userId
+            && !x.Patient.IsDeleted)
             .Select(x => new GetMyAppointmentByIdQueryDto
             {
                 Id = x.Id,
@@ -27,6 +33,7 @@ public sealed class GetMyAppointmentByIdQueryHandler(
                 DentistFullName = x.Dentist.User.Firstname + " " + x.Dentist.User.Lastname,
                 DentistSpecializationName = x.Dentist.Specialization.Name,
                 Services = x.Services
+                    .Where(s => !s.IsDeleted)
                     .OrderBy(s => s.Id)
                     .Select(s => new GetMyAppointmentByIdQueryServiceDto
                     {
@@ -34,7 +41,15 @@ public sealed class GetMyAppointmentByIdQueryHandler(
                         PriceAtTimeBam = s.PriceAtTimeBam
                     })
                     .ToList(),
-                TotalPriceBam = x.Services.Sum(s => s.PriceAtTimeBam)
+                TotalPriceBam = x.Services.Where(s => !s.IsDeleted).Sum(s => s.PriceAtTimeBam),
+                MedicalRecord = x.MedicalRecord == null || x.MedicalRecord.IsDeleted
+                ? null
+                : new GetMyAppointmentByIdQueryMedicalRecordDto
+                {
+                    Findings = x.MedicalRecord.Findings,
+                    Therapy = x.MedicalRecord.Therapy,
+                    CompletedAtUtc = x.CompletedAtUtc!.Value
+                }
             })
             .FirstOrDefaultAsync(ct);
 
