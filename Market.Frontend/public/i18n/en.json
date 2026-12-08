@@ -116,7 +116,8 @@
       "BOOK": "Book an appointment",
       "MY_APPOINTMENTS": "My appointments",
       "MY_SCHEDULE": "My schedule",
-      "MY_RATINGS": "My ratings"
+      "MY_RATINGS": "My ratings",
+      "MY_INVOICES": "My invoices"
     },
     "CATALOG": {
       "CLEAR_FILTERS": "Clear filters",
@@ -247,6 +248,14 @@
       "NOT_FOUND_TITLE": "Appointment not found",
       "NOT_FOUND_TEXT": "The appointment does not exist or is not yours.",
       "BACK_TO_LIST": "Back to my appointments",
+      "BACK_TO_INVOICES": "Back to my invoices",
+      "MEDICAL_RECORD": {
+        "TITLE": "Findings and therapy",
+        "COMPLETED_AT": "Visit completed",
+        "FINDINGS": "Findings",
+        "THERAPY": "Therapy",
+        "NOT_AVAILABLE": "The findings are not available."
+      },
       "CANCELLED_BY_LABEL": "Cancelled by",
       "CANCELLED_BY": {
         "PATIENT": "You",
@@ -335,6 +344,24 @@
         "POINTS_REVERSED": "Loyalty points taken back",
         "POINTS_REVERSED_VALUE": "−{{points}} points"
       }
+    },
+    "INVOICES": {
+      "TITLE": "My invoices",
+      "INTRO": "Invoices for your completed visits, newest first. Click an invoice to see the details and pay.",
+      "STATUS_FILTER": "Status",
+      "FILTER": {
+        "ALL": "All",
+        "UNPAID": "Unpaid",
+        "PAID": "Paid",
+        "REFUNDED": "Refunded"
+      },
+      "VISIT": "Visit date",
+      "DENTIST": "Dentist",
+      "AMOUNT": "Amount",
+      "STATUS": "Status",
+      "EMPTY_TITLE": "No invoices",
+      "EMPTY_TEXT": "An invoice is created when the dentist completes your visit.",
+      "EMPTY_FILTERED_TEXT": "You have no invoices with the selected status."
     },
     "RATINGS": {
       "TITLE": "My ratings",

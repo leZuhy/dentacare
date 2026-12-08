@@ -116,7 +116,8 @@
       "BOOK": "Zakaži termin",
       "MY_APPOINTMENTS": "Moji termini",
       "MY_SCHEDULE": "Moj raspored",
-      "MY_RATINGS": "Moje ocjene"
+      "MY_RATINGS": "Moje ocjene",
+      "MY_INVOICES": "Moji računi"
     },
     "CATALOG": {
       "CLEAR_FILTERS": "Očisti filtere",
@@ -247,6 +248,14 @@
       "NOT_FOUND_TITLE": "Termin nije pronađen",
       "NOT_FOUND_TEXT": "Termin ne postoji ili nije vaš.",
       "BACK_TO_LIST": "Nazad na moje termine",
+      "BACK_TO_INVOICES": "Nazad na moje račune",
+      "MEDICAL_RECORD": {
+        "TITLE": "Nalaz i terapija",
+        "COMPLETED_AT": "Posjeta završena",
+        "FINDINGS": "Nalaz",
+        "THERAPY": "Terapija",
+        "NOT_AVAILABLE": "Nalaz nije dostupan."
+      },
       "CANCELLED_BY_LABEL": "Otkazao/la",
       "CANCELLED_BY": {
         "PATIENT": "Vi",
@@ -335,6 +344,24 @@
         "POINTS_REVERSED": "Oduzeti loyalty bodovi",
         "POINTS_REVERSED_VALUE": "−{{points}} bodova"
       }
+    },
+    "INVOICES": {
+      "TITLE": "Moji računi",
+      "INTRO": "Računi vaših završenih posjeta, najnoviji prvi. Kliknite na račun za detalje i plaćanje.",
+      "STATUS_FILTER": "Status",
+      "FILTER": {
+        "ALL": "Svi",
+        "UNPAID": "Neplaćeni",
+        "PAID": "Plaćeni",
+        "REFUNDED": "Vraćeni"
+      },
+      "VISIT": "Datum posjete",
+      "DENTIST": "Stomatolog",
+      "AMOUNT": "Iznos",
+      "STATUS": "Status",
+      "EMPTY_TITLE": "Nema računa",
+      "EMPTY_TEXT": "Račun nastaje kad stomatolog završi vašu posjetu.",
+      "EMPTY_FILTERED_TEXT": "Nemate nijedan račun s odabranim statusom."
     },
     "RATINGS": {
       "TITLE": "Moje ocjene",

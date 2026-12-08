@@ -58,6 +58,10 @@
             <mat-icon>event_note</mat-icon>
             <span>{{ 'PUBLIC.NAV.MY_APPOINTMENTS' | translate }}</span>
           </a>
+          <a mat-menu-item routerLink="/client/invoices">
+            <mat-icon>receipt_long</mat-icon>
+            <span>{{ 'PUBLIC.NAV.MY_INVOICES' | translate }}</span>
+          </a>
         }
         @if (currentUser.isDentist()) {
           <a mat-menu-item routerLink="/client/schedule">

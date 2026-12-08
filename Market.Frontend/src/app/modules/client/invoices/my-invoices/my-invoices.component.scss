@@ -1,0 +1,112 @@
+@use '@angular/material' as mat;
+@use '../../../public/catalog-page';
+@use '../../../public/shop-page';
+
+@include catalog-page.layout;
+
+// orange of the "Unpaid" chip (the same as on the invoice card of the appointment details)
+$unpaid-color: #e65100;
+$unpaid-background: #fff8f0;
+
+.table-card {
+  margin-bottom: 16px;
+  overflow: hidden;
+}
+
+// on a phone the table scrolls sideways instead of squeezing the columns
+.table-scroll {
+  overflow-x: auto;
+}
+
+table {
+  width: 100%;
+  transition: opacity 0.2s;
+
+  &.reloading {
+    opacity: 0.5;
+  }
+}
+
+.invoice-row {
+  cursor: pointer;
+  transition: background-color 0.2s;
+
+  &:hover,
+  &:focus-visible {
+    background-color: shop-page.$light-blue;
+  }
+
+  &:focus-visible {
+    outline: 2px solid shop-page.$primary-blue;
+    outline-offset: -2px;
+  }
+
+  // an unpaid invoice stands out: orange line on the left and a light orange background
+  &.unpaid {
+    background-color: $unpaid-background;
+
+    td:first-child {
+      box-shadow: inset 4px 0 0 $unpaid-color;
+    }
+
+    .amount {
+      color: $unpaid-color;
+    }
+  }
+}
+
+.date-cell {
+  white-space: nowrap;
+}
+
+.amount-cell {
+  text-align: right;
+  white-space: nowrap;
+
+  .amount {
+    display: block;
+    font-weight: 600;
+  }
+
+  // the same amount in KM, smaller, below the amount in the invoice's currency
+  .amount-bam {
+    display: block;
+    font-size: 12px;
+    color: shop-page.$text-light;
+  }
+}
+
+// same chip colors as the invoice card of the appointment details
+.status-chip {
+  font-weight: 600;
+
+  &.invoice-unpaid {
+    @include mat.chips-overrides(
+      (
+        elevated-container-color: #fff3e0,
+        label-text-color: $unpaid-color,
+        outline-color: transparent,
+      )
+    );
+  }
+
+  &.invoice-paid {
+    @include mat.chips-overrides(
+      (
+        elevated-container-color: #e8f5e9,
+        label-text-color: #2e7d32,
+        outline-color: transparent,
+      )
+    );
+  }
+
+  &.invoice-refunded {
+    @include mat.chips-overrides(
+      (
+        elevated-container-color: #eeeeee,
+        label-text-color: #616161,
+        outline-color: transparent,
+      )
+    );
+  }
+}

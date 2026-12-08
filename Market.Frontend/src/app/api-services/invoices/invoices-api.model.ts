@@ -46,3 +46,36 @@ export interface ListInvoiceQueryDto {
 }
 
 export type ListInvoiceResponse = PageResult<ListInvoiceQueryDto>;
+
+// === QUERIES (READ, Patient only: invoices of the patient's own appointments) ===
+
+/**
+ * Query parameters for GET api/invoices/my (Patient)
+ * Corresponds to: ListMyInvoiceQuery.cs
+ */
+export class ListMyInvoiceRequest extends BasePagedQuery {
+  /** null = all statuses (the parameter is not sent) */
+  status?: InvoiceStatus | null;
+}
+
+/**
+ * Response item for GET api/invoices/my (newest invoice first)
+ * Corresponds to: ListMyInvoiceQueryDto.cs
+ */
+export interface ListMyInvoiceQueryDto {
+  invoiceId: number;
+  /** used for the link to the appointment details */
+  appointmentId: number;
+  /** start of the visit, UTC, ends with "Z" */
+  visitStartUtc: string;
+  dentistFullName: string;
+  /** invoice total in KM (after the loyalty discount) */
+  totalBam: number;
+  /** currency of the invoice ("BAM" or "EUR") */
+  currencyCode: string;
+  /** totalBam converted to currencyCode (the same as totalBam for BAM) */
+  amountInCurrency: number;
+  status: InvoiceStatus;
+}
+
+export type ListMyInvoiceResponse = PageResult<ListMyInvoiceQueryDto>;

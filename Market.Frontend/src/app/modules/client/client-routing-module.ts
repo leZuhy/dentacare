@@ -8,6 +8,7 @@ import { MyAppointmentDetailsComponent } from './appointments/my-appointment-det
 import { StripeReturnComponent } from './appointments/stripe-return/stripe-return.component';
 import { DentistScheduleComponent } from './schedule/dentist-schedule/dentist-schedule.component';
 import { MyRatingsComponent } from './ratings/my-ratings/my-ratings.component';
+import { MyInvoicesComponent } from './invoices/my-invoices/my-invoices.component';
 import { myAuthData, myAuthGuard } from '../../core/guards/my-auth-guard';
 
 // Rute ispod /client (guard u app-routing-module.ts: bilo koji prijavljeni korisnik)
@@ -38,6 +39,13 @@ const routes: Routes = [
       {
         path: 'appointments/:id/stripe-return',
         component: StripeReturnComponent,
+        canActivate: [myAuthGuard],
+        data: myAuthData({ requirePatient: true })
+      },
+      // "Moji računi" – samo pacijent (?status=&page=&pageSize=)
+      {
+        path: 'invoices',
+        component: MyInvoicesComponent,
         canActivate: [myAuthGuard],
         data: myAuthData({ requirePatient: true })
       },

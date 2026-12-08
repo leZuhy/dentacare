@@ -3,10 +3,16 @@ import { HttpClient } from '@angular/common/http';
 import { Observable } from 'rxjs';
 import { environment } from '../../../environments/environment';
 import { buildHttpParams } from '../../core/models/build-http-params';
-import { ListInvoiceRequest, ListInvoiceResponse } from './invoices-api.model';
+import {
+  ListInvoiceRequest,
+  ListInvoiceResponse,
+  ListMyInvoiceRequest,
+  ListMyInvoiceResponse
+} from './invoices-api.model';
 
 /**
- * Invoices (Admin only). One method per endpoint of InvoicesController.
+ * Invoices. One method per endpoint of InvoicesController.
+ * list and refund: Admin only; listMy: Patient only.
  */
 @Injectable({
   providedIn: 'root'
@@ -18,6 +24,16 @@ export class InvoicesApiService {
   /** GET api/invoices?status=&search=&paging... -> paid and refunded invoices, newest first */
   list(request: ListInvoiceRequest): Observable<ListInvoiceResponse> {
     return this.http.get<ListInvoiceResponse>(this.baseUrl, { params: buildHttpParams(request) });
+  }
+
+  /**
+   * GET api/invoices/my?status=&paging... -> invoices of the logged-in patient, newest first.
+   * The patient comes from the token, never from the request. 400 for an unknown status.
+   */
+  listMy(request: ListMyInvoiceRequest): Observable<ListMyInvoiceResponse> {
+    return this.http.get<ListMyInvoiceResponse>(`${this.baseUrl}/my`, {
+      params: buildHttpParams(request)
+    });
   }
 
   /**

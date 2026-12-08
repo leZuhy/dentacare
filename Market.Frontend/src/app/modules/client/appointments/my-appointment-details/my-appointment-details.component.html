@@ -1,7 +1,7 @@
 <div class="details-page">
   <button mat-button type="button" class="back-button" (click)="backToList()">
     <mat-icon>arrow_back</mat-icon>
-    {{ 'CLIENT.APPOINTMENTS.BACK_TO_LIST' | translate }}
+    {{ backTarget.label | translate }}
   </button>
 
   <!-- States: not found → error → loading → details -->
@@ -147,6 +147,37 @@
         </mat-card-actions>
       }
     </mat-card>
+
+    <!-- Findings and therapy: only for a completed visit; older visits have no record -->
+    @if (appointment.status === 'Completed') {
+      <mat-card appearance="outlined" class="details-card medical-record-card">
+        <mat-card-header>
+          <mat-icon mat-card-avatar class="avatar-icon">description</mat-icon>
+          <mat-card-title>{{ 'CLIENT.APPOINTMENTS.MEDICAL_RECORD.TITLE' | translate }}</mat-card-title>
+        </mat-card-header>
+
+        <mat-card-content>
+          @if (appointment.medicalRecord; as record) {
+            <dl class="summary">
+              <dt>{{ 'CLIENT.APPOINTMENTS.MEDICAL_RECORD.COMPLETED_AT' | translate }}</dt>
+              <dd>{{ record.completedAtUtc | clinicTime: 'dateTime' }}</dd>
+
+              <dt>{{ 'CLIENT.APPOINTMENTS.MEDICAL_RECORD.FINDINGS' | translate }}</dt>
+              <dd class="record-text">{{ record.findings }}</dd>
+
+              @if (record.therapy !== null) {
+                <dt>{{ 'CLIENT.APPOINTMENTS.MEDICAL_RECORD.THERAPY' | translate }}</dt>
+                <dd class="record-text">{{ record.therapy }}</dd>
+              }
+            </dl>
+          } @else {
+            <p class="invoice-note">
+              {{ 'CLIENT.APPOINTMENTS.MEDICAL_RECORD.NOT_AVAILABLE' | translate }}
+            </p>
+          }
+        </mat-card-content>
+      </mat-card>
+    }
 
     <!-- Invoice: only for a completed visit. Amounts are always in KM (not the header currency). -->
     @if (appointment.status === 'Completed') {
