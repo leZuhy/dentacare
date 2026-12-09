@@ -9,7 +9,9 @@ import { StripeReturnComponent } from './appointments/stripe-return/stripe-retur
 import { DentistScheduleComponent } from './schedule/dentist-schedule/dentist-schedule.component';
 import { MyRatingsComponent } from './ratings/my-ratings/my-ratings.component';
 import { MyInvoicesComponent } from './invoices/my-invoices/my-invoices.component';
+import { PatientDashboardComponent } from './dashboard/patient-dashboard/patient-dashboard.component';
 import { myAuthData, myAuthGuard } from '../../core/guards/my-auth-guard';
+import { clientHomeRedirectGuard } from './client-home-redirect.guard';
 
 // Rute ispod /client (guard u app-routing-module.ts: bilo koji prijavljeni korisnik)
 const routes: Routes = [
@@ -17,8 +19,20 @@ const routes: Routes = [
     path: '',
     component: ClientLayoutComponent,
     children: [
-      // default → /client
-      { path: '', component: ClientHomeComponent, pathMatch: 'full' },
+      // default → /client (pacijent ide na dashboard, stomatolog na "Moj raspored")
+      {
+        path: '',
+        component: ClientHomeComponent,
+        pathMatch: 'full',
+        canActivate: [clientHomeRedirectGuard]
+      },
+      // dashboard pacijenta – samo pacijent
+      {
+        path: 'dashboard',
+        component: PatientDashboardComponent,
+        canActivate: [myAuthGuard],
+        data: myAuthData({ requirePatient: true })
+      },
       // ista stranica kao /admin/profile (deklarisana u AccountModule)
       { path: 'profile', component: MyProfileComponent },
       // "Moji termini" – samo pacijent (admin i stomatolog idu na svoju početnu rutu)

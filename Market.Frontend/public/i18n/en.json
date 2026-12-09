@@ -117,7 +117,8 @@
       "MY_APPOINTMENTS": "My appointments",
       "MY_SCHEDULE": "My schedule",
       "MY_RATINGS": "My ratings",
-      "MY_INVOICES": "My invoices"
+      "MY_INVOICES": "My invoices",
+      "DASHBOARD": "Dashboard"
     },
     "CATALOG": {
       "CLEAR_FILTERS": "Clear filters",
@@ -408,6 +409,21 @@
         "CLOSE": "Cancel",
         "CONFIRM": "Complete visit"
       }
+    },
+    "DASHBOARD": {
+      "TITLE": "Dashboard",
+      "REMINDER_TITLE": "You have an appointment in the next 24 hours",
+      "NEXT_APPOINTMENT": "Next appointment",
+      "NO_NEXT_APPOINTMENT": "You have no scheduled appointments.",
+      "DETAILS": "Appointment details",
+      "LOYALTY_TITLE": "Loyalty tier",
+      "POINTS": "Points: {{points}}",
+      "LOYALTY_PROGRESS": "Progress to the next tier",
+      "POINTS_TO_NEXT_TIER": "{{points}} more points to {{tier}}",
+      "HIGHEST_TIER": "Highest tier",
+      "UNPAID_INVOICES": "Unpaid invoices",
+      "NO_UNPAID_INVOICES": "You have no unpaid invoices.",
+      "SHOW_UNPAID": "Show unpaid invoices"
     }
   },
   "ADMIN_PANEL": {
@@ -430,7 +446,21 @@
       "WORKING_HOURS": "Working hours",
       "INVOICES": "Invoices",
       "LOYALTY": "LOYALTY",
-      "LOYALTY_TIERS": "Tiers"
+      "LOYALTY_TIERS": "Tiers",
+      "DASHBOARD": "Dashboard"
+    },
+    "DASHBOARD": {
+      "TITLE": "Dashboard",
+      "PATIENTS": "Patients",
+      "APPOINTMENTS_THIS_MONTH": "Appointments this month",
+      "SCHEDULED": "Scheduled",
+      "CANCELLED": "Cancelled",
+      "COMPLETED": "Completed",
+      "NET_REVENUE_THIS_MONTH": "Net revenue this month",
+      "NET_REVENUE": "Net revenue",
+      "UNPAID_INVOICES": "Unpaid invoices",
+      "APPOINTMENTS_BY_DAY": "Appointments per day (last 30 days)",
+      "REVENUE_BY_MONTH": "Net revenue per month (last 6 months)"
     }
   },
   "ADMIN_SETTINGS": {

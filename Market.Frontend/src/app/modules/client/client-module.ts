@@ -13,6 +13,7 @@ import {DentistScheduleComponent} from './schedule/dentist-schedule/dentist-sche
 import {CompleteAppointmentDialogComponent} from './schedule/complete-appointment-dialog/complete-appointment-dialog.component';
 import {MyRatingsComponent} from './ratings/my-ratings/my-ratings.component';
 import {MyInvoicesComponent} from './invoices/my-invoices/my-invoices.component';
+import {PatientDashboardComponent} from './dashboard/patient-dashboard/patient-dashboard.component';
 
 
 @NgModule({
@@ -26,7 +27,8 @@ import {MyInvoicesComponent} from './invoices/my-invoices/my-invoices.component'
     DentistScheduleComponent,
     CompleteAppointmentDialogComponent,
     MyRatingsComponent,
-    MyInvoicesComponent
+    MyInvoicesComponent,
+    PatientDashboardComponent
   ],
   imports: [
     SharedModule,

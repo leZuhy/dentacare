@@ -19,4 +19,15 @@ public static class LoyaltyTierResolver
 
         return tier ?? throw new ArgumentException("No loyalty tier matches the given points.", nameof(tiers));
     }
+
+    /// <summary>
+    /// The next tier above the current one, or null when the current tier is the highest.
+    /// </summary>
+    public static LoyaltyTierEntity? ResolveNext(IReadOnlyCollection<LoyaltyTierEntity> tiers, int currentTierMinPoints)
+    {
+        return tiers
+            .Where(x => x.MinPoints > currentTierMinPoints)
+            .OrderBy(x => x.MinPoints)
+            .FirstOrDefault();
+    }
 }

@@ -42,4 +42,32 @@ public class LoyaltyTierResolverUnitTests
     {
         Assert.Throws<ArgumentException>(() => LoyaltyTierResolver.Resolve([], 100));
     }
+
+    [Fact]
+    public void ResolveNext_FromBaseTier_ReturnsSilverNotGold()
+    {
+        var next = LoyaltyTierResolver.ResolveNext(Tiers, 0);
+
+        Assert.NotNull(next);
+        Assert.Equal("Silver", next.Name);
+    }
+
+    [Fact]
+    public void ResolveNext_FromHighestTier_ReturnsNull()
+    {
+        var next = LoyaltyTierResolver.ResolveNext(Tiers, 1500);
+
+        Assert.Null(next);
+    }
+
+    [Fact]
+    public void ResolveNext_TiersInMixedOrder_ReturnsClosestHigherTier()
+    {
+        LoyaltyTierEntity[] mixed = [Tiers[2], Tiers[0], Tiers[1]];
+
+        var next = LoyaltyTierResolver.ResolveNext(mixed, 0);
+
+        Assert.NotNull(next);
+        Assert.Equal("Silver", next.Name);
+    }
 }

@@ -1,0 +1,105 @@
+<div class="dashboard">
+  <h1 class="page-title">
+    <mat-icon>dashboard</mat-icon>
+    {{ 'ADMIN_PANEL.DASHBOARD.TITLE' | translate }}
+  </h1>
+
+  <!-- States: error → loading → dashboard -->
+  @if (errorMessage) {
+    <mat-card appearance="outlined" class="state-card">
+      <mat-icon>error_outline</mat-icon>
+      <h2>{{ 'PUBLIC.CATALOG.ERROR_TITLE' | translate }}</h2>
+      <p>{{ errorMessage }}</p>
+      <button mat-flat-button type="button" (click)="load()">
+        <mat-icon>refresh</mat-icon>
+        {{ 'PUBLIC.CATALOG.RETRY' | translate }}
+      </button>
+    </mat-card>
+  } @else if (isLoading || !dashboard) {
+    <div class="state-card" aria-live="polite">
+      <mat-spinner diameter="48"></mat-spinner>
+      <span>{{ 'PUBLIC.CATALOG.LOADING' | translate }}</span>
+    </div>
+  } @else {
+    <!-- Numbers -->
+    <div class="stat-grid">
+      <mat-card appearance="outlined">
+        <mat-card-header>
+          <mat-icon mat-card-avatar>groups</mat-icon>
+          <mat-card-title>{{ 'ADMIN_PANEL.DASHBOARD.PATIENTS' | translate }}</mat-card-title>
+        </mat-card-header>
+        <mat-card-content>
+          <p class="big-number">{{ dashboard.patientCount }}</p>
+        </mat-card-content>
+      </mat-card>
+
+      <mat-card appearance="outlined">
+        <mat-card-header>
+          <mat-icon mat-card-avatar>event_note</mat-icon>
+          <mat-card-title>{{ 'ADMIN_PANEL.DASHBOARD.APPOINTMENTS_THIS_MONTH' | translate }}</mat-card-title>
+        </mat-card-header>
+        <mat-card-content>
+          <dl class="status-counts">
+            <dt>{{ 'ADMIN_PANEL.DASHBOARD.SCHEDULED' | translate }}</dt>
+            <dd>{{ dashboard.appointmentsThisMonth.scheduled }}</dd>
+            <dt>{{ 'ADMIN_PANEL.DASHBOARD.COMPLETED' | translate }}</dt>
+            <dd>{{ dashboard.appointmentsThisMonth.completed }}</dd>
+            <dt>{{ 'ADMIN_PANEL.DASHBOARD.CANCELLED' | translate }}</dt>
+            <dd>{{ dashboard.appointmentsThisMonth.cancelled }}</dd>
+          </dl>
+        </mat-card-content>
+      </mat-card>
+
+      <mat-card appearance="outlined">
+        <mat-card-header>
+          <mat-icon mat-card-avatar>payments</mat-icon>
+          <mat-card-title>{{ 'ADMIN_PANEL.DASHBOARD.NET_REVENUE_THIS_MONTH' | translate }}</mat-card-title>
+        </mat-card-header>
+        <mat-card-content>
+          <p class="big-number">{{ dashboard.netRevenueThisMonthBam | number: '1.2-2' }} KM</p>
+        </mat-card-content>
+      </mat-card>
+
+      <mat-card appearance="outlined">
+        <mat-card-header>
+          <mat-icon mat-card-avatar>receipt_long</mat-icon>
+          <mat-card-title>{{ 'ADMIN_PANEL.DASHBOARD.UNPAID_INVOICES' | translate }}</mat-card-title>
+        </mat-card-header>
+        <mat-card-content>
+          <p class="big-number">{{ dashboard.unpaidInvoiceCount }}</p>
+        </mat-card-content>
+      </mat-card>
+    </div>
+
+    <!-- Charts -->
+    <div class="chart-grid">
+      @if (appointmentsChart) {
+        <mat-card appearance="outlined">
+          <mat-card-header>
+            <mat-card-title>{{ 'ADMIN_PANEL.DASHBOARD.APPOINTMENTS_BY_DAY' | translate }}</mat-card-title>
+          </mat-card-header>
+          <mat-card-content>
+            <app-chart
+              [config]="appointmentsChart"
+              [ariaLabel]="'ADMIN_PANEL.DASHBOARD.APPOINTMENTS_BY_DAY' | translate"
+            />
+          </mat-card-content>
+        </mat-card>
+      }
+
+      @if (revenueChart) {
+        <mat-card appearance="outlined">
+          <mat-card-header>
+            <mat-card-title>{{ 'ADMIN_PANEL.DASHBOARD.REVENUE_BY_MONTH' | translate }}</mat-card-title>
+          </mat-card-header>
+          <mat-card-content>
+            <app-chart
+              [config]="revenueChart"
+              [ariaLabel]="'ADMIN_PANEL.DASHBOARD.REVENUE_BY_MONTH' | translate"
+            />
+          </mat-card-content>
+        </mat-card>
+      }
+    </div>
+  }
+</div>

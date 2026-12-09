@@ -54,6 +54,10 @@
       <mat-menu #accountMenu="matMenu">
         <div class="account-email">{{ currentUser.currentUser()?.email }}</div>
         @if (currentUser.isPatient()) {
+          <a mat-menu-item routerLink="/client/dashboard">
+            <mat-icon>dashboard</mat-icon>
+            <span>{{ 'PUBLIC.NAV.DASHBOARD' | translate }}</span>
+          </a>
           <a mat-menu-item routerLink="/client/appointments">
             <mat-icon>event_note</mat-icon>
             <span>{{ 'PUBLIC.NAV.MY_APPOINTMENTS' | translate }}</span>

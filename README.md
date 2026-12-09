@@ -61,7 +61,7 @@ Ako HTTPS certifikat ne radi, pokrenite backend s profilom `http` i u `src/envir
 | `string`                  | `string`      | Patient, za Swagger |
 | `test`                    | `test123`     | Patient, za testove |
 
-Admin nakon prijave ide na `/admin`, svi ostali na `/client`. Novi pacijent se može registrovati na `/auth/register` (odmah je prijavljen i uvijek dobija ulogu Patient). Lozinka mora imati najmanje 8 znakova, bar jedno slovo i jednu cifru.
+Poslije prijave (kad nema `returnUrl`): admin ide na `/admin/dashboard`, pacijent na `/client/dashboard`, stomatolog na `/client/schedule`. Novi pacijent se može registrovati na `/auth/register` (odmah je prijavljen i uvijek dobija ulogu Patient). Lozinka mora imati najmanje 8 znakova, bar jedno slovo i jednu cifru.
 
 ## Okruženja (environments)
 

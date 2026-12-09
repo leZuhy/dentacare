@@ -1,0 +1,62 @@
+// Layout only (grid and spacing); colors, fonts and shadows come from the Material theme.
+.dashboard {
+  max-width: 1200px;
+  margin: 0 auto;
+  padding: 24px 16px;
+}
+
+.page-title {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 0 0 16px;
+}
+
+.state-card {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 12px;
+  padding: 32px 16px;
+  text-align: center;
+}
+
+.reminder {
+  margin-bottom: 16px;
+}
+
+.reminder-list {
+  margin: 0;
+  padding-left: 20px;
+
+  li + li {
+    margin-top: 4px;
+  }
+}
+
+// as many columns as fit, one column on a phone
+.card-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+  gap: 16px;
+
+  @media (max-width: 600px) {
+    grid-template-columns: 1fr;
+  }
+}
+
+mat-card-content p {
+  margin: 0 0 8px;
+}
+
+mat-progress-bar {
+  margin: 8px 0;
+}
+
+.hint {
+  margin-top: 8px;
+}
+
+.big-number {
+  font: var(--mat-sys-headline-medium);
+}

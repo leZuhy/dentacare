@@ -1,0 +1,6 @@
+// Chart.js fills this box (maintainAspectRatio: false), so the height is set here
+:host {
+  display: block;
+  position: relative;
+  height: 300px;
+}

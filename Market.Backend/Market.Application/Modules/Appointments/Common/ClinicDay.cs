@@ -25,4 +25,27 @@ public static class ClinicDay
 
         return (fromUtc, toUtc);
     }
+
+    /// <summary>
+    /// Today's date in the clinic (local time).
+    /// </summary>
+    public static DateOnly Today(DateTime nowUtc, TimeZoneInfo timeZone)
+    {
+        var localNow = TimeZoneInfo.ConvertTimeFromUtc(nowUtc, timeZone);
+        return DateOnly.FromDateTime(localNow);
+    }
+
+    /// <summary>
+    /// One calendar month of the clinic (local time) as a UTC range:
+    /// start of the first day (included) and start of the next month's first day (not included).
+    /// </summary>
+    public static (DateTime FromUtc, DateTime ToUtc) MonthToUtcRange(int year, int month, TimeZoneInfo timeZone)
+    {
+        var firstDay = new DateOnly(year, month, 1);
+
+        var fromUtc = ToUtcRange(firstDay, timeZone).FromUtc;
+        var toUtc = ToUtcRange(firstDay.AddMonths(1), timeZone).FromUtc;
+
+        return (fromUtc, toUtc);
+    }
 }
