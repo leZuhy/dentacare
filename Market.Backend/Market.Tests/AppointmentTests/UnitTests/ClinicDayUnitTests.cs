@@ -54,4 +54,41 @@ public sealed class ClinicDayUnitTests
         Assert.Equal(Utc(2027, 10, 31, 23), toUtc);
         Assert.Equal(25, (toUtc - fromUtc).TotalHours);
     }
+
+    [Fact]
+    public void Today_HalfPastMidnightInWinter_IsNextDayLocally()
+    {
+        // 17.01.2027 23:30 UTC = 18.01. 00:30 local (UTC+1)
+        var nowUtc = new DateTime(2027, 1, 17, 23, 30, 0, DateTimeKind.Utc);
+
+        Assert.Equal(new DateOnly(2027, 1, 18), ClinicDay.Today(nowUtc, Sarajevo));
+    }
+
+    [Fact]
+    public void Today_EveningInSummer_IsSameDayLocally()
+    {
+        // 19.07.2027 21:30 UTC = 23:30 local (UTC+2), still the same day
+        var nowUtc = new DateTime(2027, 7, 19, 21, 30, 0, DateTimeKind.Utc);
+
+        Assert.Equal(new DateOnly(2027, 7, 19), ClinicDay.Today(nowUtc, Sarajevo));
+    }
+
+    [Fact]
+    public void MonthToUtcRange_MonthWithSpringClockChange_EndsInSummerTime()
+    {
+        // March 2027 starts in winter time (UTC+1) and ends in summer time (UTC+2)
+        var (fromUtc, toUtc) = ClinicDay.MonthToUtcRange(2027, 3, Sarajevo);
+
+        Assert.Equal(Utc(2027, 2, 28, 23), fromUtc);
+        Assert.Equal(Utc(2027, 3, 31, 22), toUtc);
+    }
+
+    [Fact]
+    public void MonthToUtcRange_December_EndsInNextYear()
+    {
+        var (fromUtc, toUtc) = ClinicDay.MonthToUtcRange(2027, 12, Sarajevo);
+
+        Assert.Equal(Utc(2027, 11, 30, 23), fromUtc);
+        Assert.Equal(Utc(2027, 12, 31, 23), toUtc);
+    }
 }
