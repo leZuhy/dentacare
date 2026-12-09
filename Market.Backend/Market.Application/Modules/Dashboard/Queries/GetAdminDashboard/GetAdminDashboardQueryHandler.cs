@@ -53,11 +53,11 @@ public sealed class GetAdminDashboardQueryHandler(IAppDbContext ctx, TimeProvide
 
         // 4. chart 2: payments and refunds in the last 6 local months
         var firstMonth = new DateOnly(today.Year, today.Month, 1).AddMonths(-(ChartMonths - 1));
-        var monthsFromUtc = ClinicDay.MonthToUtcRange(firstMonth.Year, firstMonth.Month, timeZone);
+        var monthsFromUtc = ClinicDay.MonthToUtcRange(firstMonth.Year, firstMonth.Month, timeZone).FromUtc;
 
         var payments = await ctx.Payments
             .AsNoTracking()
-            .Where(x => x.PaidAtUtc >= monthFromUtc && x.PaidAtUtc < monthToUtc)
+            .Where(x => x.PaidAtUtc >= monthsFromUtc && x.PaidAtUtc < monthToUtc)
             .Select(x => new PaymentPoint(x.PaidAtUtc, x.Type, x.AmountBam))
             .ToListAsync(ct);
 

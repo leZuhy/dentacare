@@ -2,6 +2,7 @@ using Market.Application.Modules.Appointments.Common;
 using Market.Application.Modules.Dashboard.Queries.GetAdminDashboard;
 using Market.Application.Modules.Dashboard.Queries.GetPatientDashboard;
 using Market.Domain.Entities.Appointments;
+using Market.Domain.Entities.Billing;
 using Market.Domain.Entities.Catalog;
 using Market.Shared.Options;
 using Microsoft.Extensions.DependencyInjection;
@@ -338,6 +339,41 @@ public class DashboardIntegrationTests
         Assert.Equal(after.NetRevenueThisMonthBam, after.RevenueByMonth[^1].NetBam);
         Assert.Equal(1, after.UnpaidInvoiceCount - before.UnpaidInvoiceCount);
         Assert.Equal(1, after.PatientCount - before.PatientCount);
+    }
+
+    [Fact]
+    public async Task Admin_RevenueChart_IncludesPaymentFromEarlierMonth()
+    {
+        var before = await GetAdminDashboardAsync();
+
+        var (dentistId, dentist) = await CreateDentistAsync();
+        var patientEmail = await RegisterPatientAsync();
+        var appointmentId = await AddCompletedAppointmentAsync(patientEmail, dentistId, dentist);
+
+        var patient = await LoginPatientAsync(patientEmail);
+        await PayAsync(patient, appointmentId);
+
+        // move the payment to the middle of the local month two months ago
+        var timeZoneId = _factory.Services.GetRequiredService<IOptions<ClinicOptions>>().Value.TimeZoneId;
+        var timeZone = TimeZoneInfo.FindSystemTimeZoneById(timeZoneId);
+        var twoMonthsAgo = ClinicDay.Today(DateTime.UtcNow, timeZone).AddMonths(-2);
+        var paidAtUtc = ClinicDay.MonthToUtcRange(twoMonthsAgo.Year, twoMonthsAgo.Month, timeZone).FromUtc.AddDays(14);
+
+        using (var scope = _factory.Services.CreateScope())
+        {
+            var db = scope.ServiceProvider.GetRequiredService<DatabaseContext>();
+            var payment = await db.Payments
+                .SingleAsync(x => x.Invoice.AppointmentId == appointmentId && x.Type == PaymentType.Payment);
+            payment.PaidAtUtc = paidAtUtc;
+            await db.SaveChangesAsync();
+        }
+
+        var after = await GetAdminDashboardAsync();
+
+        // 50 KM is in the month two months ago, not in this month
+        Assert.Equal(50m, after.RevenueByMonth[^3].NetBam - before.RevenueByMonth[^3].NetBam);
+        Assert.Equal(0m, after.RevenueByMonth[^1].NetBam - before.RevenueByMonth[^1].NetBam);
+        Assert.Equal(0m, after.NetRevenueThisMonthBam - before.NetRevenueThisMonthBam);
     }
 
     [Fact]
