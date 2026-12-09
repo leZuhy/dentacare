@@ -18,12 +18,19 @@ import { WorkingHoursUpsertComponent } from "./working-hours/working-hours-upser
 import { LoyaltyTiersListComponent } from "./loyalty/loyalty-tiers/loyalty-tiers-list/loyalty-tiers-list.component";
 import { LoyaltyTierUpsertComponent } from "./loyalty/loyalty-tiers/loyalty-tier-upsert/loyalty-tier-upsert.component";
 import { InvoicesListComponent } from "./invoices/invoices-list/invoices-list.component";
+import { AdminDashboardComponent } from "./dashboard/admin-dashboard/admin-dashboard.component";
 
 const routes: Routes = [
   {
     path: "",
     component: AdminLayoutComponent,
     children: [
+      // DASHBOARD (početna stranica admina)
+      {
+        path: "dashboard",
+        component: AdminDashboardComponent,
+      },
+
       // CATALOG
       {
         path: "catalog/specializations",
@@ -124,10 +131,10 @@ const routes: Routes = [
         component: MyProfileComponent,
       },
 
-      // default admin route → /admin/exchange-rates
+      // default admin route → /admin/dashboard
       {
         path: "",
-        redirectTo: "exchange-rates",
+        redirectTo: "dashboard",
         pathMatch: "full",
       },
     ],

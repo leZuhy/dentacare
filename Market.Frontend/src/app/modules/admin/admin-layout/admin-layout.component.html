@@ -51,6 +51,12 @@
 
     <!-- NAVIGATION MENU -->
     <mat-nav-list>
+      <!-- DASHBOARD (admin home page) -->
+      <a mat-list-item routerLink="/admin/dashboard" routerLinkActive="active">
+        <mat-icon matListItemIcon>dashboard</mat-icon>
+        <span matListItemTitle>{{ "ADMIN_PANEL.MENU.DASHBOARD" | translate }}</span>
+      </a>
+
       <!-- LOYALTY SECTION -->
       <div class="nav-section-title">
         {{ "ADMIN_PANEL.MENU.LOYALTY" | translate }}

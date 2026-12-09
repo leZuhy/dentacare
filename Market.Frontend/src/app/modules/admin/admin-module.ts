@@ -19,6 +19,7 @@ import { WorkingHoursUpsertComponent } from "./working-hours/working-hours-upser
 import { LoyaltyTiersListComponent } from "./loyalty/loyalty-tiers/loyalty-tiers-list/loyalty-tiers-list.component";
 import { LoyaltyTierUpsertComponent } from "./loyalty/loyalty-tiers/loyalty-tier-upsert/loyalty-tier-upsert.component";
 import { InvoicesListComponent } from "./invoices/invoices-list/invoices-list.component";
+import { AdminDashboardComponent } from "./dashboard/admin-dashboard/admin-dashboard.component";
 
 @NgModule({
   declarations: [
@@ -38,6 +39,7 @@ import { InvoicesListComponent } from "./invoices/invoices-list/invoices-list.co
     LoyaltyTiersListComponent,
     LoyaltyTierUpsertComponent,
     InvoicesListComponent,
+    AdminDashboardComponent,
   ],
   imports: [
     AdminRoutingModule,

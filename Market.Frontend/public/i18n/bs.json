@@ -117,7 +117,8 @@
       "MY_APPOINTMENTS": "Moji termini",
       "MY_SCHEDULE": "Moj raspored",
       "MY_RATINGS": "Moje ocjene",
-      "MY_INVOICES": "Moji računi"
+      "MY_INVOICES": "Moji računi",
+      "DASHBOARD": "Početna"
     },
     "CATALOG": {
       "CLEAR_FILTERS": "Očisti filtere",
@@ -408,6 +409,21 @@
         "CLOSE": "Odustani",
         "CONFIRM": "Završi posjetu"
       }
+    },
+    "DASHBOARD": {
+      "TITLE": "Početna",
+      "REMINDER_TITLE": "Imate termin u naredna 24 sata",
+      "NEXT_APPOINTMENT": "Sljedeći termin",
+      "NO_NEXT_APPOINTMENT": "Nemate zakazanih termina.",
+      "DETAILS": "Detalji termina",
+      "LOYALTY_TITLE": "Loyalty nivo",
+      "POINTS": "Bodovi: {{points}}",
+      "LOYALTY_PROGRESS": "Napredak do sljedećeg nivoa",
+      "POINTS_TO_NEXT_TIER": "Još {{points}} bodova do nivoa {{tier}}",
+      "HIGHEST_TIER": "Najviši nivo",
+      "UNPAID_INVOICES": "Neplaćeni računi",
+      "NO_UNPAID_INVOICES": "Nemate neplaćenih računa.",
+      "SHOW_UNPAID": "Prikaži neplaćene račune"
     }
   },
   "ADMIN_PANEL": {
@@ -430,7 +446,21 @@
       "WORKING_HOURS": "Radno vrijeme",
       "INVOICES": "Računi",
       "LOYALTY": "LOJALNOST",
-      "LOYALTY_TIERS": "Nivoi"
+      "LOYALTY_TIERS": "Nivoi",
+      "DASHBOARD": "Početna"
+    },
+    "DASHBOARD": {
+      "TITLE": "Početna",
+      "PATIENTS": "Pacijenti",
+      "APPOINTMENTS_THIS_MONTH": "Termini ovog mjeseca",
+      "SCHEDULED": "Zakazani",
+      "CANCELLED": "Otkazani",
+      "COMPLETED": "Završeni",
+      "NET_REVENUE_THIS_MONTH": "Neto prihod ovog mjeseca",
+      "NET_REVENUE": "Neto prihod",
+      "UNPAID_INVOICES": "Neplaćeni računi",
+      "APPOINTMENTS_BY_DAY": "Termini po danu (zadnjih 30 dana)",
+      "REVENUE_BY_MONTH": "Neto prihod po mjesecu (zadnjih 6 mjeseci)"
     }
   },
   "ADMIN_SETTINGS": {

@@ -1,0 +1,141 @@
+<div class="dashboard">
+  <h1 class="page-title">
+    <mat-icon>dashboard</mat-icon>
+    {{ 'CLIENT.DASHBOARD.TITLE' | translate }}
+  </h1>
+
+  <!-- States: error → loading → dashboard -->
+  @if (errorMessage) {
+    <mat-card appearance="outlined" class="state-card">
+      <mat-icon>error_outline</mat-icon>
+      <h2>{{ 'PUBLIC.CATALOG.ERROR_TITLE' | translate }}</h2>
+      <p>{{ errorMessage }}</p>
+      <button mat-flat-button type="button" (click)="load()">
+        <mat-icon>refresh</mat-icon>
+        {{ 'PUBLIC.CATALOG.RETRY' | translate }}
+      </button>
+    </mat-card>
+  } @else if (isLoading || !dashboard) {
+    <div class="state-card" aria-live="polite">
+      <mat-spinner diameter="48"></mat-spinner>
+      <span>{{ 'PUBLIC.CATALOG.LOADING' | translate }}</span>
+    </div>
+  } @else {
+    <!-- Reminder: only when there is an appointment in the next 24 h -->
+    @if (dashboard.upcomingAppointments.length > 0) {
+      <mat-card appearance="outlined" class="reminder" role="status">
+        <mat-card-header>
+          <mat-icon mat-card-avatar>notifications_active</mat-icon>
+          <mat-card-title>{{ 'CLIENT.DASHBOARD.REMINDER_TITLE' | translate }}</mat-card-title>
+        </mat-card-header>
+        <mat-card-content>
+          <ul class="reminder-list">
+            @for (appointment of dashboard.upcomingAppointments; track appointment.id) {
+              <li>
+                <a [routerLink]="['/client/appointments', appointment.id]">
+                  {{ appointment.startUtc | clinicTime: 'dateTime' }}
+                </a>
+                · {{ appointment.dentistFullName }}
+                · {{ appointment.dentalServiceNames.join(', ') }}
+              </li>
+            }
+          </ul>
+        </mat-card-content>
+      </mat-card>
+    }
+
+    <div class="card-grid">
+      <!-- Next appointment -->
+      <mat-card appearance="outlined">
+        <mat-card-header>
+          <mat-icon mat-card-avatar>event</mat-icon>
+          <mat-card-title>{{ 'CLIENT.DASHBOARD.NEXT_APPOINTMENT' | translate }}</mat-card-title>
+        </mat-card-header>
+        @if (dashboard.nextAppointment; as next) {
+          <mat-card-content>
+            <p>
+              <strong>{{ next.startUtc | clinicTime: 'date' }}</strong><br />
+              {{ next.startUtc | clinicTime }} – {{ next.endUtc | clinicTime }}
+            </p>
+            <p>{{ next.dentistFullName }}</p>
+            <p>{{ next.dentalServiceNames.join(', ') }}</p>
+          </mat-card-content>
+          <mat-card-actions>
+            <a mat-button [routerLink]="['/client/appointments', next.id]">
+              {{ 'CLIENT.DASHBOARD.DETAILS' | translate }}
+            </a>
+          </mat-card-actions>
+        } @else {
+          <mat-card-content>
+            <p>{{ 'CLIENT.DASHBOARD.NO_NEXT_APPOINTMENT' | translate }}</p>
+          </mat-card-content>
+          <mat-card-actions>
+            <a mat-flat-button routerLink="/book">
+              <mat-icon>add</mat-icon>
+              {{ 'PUBLIC.NAV.BOOK' | translate }}
+            </a>
+          </mat-card-actions>
+        }
+      </mat-card>
+
+      <!-- Loyalty (not shown when the patient has no loyalty account) -->
+      @if (dashboard.loyalty; as loyalty) {
+        <mat-card appearance="outlined">
+          <mat-card-header>
+            <mat-icon mat-card-avatar>workspace_premium</mat-icon>
+            <mat-card-title>{{ loyalty.tierName }}</mat-card-title>
+            <mat-card-subtitle>{{ 'CLIENT.DASHBOARD.LOYALTY_TITLE' | translate }}</mat-card-subtitle>
+          </mat-card-header>
+          <mat-card-content>
+            <p>{{ 'CLIENT.DASHBOARD.POINTS' | translate: { points: loyalty.pointsBalance } }}</p>
+            <!-- !== null and not just @if (percent): 0 % must still show an (empty) bar -->
+            @let percent = progressPercent(loyalty);
+            @if (percent !== null) {
+              <mat-progress-bar
+                mode="determinate"
+                [value]="percent"
+                [attr.aria-label]="'CLIENT.DASHBOARD.LOYALTY_PROGRESS' | translate"
+              ></mat-progress-bar>
+            }
+            @if (loyalty.nextTierName !== null && loyalty.pointsToNextTier !== null) {
+              <p class="hint">
+                {{
+                  'CLIENT.DASHBOARD.POINTS_TO_NEXT_TIER'
+                    | translate: { points: loyalty.pointsToNextTier, tier: loyalty.nextTierName }
+                }}
+              </p>
+            } @else {
+              <p class="hint">{{ 'CLIENT.DASHBOARD.HIGHEST_TIER' | translate }}</p>
+            }
+          </mat-card-content>
+        </mat-card>
+      }
+
+      <!-- Unpaid invoices -->
+      <mat-card appearance="outlined">
+        <mat-card-header>
+          <mat-icon mat-card-avatar>receipt_long</mat-icon>
+          <mat-card-title>{{ 'CLIENT.DASHBOARD.UNPAID_INVOICES' | translate }}</mat-card-title>
+        </mat-card-header>
+        <mat-card-content>
+          @if (dashboard.unpaidInvoiceCount > 0) {
+            <p class="big-number">{{ dashboard.unpaidInvoiceCount }}</p>
+          } @else {
+            <p>{{ 'CLIENT.DASHBOARD.NO_UNPAID_INVOICES' | translate }}</p>
+          }
+        </mat-card-content>
+        <mat-card-actions>
+          @if (dashboard.unpaidInvoiceCount > 0) {
+            <a mat-button routerLink="/client/invoices" [queryParams]="{ status: 'Unpaid' }">
+              {{ 'CLIENT.DASHBOARD.SHOW_UNPAID' | translate }}
+            </a>
+          } @else {
+            <a mat-button routerLink="/client/invoices">
+              {{ 'PUBLIC.NAV.MY_INVOICES' | translate }}
+            </a>
+          }
+        </mat-card-actions>
+      </mat-card>
+    </div>
+  }
+</div>

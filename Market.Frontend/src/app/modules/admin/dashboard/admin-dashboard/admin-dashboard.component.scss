@@ -1,0 +1,66 @@
+// Layout only (grid and spacing); colors, fonts and shadows come from the Material theme.
+.dashboard {
+  max-width: 1200px;
+  margin: 0 auto;
+  padding: 24px;
+
+  @media (max-width: 600px) {
+    padding: 16px;
+  }
+}
+
+.page-title {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 0 0 16px;
+}
+
+.state-card {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 12px;
+  padding: 32px 16px;
+  text-align: center;
+}
+
+// number cards: 4 next to each other on a wide screen, one column on a phone
+.stat-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(220px, 100%), 1fr));
+  gap: 16px;
+  margin-bottom: 16px;
+}
+
+// charts: two next to each other when there is room, otherwise one below the other
+.chart-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(420px, 100%), 1fr));
+  gap: 16px;
+}
+
+@media (max-width: 600px) {
+  .stat-grid,
+  .chart-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+.big-number {
+  margin: 0;
+  font: var(--mat-sys-headline-medium);
+}
+
+// label on the left, number on the right
+.status-counts {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  gap: 4px 16px;
+  margin: 0;
+
+  dd {
+    margin: 0;
+    text-align: right;
+  }
+}

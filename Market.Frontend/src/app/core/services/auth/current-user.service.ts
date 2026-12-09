@@ -18,12 +18,24 @@ export class CurrentUserService {
     return this.auth.currentUser();
   }
 
-  /** Pravilo: admin > ostali → client */
+  /**
+   * Početna stranica korisnika (poslije prijave i registracije, kad nema returnUrl,
+   * i kad guard odbije rutu zbog uloge):
+   * Admin → dashboard, Patient → svoj dashboard, Dentist → "Moj raspored".
+   */
   getDefaultRoute(): string {
     const user = this.snapshot;
     if (!user) return "/auth/login";
 
-    if (user.role == "Admin") return "/admin";
-    return "/client";
+    switch (user.role) {
+      case "Admin":
+        return "/admin/dashboard";
+      case "Patient":
+        return "/client/dashboard";
+      case "Dentist":
+        return "/client/schedule";
+      default:
+        return "/client";
+    }
   }
 }
