@@ -87,6 +87,7 @@ public sealed class GetPatientDashboardQueryHandler(IAppDbContext ctx, IAppCurre
             loyalty = new PatientDashboardLoyaltyDto
             {
                 TierName = account.TierName,
+                CurrentTierMinPoints = account.TierMinPoints,
                 PointsBalance = account.PointsBalance,
                 NextTierName = nextTier?.Name,
                 PointsToNextTier = nextTier is null ? null : Math.Max(0, nextTier.MinPoints - account.LifetimePoints)

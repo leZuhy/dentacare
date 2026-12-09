@@ -29,6 +29,9 @@ public sealed class PatientDashboardAppointmentDto
 public sealed class PatientDashboardLoyaltyDto
 {
     public required string TierName { get; init; }
+
+    /// <summary>Points threshold of the current tier, so the frontend can show progress from the start of this tier.</summary>
+    public required int CurrentTierMinPoints { get; init; }
     public required int PointsBalance { get; init; }
 
     /// <summary>Null on the highest tier.</summary>

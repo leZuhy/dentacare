@@ -254,6 +254,7 @@ public class DashboardIntegrationTests
         Assert.Equal(0, dashboard.UnpaidInvoiceCount);
         Assert.NotNull(dashboard.Loyalty);
         Assert.Equal("Bronze", dashboard.Loyalty!.TierName);
+        Assert.Equal(0, dashboard.Loyalty.CurrentTierMinPoints);
         Assert.Equal(0, dashboard.Loyalty.PointsBalance);
         Assert.Equal("Silver", dashboard.Loyalty.NextTierName);
         Assert.Equal(500, dashboard.Loyalty.PointsToNextTier);
