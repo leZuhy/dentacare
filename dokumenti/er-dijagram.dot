@@ -1,6 +1,6 @@
 digraph DentaCare {
   graph [rankdir=LR, splines=true, nodesep=0.45, ranksep=1.3, fontname="Inter", pad=0.4,
-         labelloc=t, label=<<FONT POINT-SIZE="26"><B>DentaCare – ER dijagram</B></FONT><BR/><FONT POINT-SIZE="18">zeleno: entiteti iz startera, plavo: novi, sivo: šifarnici</FONT><BR/><FONT POINT-SIZE="18">Svi entiteti nasljeđuju BaseEntity: Id, IsDeleted, CreatedAtUtc, ModifiedAtUtc</FONT><BR/><FONT POINT-SIZE="14">Podebljano: izmjene iz #17 (završetak posjete), #20 (račun), #21 (loyalty popust), #22 (plaćanje), #23 (valuta računa), #24 (loyalty bodovi) i #28 (ocjene stomatologa)</FONT>>];
+         labelloc=t, label=<<FONT POINT-SIZE="26"><B>DentaCare – ER dijagram</B></FONT><BR/><FONT POINT-SIZE="18">zeleno: entiteti iz startera, plavo: novi, sivo: šifarnici</FONT><BR/><FONT POINT-SIZE="18">Svi entiteti nasljeđuju BaseEntity: Id, IsDeleted, CreatedAtUtc, ModifiedAtUtc</FONT><BR/><FONT POINT-SIZE="14">Podebljano: izmjene iz #17 (završetak posjete), #20 (račun), #21 (loyalty popust), #22 (plaćanje), #23 (valuta računa), #24 (loyalty bodovi), #28 (ocjene stomatologa) i #31 (postavke korisnika)</FONT>>];
   node  [shape=plain, fontname="Inter", fontsize=11];
   edge  [fontname="Inter", fontsize=10, color="#444444", arrowsize=0.7];
 
@@ -26,6 +26,10 @@ digraph DentaCare {
   PasswordResetToken [label=<<TABLE BORDER="1" CELLBORDER="0" CELLSPACING="0" CELLPADDING="5" COLOR="#333333">
     <TR><TD BGCOLOR="#2E7D32"><FONT COLOR="white"><B>PasswordResetToken (starter)</B></FONT></TD></TR>
     <TR><TD ALIGN="LEFT" BALIGN="LEFT">PK Id<BR/>FK UserId<BR/>TokenHash, ExpiresAtUtc<BR/>UsedAtUtc</TD></TR></TABLE>>];
+
+  UserSettings [label=<<TABLE BORDER="1" CELLBORDER="0" CELLSPACING="0" CELLPADDING="5" COLOR="#333333">
+    <TR><TD BGCOLOR="#1565C0"><FONT COLOR="white"><B>UserSettings</B></FONT></TD></TR>
+    <TR><TD ALIGN="LEFT" BALIGN="LEFT">PK Id<BR/><B>FK UserId</B><BR/><B>Theme (Light/Dark/System)</B><BR/><B>Language (bs/en)</B><BR/><B>unique (UserId) gdje IsDeleted = 0</B></TD></TR></TABLE>>];
 
   ServiceCategory [label=<<TABLE BORDER="1" CELLBORDER="0" CELLSPACING="0" CELLPADDING="5" COLOR="#333333">
     <TR><TD BGCOLOR="#78909C"><FONT COLOR="white"><B>ServiceCategory (šifarnik)</B></FONT></TD></TR>
@@ -85,13 +89,14 @@ digraph DentaCare {
 
 
   { rank=same; MarketUser; Specialization; }
-  { rank=same; LoyaltyTier; RefreshToken; PasswordResetToken; ServiceCategory; Patient; Dentist; }
+  { rank=same; LoyaltyTier; RefreshToken; PasswordResetToken; UserSettings; ServiceCategory; Patient; Dentist; }
   { rank=same; LoyaltyAccount; DentalService; Appointment; WorkingHours; }
   { rank=same; AppointmentService; Invoice; Currency; MedicalRecord; DentistRating; }
   { rank=same; Payment; ExchangeRate; }
 
   MarketUser -> RefreshToken [label="1 : N"];
   MarketUser -> PasswordResetToken [label="1 : N"];
+  MarketUser -> UserSettings [label="1 : 0..1"];
   MarketUser -> Patient [label="1 : 1"];
   MarketUser -> Dentist [label="1 : 1"];
   MarketUser -> Appointment [label="1 : N"];

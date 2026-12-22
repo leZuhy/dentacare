@@ -55,6 +55,12 @@ public static class DependencyInjection
         // TimeProvider (if used in handlers/services)
         services.AddSingleton<TimeProvider>(TimeProvider.System);
 
+        // Languages a user can pick on the settings page
+        services.AddOptions<AppOptions>()
+            .Bind(configuration.GetSection(AppOptions.SectionName))
+            .ValidateDataAnnotations()
+            .ValidateOnStart();
+
         // Clinic time zone (working hours are local, appointments are UTC)
         services.AddOptions<ClinicOptions>()
             .Bind(configuration.GetSection(ClinicOptions.SectionName))
