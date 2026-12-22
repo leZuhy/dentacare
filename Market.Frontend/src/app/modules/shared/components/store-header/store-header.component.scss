@@ -1,4 +1,4 @@
-$primary-blue: #4a90e2;
+$primary-blue: var(--mat-sys-primary);
 
 .store-header {
   position: sticky;
@@ -9,7 +9,7 @@ $primary-blue: #4a90e2;
   justify-content: space-between;
   gap: 16px;
   padding: 12px 24px;
-  background: rgba(255, 255, 255, 0.95);
+  background: color-mix(in srgb, var(--mat-sys-surface) 95%, transparent);
   box-shadow: 0 1px 4px rgba(0, 0, 0, 0.08);
 
   @media (max-width: 600px) {
@@ -69,5 +69,5 @@ $primary-blue: #4a90e2;
 .account-email {
   padding: 8px 16px;
   font-size: 13px;
-  color: #666666;
+  color: var(--mat-sys-on-surface-variant);
 }

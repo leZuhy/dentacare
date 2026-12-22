@@ -101,6 +101,21 @@
       "DOB_FUTURE": "Datum rođenja ne može biti u budućnosti",
       "DOB_TOO_OLD": "Datum rođenja ne može biti stariji od 120 godina",
       "SAVED": "Podaci pacijenta su sačuvani."
+    },
+    "SETTINGS": {
+      "TITLE": "Postavke",
+      "LOADING": "Učitavanje postavki...",
+      "CARD_TITLE": "Izgled i jezik",
+      "CARD_SUBTITLE": "Postavke se čuvaju na vašem nalogu i važe na svakom uređaju na kojem se prijavite.",
+      "THEME": "Tema",
+      "THEMES": {
+        "Light": "Svijetla",
+        "Dark": "Tamna",
+        "System": "Prema sistemu"
+      },
+      "THEME_HINT": "„Prema sistemu” prati postavku vašeg uređaja.",
+      "LANGUAGE": "Jezik",
+      "SAVED": "Postavke su sačuvane."
     }
   },
   "PUBLIC": {
@@ -118,7 +133,8 @@
       "MY_SCHEDULE": "Moj raspored",
       "MY_RATINGS": "Moje ocjene",
       "MY_INVOICES": "Moji računi",
-      "DASHBOARD": "Početna"
+      "DASHBOARD": "Početna",
+      "SETTINGS": "Postavke"
     },
     "CATALOG": {
       "CLEAR_FILTERS": "Očisti filtere",
@@ -463,10 +479,6 @@
       "REVENUE_BY_MONTH": "Neto prihod po mjesecu (zadnjih 6 mjeseci)"
     }
   },
-  "ADMIN_SETTINGS": {
-    "TITLE": "Postavke",
-    "EMPTY": "Ovdje dolaze postavke aplikacije (npr. podaci o firmi, podrazumijevana valuta, pravila poslovanja). Lični podaci i lozinka su na stranici „Moj profil”."
-  },
   "EXCHANGE_RATES": {
     "TITLE": "Kursna lista",
     "SUBTITLE": "Koliko KM vrijedi 1 jedinica valute. Kurs važi od svog datuma do sljedećeg kursa iste valute.",
@@ -692,7 +704,11 @@
     "UNKNOWN": "Nepoznato",
     "N_A": "N/D",
     "OPTIONAL": "Opciono",
-    "REQUIRED": "Obavezno"
+    "REQUIRED": "Obavezno",
+    "LANGUAGES": {
+      "bs": "Bosanski",
+      "en": "English"
+    }
   },
   "DIALOGS": {
     "TYPES": {

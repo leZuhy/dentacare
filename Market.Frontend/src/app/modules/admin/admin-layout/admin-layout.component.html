@@ -28,7 +28,7 @@
           [matMenuTriggerFor]="langMenu"
           class="lang-button"
         >
-          <span class="flag-icon">{{ getCurrentLanguage()?.flag }}</span>
+          <span class="flag-icon">{{ currentLanguage()?.flag }}</span>
           <mat-icon>arrow_drop_down</mat-icon>
         </button>
 
@@ -37,11 +37,11 @@
             mat-menu-item
             *ngFor="let lang of languages"
             (click)="switchLanguage(lang.code)"
-            [class.active-lang]="currentLang === lang.code"
+            [class.active-lang]="currentLang() === lang.code"
           >
             <span class="flag-icon">{{ lang.flag }}</span>
-            <span>{{ lang.name }}</span>
-            <mat-icon *ngIf="currentLang === lang.code" class="check-icon"
+            <span>{{ "COMMON.LANGUAGES." + lang.code | translate }}</span>
+            <mat-icon *ngIf="currentLang() === lang.code" class="check-icon"
               >check</mat-icon
             >
           </button>

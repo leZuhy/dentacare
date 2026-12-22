@@ -67,8 +67,8 @@ table {
   &.invoice-paid {
     @include mat.chips-overrides(
       (
-        elevated-container-color: #e8f5e9,
-        label-text-color: #2e7d32,
+        elevated-container-color: var(--app-success-container),
+        label-text-color: var(--app-on-success-container),
         outline-color: transparent,
       )
     );
@@ -77,8 +77,8 @@ table {
   &.invoice-refunded {
     @include mat.chips-overrides(
       (
-        elevated-container-color: #eeeeee,
-        label-text-color: #616161,
+        elevated-container-color: var(--mat-sys-surface-container-highest),
+        label-text-color: var(--mat-sys-on-surface-variant),
         outline-color: transparent,
       )
     );

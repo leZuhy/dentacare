@@ -1,4 +1,4 @@
-import { Component, DestroyRef, inject, OnInit } from '@angular/core';
+import { Component, DestroyRef, effect, inject, OnInit, untracked } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { HttpErrorResponse } from '@angular/common/http';
 import { TranslateService } from '@ngx-translate/core';
@@ -6,6 +6,7 @@ import { ChartConfiguration } from 'chart.js';
 import { DashboardApiService } from '../../../../api-services/dashboard/dashboard-api.service';
 import { GetAdminDashboardQueryDto } from '../../../../api-services/dashboard/dashboard-api.model';
 import { getErrorMessage } from '../../../../core/interceptors/error-logging-interceptor.service';
+import { UserSettingsService } from '../../../../core/services/user-settings.service';
 import { readThemeColors } from '../../../shared/utils/theme-colors';
 import { appointmentsByDayChart, revenueByMonthChart } from '../admin-dashboard-charts';
 
@@ -24,6 +25,7 @@ export class AdminDashboardComponent implements OnInit {
   private api = inject(DashboardApiService);
   private translate = inject(TranslateService);
   private destroyRef = inject(DestroyRef);
+  private settings = inject(UserSettingsService);
 
   dashboard: GetAdminDashboardQueryDto | null = null;
   isLoading = false;
@@ -31,6 +33,15 @@ export class AdminDashboardComponent implements OnInit {
 
   appointmentsChart: ChartConfiguration<'bar'> | null = null;
   revenueChart: ChartConfiguration<'bar'> | null = null;
+
+  constructor() {
+    // chart colors are read only when a chart is built, so the charts are built again when
+    // light/dark changes (also "System" when the system changes); untracked: only isDark is watched
+    effect(() => {
+      this.settings.isDark();
+      untracked(() => this.buildCharts());
+    });
+  }
 
   ngOnInit(): void {
     this.load();

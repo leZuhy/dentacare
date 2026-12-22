@@ -5,8 +5,8 @@
 @include catalog-page.layout;
 
 // orange of the "Unpaid" chip (the same as on the invoice card of the appointment details)
-$unpaid-color: #e65100;
-$unpaid-background: #fff8f0;
+$unpaid-color: var(--app-warning);
+$unpaid-background: color-mix(in srgb, var(--app-warning-container) 50%, transparent);
 
 .table-card {
   margin-bottom: 16px;
@@ -83,7 +83,7 @@ table {
   &.invoice-unpaid {
     @include mat.chips-overrides(
       (
-        elevated-container-color: #fff3e0,
+        elevated-container-color: var(--app-warning-container),
         label-text-color: $unpaid-color,
         outline-color: transparent,
       )
@@ -93,8 +93,8 @@ table {
   &.invoice-paid {
     @include mat.chips-overrides(
       (
-        elevated-container-color: #e8f5e9,
-        label-text-color: #2e7d32,
+        elevated-container-color: var(--app-success-container),
+        label-text-color: var(--app-on-success-container),
         outline-color: transparent,
       )
     );
@@ -103,8 +103,8 @@ table {
   &.invoice-refunded {
     @include mat.chips-overrides(
       (
-        elevated-container-color: #eeeeee,
-        label-text-color: #616161,
+        elevated-container-color: var(--mat-sys-surface-container-highest),
+        label-text-color: var(--mat-sys-on-surface-variant),
         outline-color: transparent,
       )
     );

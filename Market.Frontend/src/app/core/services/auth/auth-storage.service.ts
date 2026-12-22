@@ -7,6 +7,9 @@ import {
 /**
  * Low-level service for managing auth tokens in localStorage.
  * Should not be used directly in components - use AuthFacadeService instead.
+ *
+ * localStorage can be blocked (some private modes, browser settings): then every read gives null
+ * (= not logged in) and writes do nothing, so the app still starts instead of crashing.
  */
 @Injectable({
   providedIn: 'root'
@@ -35,31 +38,31 @@ export class AuthStorageService {
    * Clear all auth data from localStorage.
    */
   clear(): void {
-    localStorage.removeItem(this.ACCESS_TOKEN_KEY);
-    localStorage.removeItem(this.REFRESH_TOKEN_KEY);
-    localStorage.removeItem(this.ACCESS_EXPIRES_KEY);
-    localStorage.removeItem(this.REFRESH_EXPIRES_KEY);
+    this.remove(this.ACCESS_TOKEN_KEY);
+    this.remove(this.REFRESH_TOKEN_KEY);
+    this.remove(this.ACCESS_EXPIRES_KEY);
+    this.remove(this.REFRESH_EXPIRES_KEY);
   }
 
   /**
    * Get access token from localStorage.
    */
   getAccessToken(): string | null {
-    return localStorage.getItem(this.ACCESS_TOKEN_KEY);
+    return this.read(this.ACCESS_TOKEN_KEY);
   }
 
   /**
    * Get refresh token from localStorage.
    */
   getRefreshToken(): string | null {
-    return localStorage.getItem(this.REFRESH_TOKEN_KEY);
+    return this.read(this.REFRESH_TOKEN_KEY);
   }
 
   /**
    * Get refresh token expiry (ISO string, UTC) from localStorage.
    */
   getRefreshTokenExpiresAtUtc(): string | null {
-    return localStorage.getItem(this.REFRESH_EXPIRES_KEY);
+    return this.read(this.REFRESH_EXPIRES_KEY);
   }
 
   /**
@@ -73,9 +76,33 @@ export class AuthStorageService {
    * Login i refresh vraćaju isti oblik odgovora (tokeni + oba isteka).
    */
   private saveTokens(response: LoginCommandDto | RefreshTokenCommandDto): void {
-    localStorage.setItem(this.ACCESS_TOKEN_KEY, response.accessToken);
-    localStorage.setItem(this.REFRESH_TOKEN_KEY, response.refreshToken);
-    localStorage.setItem(this.ACCESS_EXPIRES_KEY, response.accessTokenExpiresAtUtc);
-    localStorage.setItem(this.REFRESH_EXPIRES_KEY, response.refreshTokenExpiresAtUtc);
+    this.write(this.ACCESS_TOKEN_KEY, response.accessToken);
+    this.write(this.REFRESH_TOKEN_KEY, response.refreshToken);
+    this.write(this.ACCESS_EXPIRES_KEY, response.accessTokenExpiresAtUtc);
+    this.write(this.REFRESH_EXPIRES_KEY, response.refreshTokenExpiresAtUtc);
+  }
+
+  private read(key: string): string | null {
+    try {
+      return localStorage.getItem(key);
+    } catch {
+      return null;
+    }
+  }
+
+  private write(key: string, value: string): void {
+    try {
+      localStorage.setItem(key, value);
+    } catch {
+      // blocked: the tokens are not kept
+    }
+  }
+
+  private remove(key: string): void {
+    try {
+      localStorage.removeItem(key);
+    } catch {
+      // blocked: there is nothing to remove
+    }
   }
 }

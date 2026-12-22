@@ -1,6 +1,6 @@
-import { Component, inject } from '@angular/core';
-import { TranslateService } from '@ngx-translate/core';
+import { Component, computed, inject } from '@angular/core';
 import { AuthFacadeService } from '../../../core/services/auth/auth-facade.service';
+import { UserSettingsService } from '../../../core/services/user-settings.service';
 
 @Component({
   selector: 'app-admin-layout',
@@ -9,27 +9,21 @@ import { AuthFacadeService } from '../../../core/services/auth/auth-facade.servi
   styleUrl: './admin-layout.component.scss'
 })
 export class AdminLayoutComponent {
-  private translate = inject(TranslateService);
+  private settings = inject(UserSettingsService);
   auth = inject(AuthFacadeService);
 
-  currentLang: string;
-
+  // names come from translations (COMMON.LANGUAGES.*); the codes must be in environment.app.supportedLanguages
   languages = [
-    { code: 'bs', name: 'Bosanski', flag: '🇧🇦' },
-    { code: 'en', name: 'English', flag: '🇬🇧' }
+    { code: 'bs', flag: '🇧🇦' },
+    { code: 'en', flag: '🇬🇧' }
   ];
 
-  constructor() {
-    this.currentLang = this.translate.currentLang || 'bs';
-  }
+  /** follows the signal, so the flag also changes when the language is changed on the Settings page */
+  currentLang = this.settings.language;
+  currentLanguage = computed(() => this.languages.find((lang) => lang.code === this.currentLang()));
 
+  /** Applied at once and saved on the server (with the current theme). */
   switchLanguage(langCode: string): void {
-    this.currentLang = langCode;
-    this.translate.use(langCode);
-    localStorage.setItem('language', langCode);
-  }
-
-  getCurrentLanguage() {
-    return this.languages.find(lang => lang.code === this.currentLang);
+    this.settings.changeLanguage(langCode);
   }
 }

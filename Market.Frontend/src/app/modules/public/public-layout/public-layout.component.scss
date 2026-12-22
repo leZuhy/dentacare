@@ -1,7 +1,7 @@
 // Javni layout: header + stranica (router-outlet) + footer
 // Header je u shared/components/store-header, stilovi početne stranice u landing/landing.component.scss
 
-$text-light: #666666;
+$text-light: var(--mat-sys-on-surface-variant);
 
 .public-shell {
   display: flex;
@@ -20,5 +20,5 @@ $text-light: #666666;
   text-align: center;
   font-size: 14px;
   color: $text-light;
-  border-top: 1px solid rgba(0, 0, 0, 0.06);
+  border-top: 1px solid var(--mat-sys-outline-variant);
 }

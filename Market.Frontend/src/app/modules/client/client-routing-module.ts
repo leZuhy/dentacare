@@ -3,6 +3,7 @@ import { RouterModule, Routes } from '@angular/router';
 import { ClientLayoutComponent } from './client-layout/client-layout.component';
 import { ClientHomeComponent } from './client-home/client-home.component';
 import { MyProfileComponent } from '../account/my-profile/my-profile.component';
+import { MySettingsComponent } from '../account/my-settings/my-settings.component';
 import { MyAppointmentsComponent } from './appointments/my-appointments/my-appointments.component';
 import { MyAppointmentDetailsComponent } from './appointments/my-appointment-details/my-appointment-details.component';
 import { StripeReturnComponent } from './appointments/stripe-return/stripe-return.component';
@@ -35,6 +36,8 @@ const routes: Routes = [
       },
       // ista stranica kao /admin/profile (deklarisana u AccountModule)
       { path: 'profile', component: MyProfileComponent },
+      // tema i jezik – sve uloge (ista stranica kao /admin/settings)
+      { path: 'settings', component: MySettingsComponent },
       // "Moji termini" – samo pacijent (admin i stomatolog idu na svoju početnu rutu)
       {
         path: 'appointments',

@@ -7,10 +7,10 @@
     font-size: 20px;
     width: 20px;
     height: 20px;
-    color: #bdbdbd;
+    color: var(--app-star-empty);
 
     &.full {
-      color: #f9a825;
+      color: var(--app-star);
     }
   }
 }
