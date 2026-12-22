@@ -101,6 +101,21 @@
       "DOB_FUTURE": "Date of birth can't be in the future",
       "DOB_TOO_OLD": "Date of birth can't be more than 120 years ago",
       "SAVED": "Patient details saved."
+    },
+    "SETTINGS": {
+      "TITLE": "Settings",
+      "LOADING": "Loading settings...",
+      "CARD_TITLE": "Appearance and language",
+      "CARD_SUBTITLE": "Settings are saved to your account and apply on every device you sign in on.",
+      "THEME": "Theme",
+      "THEMES": {
+        "Light": "Light",
+        "Dark": "Dark",
+        "System": "System default"
+      },
+      "THEME_HINT": "\"System default\" follows your device setting.",
+      "LANGUAGE": "Language",
+      "SAVED": "Settings saved."
     }
   },
   "PUBLIC": {
@@ -118,7 +133,8 @@
       "MY_SCHEDULE": "My schedule",
       "MY_RATINGS": "My ratings",
       "MY_INVOICES": "My invoices",
-      "DASHBOARD": "Dashboard"
+      "DASHBOARD": "Dashboard",
+      "SETTINGS": "Settings"
     },
     "CATALOG": {
       "CLEAR_FILTERS": "Clear filters",
@@ -463,10 +479,6 @@
       "REVENUE_BY_MONTH": "Net revenue per month (last 6 months)"
     }
   },
-  "ADMIN_SETTINGS": {
-    "TITLE": "Settings",
-    "EMPTY": "Application settings go here (e.g. company details, default currency, business rules). Personal data and password are on the “My profile” page."
-  },
   "EXCHANGE_RATES": {
     "TITLE": "Exchange rates",
     "SUBTITLE": "How many KM one unit of a currency is worth. A rate is valid from its date until the next rate of the same currency.",
@@ -692,7 +704,11 @@
     "UNKNOWN": "Unknown",
     "N_A": "N/A",
     "OPTIONAL": "Optional",
-    "REQUIRED": "Required"
+    "REQUIRED": "Required",
+    "LANGUAGES": {
+      "bs": "Bosanski",
+      "en": "English"
+    }
   },
   "DIALOGS": {
     "TYPES": {

@@ -5,7 +5,6 @@ import { AdminLayoutComponent } from "./admin-layout/admin-layout.component";
 import { SharedModule } from "../shared/shared-module";
 import { AccountModule } from "../account/account-module";
 import { ExchangeRatesComponent } from "./finance/exchange-rates/exchange-rates.component";
-import { AdminSettingsComponent } from "./admin-settings/admin-settings.component";
 import { SpecializationsListComponent } from "./catalog/specializations/specializations-list/specializations-list.component";
 import { SpecializationUpsertComponent } from "./catalog/specializations/specialization-upsert/specialization-upsert.component";
 import { ServiceCategoriesListComponent } from "./catalog/service-categories/service-categories-list/service-categories-list.component";
@@ -25,7 +24,6 @@ import { AdminDashboardComponent } from "./dashboard/admin-dashboard/admin-dashb
   declarations: [
     AdminLayoutComponent,
     ExchangeRatesComponent,
-    AdminSettingsComponent,
     SpecializationsListComponent,
     SpecializationUpsertComponent,
     ServiceCategoriesListComponent,

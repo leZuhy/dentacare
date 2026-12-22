@@ -1,22 +1,20 @@
-@use "sass:color";
 @use "@angular/material" as mat;
 
-// Colors
-$primary-color: #4976b5;
-$primary-light: #6b92c9;
-$primary-dark: #365a8f;
-$accent-color: #5b9bd5;
-$success-color: #66bb6a;
-$error-color: #ef5350;
-$warning-color: #ffa726;
-$text-primary: #212121;
-$text-secondary: #757575;
-$text-light: #9e9e9e;
-$background-page: linear-gradient(135deg, #f0f5fb 0%, #e3ecf7 100%);
-$background-card: #ffffff;
-$border-color: #e3e8ef;
-$hover-color: #f5f8fc;
-$sidebar-bg: #ffffff;
+// Colors: Material tokens (they follow light/dark mode by themselves, see styles.scss)
+$primary-color: var(--mat-sys-primary);
+$on-primary: var(--mat-sys-on-primary);
+$error-color: var(--mat-sys-error);
+$success-color: var(--app-success);
+$text-primary: var(--mat-sys-on-surface);
+$text-secondary: var(--mat-sys-on-surface-variant);
+$background-page: linear-gradient(
+  135deg,
+  var(--mat-sys-surface-container-low) 0%,
+  var(--mat-sys-surface-container) 100%
+);
+$border-color: var(--mat-sys-outline-variant);
+$hover-color: var(--mat-sys-surface-container-high);
+$sidebar-bg: var(--mat-sys-surface);
 $sidebar-width: 280px;
 
 // Sidenav Container
@@ -39,7 +37,7 @@ $sidebar-width: 280px;
       background: linear-gradient(
         135deg,
         $primary-color 0%,
-        $primary-dark 100%
+        color-mix(in srgb, $primary-color 75%, var(--mat-sys-shadow)) 100%
       );
       padding: 24px 20px;
       position: relative;
@@ -55,7 +53,7 @@ $sidebar-width: 280px;
         height: 120px;
         background: radial-gradient(
           circle,
-          rgba(255, 255, 255, 0.15) 0%,
+          color-mix(in srgb, $on-primary 15%, transparent) 0%,
           transparent 70%
         );
         border-radius: 50%;
@@ -70,7 +68,7 @@ $sidebar-width: 280px;
         height: 80px;
         background: radial-gradient(
           circle,
-          rgba(255, 255, 255, 0.1) 0%,
+          color-mix(in srgb, $on-primary 10%, transparent) 0%,
           transparent 70%
         );
         border-radius: 50%;
@@ -88,7 +86,7 @@ $sidebar-width: 280px;
         .user-avatar {
           width: 56px;
           height: 56px;
-          background: rgba(255, 255, 255, 0.2);
+          background: color-mix(in srgb, $on-primary 20%, transparent);
           border-radius: 50%;
           display: flex;
           align-items: center;
@@ -100,7 +98,7 @@ $sidebar-width: 280px;
             font-size: 36px;
             width: 36px;
             height: 36px;
-            color: $background-card;
+            color: $on-primary;
           }
         }
 
@@ -109,7 +107,7 @@ $sidebar-width: 280px;
           min-width: 0;
 
           .user-email {
-            color: $background-card;
+            color: $on-primary;
             font-size: 14px;
             font-weight: 600;
             margin-bottom: 8px;
@@ -143,9 +141,9 @@ $sidebar-width: 280px;
                 // mat-chip ignores "color" and "background": its colors are set through Material tokens
                 @include mat.chips-overrides(
                   (
-                    elevated-container-color: $background-card,
-                    label-text-color: $primary-dark,
-                    with-icon-icon-color: $primary-dark,
+                    elevated-container-color: $on-primary,
+                    label-text-color: $primary-color,
+                    with-icon-icon-color: $primary-color,
                     outline-color: transparent,
                   )
                 );
@@ -161,10 +159,10 @@ $sidebar-width: 280px;
         z-index: 1;
 
         .lang-button {
-          background: rgba(255, 255, 255, 0.15);
+          background: color-mix(in srgb, $on-primary 15%, transparent);
           border-radius: 12px;
           backdrop-filter: blur(10px);
-          color: $background-card;
+          color: $on-primary;
           width: 100%;
           height: 44px;
           display: flex;
@@ -174,7 +172,7 @@ $sidebar-width: 280px;
           transition: all 0.3s ease;
 
           &:hover {
-            background: rgba(255, 255, 255, 0.25);
+            background: color-mix(in srgb, $on-primary 25%, transparent);
           }
 
           .flag-icon {
@@ -204,11 +202,11 @@ $sidebar-width: 280px;
       }
 
       &::-webkit-scrollbar-thumb {
-        background: rgba($primary-color, 0.2);
+        background: color-mix(in srgb, $primary-color 20%, transparent);
         border-radius: 3px;
 
         &:hover {
-          background: rgba($primary-color, 0.3);
+          background: color-mix(in srgb, $primary-color 30%, transparent);
         }
       }
 
@@ -278,12 +276,12 @@ $sidebar-width: 280px;
         &.active {
           background: linear-gradient(
             135deg,
-            rgba($primary-color, 0.15) 0%,
-            rgba($accent-color, 0.1) 100%
+            color-mix(in srgb, $primary-color 15%, transparent) 0%,
+            color-mix(in srgb, $primary-color 10%, transparent) 100%
           );
           color: $primary-color;
           font-weight: 600;
-          box-shadow: 0 2px 8px rgba($primary-color, 0.15);
+          box-shadow: 0 2px 8px color-mix(in srgb, $primary-color 15%, transparent);
 
           &::before {
             width: 4px;
@@ -302,8 +300,8 @@ $sidebar-width: 280px;
         // Logout Item
         &.logout-item {
           margin-top: auto;
-          background-color: rgba($error-color, 0.05);
-          border: 1px solid rgba($error-color, 0.1);
+          background-color: color-mix(in srgb, $error-color 5%, transparent);
+          border: 1px solid color-mix(in srgb, $error-color 10%, transparent);
 
           mat-icon[matListItemIcon] {
             color: $error-color;
@@ -316,10 +314,10 @@ $sidebar-width: 280px;
           &:hover {
             background: linear-gradient(
               135deg,
-              rgba($error-color, 0.15) 0%,
-              rgba($error-color, 0.1) 100%
+              color-mix(in srgb, $error-color 15%, transparent) 0%,
+              color-mix(in srgb, $error-color 10%, transparent) 100%
             );
-            border-color: rgba($error-color, 0.3);
+            border-color: color-mix(in srgb, $error-color 30%, transparent);
             transform: translateX(4px);
 
             mat-icon[matListItemIcon] {
@@ -339,7 +337,7 @@ $sidebar-width: 280px;
 
   // Main Content
   .main-content {
-    background: linear-gradient(135deg, #f0f5fb 0%, #e3ecf7 100%);
+    background: $background-page;
     min-height: 100vh;
     overflow-y: auto;
 
@@ -349,15 +347,15 @@ $sidebar-width: 280px;
     }
 
     &::-webkit-scrollbar-track {
-      background: #e3ecf7;
+      background: var(--mat-sys-surface-container);
     }
 
     &::-webkit-scrollbar-thumb {
-      background: rgba($primary-color, 0.3);
+      background: color-mix(in srgb, $primary-color 30%, transparent);
       border-radius: 4px;
 
       &:hover {
-        background: rgba($primary-color, 0.5);
+        background: color-mix(in srgb, $primary-color 50%, transparent);
       }
     }
   }
@@ -405,8 +403,8 @@ $sidebar-width: 280px;
       &.active-lang {
         background: linear-gradient(
           135deg,
-          rgba($primary-color, 0.1) 0%,
-          rgba($accent-color, 0.05) 100%
+          color-mix(in srgb, $primary-color 10%, transparent) 0%,
+          color-mix(in srgb, $primary-color 5%, transparent) 100%
         );
         color: $primary-color;
         font-weight: 600;
@@ -488,50 +486,4 @@ $sidebar-width: 280px;
 
 .sidenav {
   animation: slideIn 0.3s ease-out;
-}
-
-// Dark Mode Support (optional)
-@media (prefers-color-scheme: dark) {
-  .sidenav-container {
-    background: linear-gradient(135deg, #1a1f2e 0%, #242b3d 100%);
-
-    .sidenav {
-      background: #1e2530;
-      border-right-color: #3a4255;
-
-      .sidebar-header {
-        background: linear-gradient(
-          135deg,
-          color.adjust($primary-color, $lightness: -15%) 0%,
-          color.adjust($primary-dark, $lightness: -15%) 100%
-        );
-      }
-
-      mat-nav-list {
-        a[mat-list-item] {
-          color: #e4e7eb;
-
-          &:hover:not(.active) {
-            background-color: #2d3548;
-          }
-
-          &.active {
-            background: linear-gradient(
-              135deg,
-              rgba($primary-color, 0.25) 0%,
-              rgba($accent-color, 0.15) 100%
-            );
-          }
-        }
-
-        .nav-section-title {
-          color: #8891a0;
-        }
-      }
-    }
-
-    .main-content {
-      background: linear-gradient(135deg, #1a1f2e 0%, #242b3d 100%);
-    }
-  }
 }

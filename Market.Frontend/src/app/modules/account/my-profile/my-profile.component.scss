@@ -1,8 +1,8 @@
 // Stranica se prikazuje u admin layoutu (/admin/profile) i u klijentskom (/client/profile),
 // pa ima neutralan izgled: naslov + dvije Material kartice, bez stilova jednog od ta dva dijela.
 
-$primary-blue: #4a90e2;
-$text-light: #666666;
+$primary-blue: var(--mat-sys-primary);
+$text-light: var(--mat-sys-on-surface-variant);
 
 .profile-page {
   max-width: 1100px;
@@ -44,7 +44,7 @@ $text-light: #666666;
   justify-content: center;
   border-radius: 12px;
   background: $primary-blue;
-  color: #ffffff;
+  color: var(--mat-sys-on-primary);
 }
 
 mat-card-content {
@@ -80,10 +80,10 @@ mat-card-content {
   gap: 12px;
   margin-bottom: 16px;
   padding: 12px 16px;
-  border: 1px solid #ef9a9a;
+  border: 1px solid var(--mat-sys-error);
   border-radius: 12px;
-  background: #ffebee;
-  color: #c62828;
+  background: var(--mat-sys-error-container);
+  color: var(--mat-sys-on-error-container);
 }
 
 .state-card {
@@ -100,7 +100,7 @@ mat-card-content {
   font-size: 56px;
   width: 56px;
   height: 56px;
-  color: #c62828;
+  color: var(--mat-sys-error);
 }
 // spinner dok se učitavaju podaci pacijenta (kartica (c))
 .card-loading {

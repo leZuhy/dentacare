@@ -1,10 +1,29 @@
 <!doctype html>
-<html lang="en">
+<html lang="bs">
 <head>
   <meta charset="utf-8">
   <title>Market</title>
   <base href="/">
   <meta name="viewport" content="width=device-width, initial-scale=1">
+  <script>
+    // Applies the saved theme and language before the styles load, so a dark page does not flash white.
+    // Same localStorage keys and values as UserSettingsService (user-settings.service.ts): change both together.
+    (function () {
+      var languages = ['bs', 'en']; // environment.app.supportedLanguages (the first one is the default)
+      var root = document.documentElement;
+      root.style.colorScheme = 'light dark';
+      try {
+        var theme = localStorage.getItem('theme');
+        if (theme === 'Light') root.style.colorScheme = 'light';
+        if (theme === 'Dark') root.style.colorScheme = 'dark';
+        var language = localStorage.getItem('language');
+        root.lang = languages.indexOf(language) >= 0 ? language : languages[0];
+      } catch (e) {
+        // localStorage is blocked: system theme and the default language
+        root.lang = languages[0];
+      }
+    })();
+  </script>
   <link rel="icon" type="image/x-icon" href="favicon.ico">
   <link href="https://fonts.googleapis.com/css2?family=Roboto:wght@300;400;500&display=swap" rel="stylesheet">
   <link href="https://fonts.googleapis.com/icon?family=Material+Icons" rel="stylesheet">

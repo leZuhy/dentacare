@@ -1,5 +1,5 @@
 import { Component, inject } from '@angular/core';
-import { TranslateService } from '@ngx-translate/core';
+import { UserSettingsService } from './core/services/user-settings.service';
 
 @Component({
   selector: 'app-root',
@@ -8,22 +8,12 @@ import { TranslateService } from '@ngx-translate/core';
   styleUrl: './app.component.scss'
 })
 export class AppComponent {
-  private translate = inject(TranslateService);
+  private settings = inject(UserSettingsService);
 
   protected readonly title = 'Market';
 
   constructor() {
-    // Inicijalizacija translate servisa
-    this.translate.addLangs(['en', 'bs']);
-    this.translate.setFallbackLang('bs');
-
-    // Učitaj jezik iz localStorage ili koristi default
-    const savedLang = localStorage.getItem('language') || 'bs';
-
-    this.translate.use(savedLang).subscribe({
-      error: (error) => {
-        console.error(`Error loading translations (/i18n/${savedLang}.json):`, error);
-      }
-    });
+    // theme and language: from localStorage first, then from the server when a user is logged in
+    this.settings.initialize();
   }
 }

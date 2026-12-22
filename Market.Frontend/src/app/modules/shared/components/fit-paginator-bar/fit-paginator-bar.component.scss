@@ -1,13 +1,13 @@
-// Teget paleta
-$primary-color: #4976b5;
-$primary-light: #6b96d1;
-$primary-lighter: #e8f0f9;
-$primary-dark: #3a5e91;
+// Colors: Material tokens (they follow light/dark mode by themselves, see styles.scss)
+$primary-color: var(--mat-sys-primary);
+$primary-light: color-mix(in srgb, var(--mat-sys-primary) 80%, var(--mat-sys-surface));
+$primary-lighter: color-mix(in srgb, var(--mat-sys-primary) 10%, var(--mat-sys-surface));
+$primary-dark: color-mix(in srgb, var(--mat-sys-primary) 80%, var(--mat-sys-shadow));
 
-$text-primary: #2c3e50;
-$text-secondary: #546e7a;
-$border-color: rgba(73, 118, 181, 0.15);
-$hover-bg: rgba(73, 118, 181, 0.08);
+$text-primary: var(--mat-sys-on-surface);
+$text-secondary: var(--mat-sys-on-surface-variant);
+$border-color: color-mix(in srgb, var(--mat-sys-primary) 15%, transparent);
+$hover-bg: color-mix(in srgb, var(--mat-sys-primary) 8%, transparent);
 
 .paginator-bar {
   padding: 0;
@@ -20,7 +20,7 @@ $hover-bg: rgba(73, 118, 181, 0.08);
     gap: 24px;
     flex-wrap: wrap;
     padding: 16px 24px;
-    background: white;
+    background: var(--mat-sys-surface);
     border-radius: 0 0 16px 16px;
   }
 
@@ -53,7 +53,7 @@ $hover-bg: rgba(73, 118, 181, 0.08);
     }
 
     .info-divider {
-      color: rgba(73, 118, 181, 0.3);
+      color: color-mix(in srgb, var(--mat-sys-primary) 30%, transparent);
       font-weight: bold;
     }
   }
@@ -88,7 +88,7 @@ $hover-bg: rgba(73, 118, 181, 0.08);
             margin: 0;
           }
           .mdc-text-field--filled:not(.mdc-text-field--disabled) {
-            background-color: white !important;
+            background-color: var(--mat-sys-surface) !important;
           }
 
           .mat-form-field-flex {
@@ -150,7 +150,7 @@ $hover-bg: rgba(73, 118, 181, 0.08);
         color: $primary-color;
         font-weight: 500;
         transition: all 0.3s ease;
-        background: white;
+        background: var(--mat-sys-surface);
 
         mat-icon {
           font-size: 20px;
@@ -172,8 +172,8 @@ $hover-bg: rgba(73, 118, 181, 0.08);
         &:disabled {
           opacity: 0.4;
           cursor: not-allowed;
-          background: #f5f5f5;
-          border-color: #e0e0e0;
+          background: var(--mat-sys-surface-container);
+          border-color: var(--mat-sys-outline-variant);
           color: $text-secondary;
         }
       }
@@ -185,7 +185,7 @@ $hover-bg: rgba(73, 118, 181, 0.08);
         align-items: center;
         justify-content: center;
         background: linear-gradient(135deg, $primary-color 0%, $primary-light 100%);
-        color: white;
+        color: var(--mat-sys-on-primary);
         font-weight: 700;
         font-size: 16px;
         border-radius: 8px;

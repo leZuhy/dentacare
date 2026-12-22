@@ -14,4 +14,8 @@ export const environment = {
     // Clinic:PaymentCurrencies; BAM is shown as "KM"
     paymentCurrencies: ['BAM', 'EUR'],
   },
+  app: {
+    // Must match App:SupportedLanguages in appsettings.json (same order; the first one is the default).
+    supportedLanguages: ['bs', 'en'],
+  },
 };

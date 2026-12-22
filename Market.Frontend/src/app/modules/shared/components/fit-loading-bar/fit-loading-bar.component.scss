@@ -14,11 +14,11 @@
   width: 100%;
   background: linear-gradient(
       90deg,
-      #4976b5 0%,
-      #6b96d1 25%,
-      #7ba7db 50%,
-      #6b96d1 75%,
-      #4976b5 100%
+      var(--mat-sys-primary) 0%,
+      color-mix(in srgb, var(--mat-sys-primary) 80%, var(--mat-sys-surface)) 25%,
+      color-mix(in srgb, var(--mat-sys-primary) 65%, var(--mat-sys-surface)) 50%,
+      color-mix(in srgb, var(--mat-sys-primary) 80%, var(--mat-sys-surface)) 75%,
+      var(--mat-sys-primary) 100%
   );
   background-size: 200% 100%;
   animation: loading-wave 1.5s ease-in-out infinite;

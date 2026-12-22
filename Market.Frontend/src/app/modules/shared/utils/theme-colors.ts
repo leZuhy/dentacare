@@ -6,7 +6,10 @@
  * into the color of a hidden element, and the browser returns the final color ("rgb(0, 92, 187)")
  * for the current light or dark mode.
  *
- * Read again every time a chart is created, so a new theme (#69) or dark mode (#31) needs no code change.
+ * The colors are read only when a chart is created. A chart already on the screen does not change
+ * by itself when the theme changes (#31): the page has to build its charts again when
+ * UserSettingsService.isDark changes (see AdminDashboardComponent). The color scheme on <html>
+ * must already be set at that moment; UserSettingsService sets it before it changes isDark.
  */
 export interface ThemeColors {
   primary: string;

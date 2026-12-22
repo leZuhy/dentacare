@@ -3,12 +3,12 @@
 //   @use '../../admin-page';      .container { @include admin-page.container; }
 // Mixini (a ne gotove klase) → u CSS komponente ulazi samo ono što komponenta koristi.
 
-$primary-color: #4976b5;
-$primary-dark: #3a5e91;
-$primary-lighter: #e8f0f9;
-$text-primary: #2c3e50;
-$text-secondary: #546e7a;
-$border-color: rgba(73, 118, 181, 0.15);
+$primary-color: var(--mat-sys-primary);
+$primary-dark: color-mix(in srgb, var(--mat-sys-primary) 80%, var(--mat-sys-shadow));
+$primary-lighter: color-mix(in srgb, var(--mat-sys-primary) 10%, var(--mat-sys-surface));
+$text-primary: var(--mat-sys-on-surface);
+$text-secondary: var(--mat-sys-on-surface-variant);
+$border-color: color-mix(in srgb, var(--mat-sys-primary) 15%, transparent);
 $card-shadow: 0 2px 8px rgba(73, 118, 181, 0.08), 0 1px 3px rgba(0, 0, 0, 0.06);
 
 @mixin container($max-width: 1200px) {
@@ -17,11 +17,11 @@ $card-shadow: 0 2px 8px rgba(73, 118, 181, 0.08), 0 1px 3px rgba(0, 0, 0, 0.06);
   margin: 0 auto;
   min-height: 100vh;
   box-sizing: border-box;
-  background: linear-gradient(135deg, #f0f5fb 0%, #e3ecf7 100%);
+  background: linear-gradient(135deg, var(--mat-sys-surface-container-low) 0%, var(--mat-sys-surface-container) 100%);
 }
 
 @mixin card {
-  background: #ffffff;
+  background: var(--mat-sys-surface);
   border-radius: 16px;
   border: 1px solid $border-color;
   box-shadow: $card-shadow;
@@ -52,7 +52,7 @@ $card-shadow: 0 2px 8px rgba(73, 118, 181, 0.08), 0 1px 3px rgba(0, 0, 0, 0.06);
     height: 48px;
     border-radius: 12px;
     background: linear-gradient(135deg, $primary-color 0%, $primary-dark 100%);
-    color: #ffffff;
+    color: var(--mat-sys-on-primary);
   }
 
   h1 {
@@ -94,10 +94,10 @@ $card-shadow: 0 2px 8px rgba(73, 118, 181, 0.08), 0 1px 3px rgba(0, 0, 0, 0.06);
   gap: 12px;
   margin-bottom: 16px;
   padding: 12px 16px;
-  border: 1px solid #ef9a9a;
+  border: 1px solid var(--mat-sys-error);
   border-radius: 12px;
-  background: #ffebee;
-  color: #c62828;
+  background: var(--mat-sys-error-container);
+  color: var(--mat-sys-on-error-container);
 }
 
 @mixin state {

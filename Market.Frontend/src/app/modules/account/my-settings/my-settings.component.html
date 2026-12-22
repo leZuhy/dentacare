@@ -1,0 +1,84 @@
+<div class="settings-page">
+  <h1 class="page-title">
+    <mat-icon>settings</mat-icon>
+    {{ "ACCOUNT.SETTINGS.TITLE" | translate }}
+  </h1>
+
+  @if (!model) {
+    <mat-card appearance="outlined" class="state-card">
+      @if (isLoading) {
+        <mat-spinner diameter="48"></mat-spinner>
+        <p>{{ "ACCOUNT.SETTINGS.LOADING" | translate }}</p>
+      } @else {
+        <mat-icon class="state-icon">error_outline</mat-icon>
+        <p>{{ errorMessage }}</p>
+        <button mat-stroked-button color="primary" type="button" (click)="retry()">
+          <mat-icon>refresh</mat-icon>
+          {{ "COMMON.RETRY" | translate }}
+        </button>
+      }
+    </mat-card>
+  } @else {
+    <mat-card appearance="outlined" class="settings-card">
+      <mat-card-header>
+        <mat-icon mat-card-avatar class="card-icon">tune</mat-icon>
+        <mat-card-title>{{ "ACCOUNT.SETTINGS.CARD_TITLE" | translate }}</mat-card-title>
+        <mat-card-subtitle>{{ "ACCOUNT.SETTINGS.CARD_SUBTITLE" | translate }}</mat-card-subtitle>
+      </mat-card-header>
+
+      <mat-card-content>
+        @if (errorMessage) {
+          <div class="error-banner" role="alert">
+            <mat-icon>error</mat-icon>
+            <span>{{ errorMessage }}</span>
+          </div>
+        }
+
+        <form [formGroup]="form" (ngSubmit)="onSubmit()" class="settings-form">
+          <div class="field">
+            <span class="field-label" id="theme-label">{{ "ACCOUNT.SETTINGS.THEME" | translate }}</span>
+            <mat-button-toggle-group
+              formControlName="theme"
+              aria-labelledby="theme-label"
+              class="theme-toggle"
+            >
+              @for (theme of themes; track theme) {
+                <mat-button-toggle [value]="theme">
+                  {{ "ACCOUNT.SETTINGS.THEMES." + theme | translate }}
+                </mat-button-toggle>
+              }
+            </mat-button-toggle-group>
+            <!-- the toggle has no mat-error of its own: server error for "theme" is shown here -->
+            @if (showThemeError) {
+              <div class="toggle-error" role="alert">
+                <app-fit-field-error [control]="form.controls.theme" />
+              </div>
+            }
+            <span class="field-hint">{{ "ACCOUNT.SETTINGS.THEME_HINT" | translate }}</span>
+          </div>
+
+          <mat-form-field appearance="outline">
+            <mat-label>{{ "ACCOUNT.SETTINGS.LANGUAGE" | translate }}</mat-label>
+            <mat-select formControlName="language">
+              @for (language of languages; track language) {
+                <mat-option [value]="language">{{ "COMMON.LANGUAGES." + language | translate }}</mat-option>
+              }
+            </mat-select>
+            <mat-error><app-fit-field-error [control]="form.controls.language" /></mat-error>
+          </mat-form-field>
+
+          <div class="form-actions">
+            <button mat-flat-button type="submit" [disabled]="isLoading || form.pristine">
+              @if (isLoading) {
+                <mat-spinner diameter="18"></mat-spinner>
+              } @else {
+                <mat-icon>save</mat-icon>
+              }
+              {{ "COMMON.SAVE" | translate }}
+            </button>
+          </div>
+        </form>
+      </mat-card-content>
+    </mat-card>
+  }
+</div>

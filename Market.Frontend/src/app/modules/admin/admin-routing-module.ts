@@ -3,7 +3,7 @@ import { RouterModule, Routes } from "@angular/router";
 
 import { AdminLayoutComponent } from "./admin-layout/admin-layout.component";
 import { MyProfileComponent } from "../account/my-profile/my-profile.component";
-import { AdminSettingsComponent } from "./admin-settings/admin-settings.component";
+import { MySettingsComponent } from "../account/my-settings/my-settings.component";
 import { ExchangeRatesComponent } from "./finance/exchange-rates/exchange-rates.component";
 import { SpecializationsListComponent } from "./catalog/specializations/specializations-list/specializations-list.component";
 import { SpecializationUpsertComponent } from "./catalog/specializations/specialization-upsert/specialization-upsert.component";
@@ -119,10 +119,10 @@ const routes: Routes = [
         component: ExchangeRatesComponent,
       },
 
-      // POSTAVKE APLIKACIJE (prazna stranica – ovdje idu postavke vaše aplikacije)
+      // POSTAVKE (tema i jezik; ista stranica kao /client/settings, deklarisana u AccountModule)
       {
         path: "settings",
-        component: AdminSettingsComponent,
+        component: MySettingsComponent,
       },
 
       // MOJ PROFIL (ista stranica kao /client/profile, deklarisana u AccountModule)
