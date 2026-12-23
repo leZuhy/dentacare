@@ -19,6 +19,7 @@ public sealed class StripeGateway(IOptions<StripeOptions> options) : IStripeGate
     private const string RefundUnavailableMessage = "Povrat karticom trenutno nije moguc.";
     private const string InvoiceIdMetadataKey = "invoiceId";
     private const string PaidStatus = "paid";
+    private const string ExpiredStatus = "expired";
     private const string UnavailableMessage = "Placanje karticom trenutno nije moguce.";
 
     private StripeClient? _client;
@@ -87,11 +88,28 @@ public sealed class StripeGateway(IOptions<StripeOptions> options) : IStripeGate
             ? id
             : null;
 
+        var isPaid = session.PaymentStatus == PaidStatus;
+
         return new StripeSessionInfo(
-            session.PaymentStatus == PaidStatus,
+            isPaid,
+            !isPaid && session.Status != ExpiredStatus,
+            session.Url,
             invoiceId,
             MinorUnits.FromMinorUnits(session.AmountTotal ?? 0),
             session.Currency.ToUpperInvariant());
+    }
+
+    public async Task ExpireSessionAsync(string sessionId, CancellationToken ct)
+    {
+        try
+        {
+            await Client.V1.Checkout.Sessions.ExpireAsync(sessionId, cancellationToken: ct);
+        }
+        catch (StripeException)
+        {
+            // Also when the patient paid a moment ago: a paid session cannot be closed
+            throw new MarketConflictException(UnavailableMessage);
+        }
     }
 
     public async Task<string> RefundAsync(int invoiceId, string sessionId, CancellationToken ct)

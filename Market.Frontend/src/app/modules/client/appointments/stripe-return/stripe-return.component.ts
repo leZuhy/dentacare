@@ -9,7 +9,7 @@ import { ToasterService } from '../../../../core/services/toaster.service';
 
 /**
  * Stripe sends the browser here after a successful card payment
- * (/client/appointments/:id/stripe-return?session_id=cs_test_..., Patient only).
+ * (/client/appointments/:id/stripe-return, Patient only).
  *
  * The page asks the server to confirm the payment once, shows a message and always
  * ends on the appointment details. replaceUrl: "Back" does not return to this page.
@@ -31,7 +31,6 @@ export class StripeReturnComponent implements OnInit {
   ngOnInit(): void {
     // snapshot is enough: this page is shown only once and then left
     const raw = this.route.snapshot.paramMap.get('id') ?? '';
-    const sessionId = this.route.snapshot.queryParamMap.get('session_id') ?? '';
 
     if (!/^\d+$/.test(raw) || Number(raw) < 1) {
       // not an appointment id: go to the list
@@ -40,25 +39,23 @@ export class StripeReturnComponent implements OnInit {
     }
     const appointmentId = Number(raw);
 
-    if (!sessionId) {
-      this.toaster.error(this.translate.instant('CLIENT.APPOINTMENTS.INVOICE.STRIPE_MISSING_SESSION'));
-      this.goToDetails(appointmentId);
-      return;
-    }
-
     this.api
-      .confirmStripePayment(appointmentId, sessionId)
+      .confirmStripePayment(appointmentId)
       .pipe(takeUntilDestroyed(this.destroyRef))
       .subscribe({
-        next: () => {
-          this.toaster.success(this.translate.instant('CLIENT.APPOINTMENTS.INVOICE.PAID_CARD_SUCCESS'));
+        next: ({ state }) => {
+          if (state === 'Paid') {
+            this.toaster.success(this.translate.instant('CLIENT.APPOINTMENTS.INVOICE.PAID_CARD_SUCCESS'));
+          } else {
+            this.toaster.error(this.translate.instant('CLIENT.APPOINTMENTS.INVOICE.STRIPE_NOT_PAID'));
+          }
           this.goToDetails(appointmentId);
         },
         error: (err: HttpErrorResponse) => {
           if (err.status === 404) {
             this.toaster.error(this.translate.instant('CLIENT.APPOINTMENTS.INVOICE.NOT_AVAILABLE'));
           } else if (err.status !== 401 && err.status !== 403) {
-            // 409 (not paid, another invoice, paid in another way), 400 and others: the server's message
+            // 409 (paid in another way, Stripe not available) and others: the server's message
             this.toaster.error(getErrorMessage(err));
           }
           this.goToDetails(appointmentId);

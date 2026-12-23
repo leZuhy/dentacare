@@ -1,4 +1,5 @@
-﻿using Market.Application.Modules.Loyalty.Common;
+﻿using Market.Application.Modules.Billing.Payments.Common;
+using Market.Application.Modules.Loyalty.Common;
 using Market.Domain.Entities.Billing;
 using System;
 using System.Collections.Generic;
@@ -7,7 +8,8 @@ using System.Text;
 namespace Market.Application.Modules.Billing.Payments.Commands.Pay;
 
 public sealed class PayInvoiceCommandHandler(IAppDbContext ctx, IAppCurrentUser currentUser,
-    TimeProvider timeProvider, LoyaltyPointsService loyaltyPointsService) : IRequestHandler<PayInvoiceCommand, int>
+    TimeProvider timeProvider, LoyaltyPointsService loyaltyPointsService,
+    StripePaymentService stripePaymentService) : IRequestHandler<PayInvoiceCommand, int>
 {
     public async Task<int> Handle(PayInvoiceCommand request, CancellationToken ct)
     {
@@ -24,6 +26,9 @@ public sealed class PayInvoiceCommandHandler(IAppDbContext ctx, IAppCurrentUser 
 
         if (invoice.Status != InvoiceStatus.Unpaid)
             throw new MarketConflictException("Racun je vec placen ili otkazan.");
+
+        // While the Stripe page can still take the money, the invoice must not be paid in another way
+        await stripePaymentService.EnsureNoCardPaymentAsync(invoice, ct);
 
         // The currency in the body confirms what the patient saw.
         // If it was changed in the meantime (e.g. in another tab), the patient must see the new amount first.
@@ -45,6 +50,7 @@ public sealed class PayInvoiceCommandHandler(IAppDbContext ctx, IAppCurrentUser 
 
         invoice.Payments.Add(payment);
         invoice.Status = InvoiceStatus.Paid;
+        invoice.Version = Guid.NewGuid();
 
         await loyaltyPointsService.AwardForPaymentAsync(invoice.Appointment.PatientId, payment, ct);
 

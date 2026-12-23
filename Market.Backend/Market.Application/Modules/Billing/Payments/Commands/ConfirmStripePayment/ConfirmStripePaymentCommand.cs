@@ -1,17 +1,12 @@
-﻿using System;
-using System.Collections.Generic;
-using System.Text;
+﻿using Market.Application.Modules.Billing.Payments.Common;
 
 namespace Market.Application.Modules.Billing.Payments.Commands.ConfirmStripePayment;
 
 /// <summary>
-/// The logged-in patient confirms a card payment after returning from Stripe.
-/// The server asks Stripe about the session and records the payment only if Stripe says it is paid.
-/// Body: { "sessionId": "cs_test_..." }
+/// The server asks Stripe about the card payment of the logged-in patient's invoice
+/// and saves the payment if it is paid. No body: the session id is saved on the invoice.
 /// </summary>
-public sealed class ConfirmStripePaymentCommand : IRequest<int>
+public sealed class ConfirmStripePaymentCommand : IRequest<StripePaymentStateDto>
 {
-    [JsonIgnore]
-    public int AppointmentId { get; set; }
-    public string SessionId { get; init; } = string.Empty;
+    public int AppointmentId { get; init; }
 }

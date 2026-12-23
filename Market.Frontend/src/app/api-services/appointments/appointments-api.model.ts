@@ -198,6 +198,8 @@ export interface GetAppointmentInvoiceQueryDto {
   rateToBam: number;
   /** UTC, from when the locked rate is valid; null for BAM */
   rateValidFromUtc: string | null;
+  /** true when the invoice is unpaid and a card payment was started (its state: stripe-confirm) */
+  hasStripeSession: boolean;
   /** one row = one procedure (the same service can appear more than once); the first is the booked one */
   items: GetAppointmentInvoiceQueryItemDto[];
   /** null while the invoice is Unpaid; stays filled after a refund */
@@ -281,13 +283,15 @@ export interface CreateStripeCheckoutCommandDto {
   url: string;
 }
 
+/** None = not started, expired or given up; Open = can still be paid; Paid = paid and saved */
+export type StripeSessionState = 'None' | 'Open' | 'Paid';
+
 /**
- * Body of POST api/appointments/{id}/invoice/stripe-confirm
- * Corresponds to: ConfirmStripePaymentCommand.cs
+ * Response of POST .../invoice/stripe-confirm and .../invoice/stripe-cancel
+ * Corresponds to: StripePaymentStateDto.cs
  */
-export interface ConfirmStripePaymentCommand {
-  /** session_id that Stripe put into the return address (cs_test_...) */
-  sessionId: string;
+export interface StripePaymentStateDto {
+  state: StripeSessionState;
 }
 
 // === DENTIST SCHEDULE (READ, Dentist only, only the dentist's own appointments) ===

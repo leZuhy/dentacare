@@ -34,7 +34,7 @@ public class CustomWebApplicationFactory<TProgram> : WebApplicationFactory<Progr
     /// Stripe return addresses (appsettings.json has them empty). The Stripe gateway itself is replaced in tests.
     /// </summary>
     public const string StripeSuccessUrl =
-        "http://localhost:4200/client/appointments/{APPOINTMENT_ID}/stripe-return?session_id={CHECKOUT_SESSION_ID}";
+        "http://localhost:4200/client/appointments/{APPOINTMENT_ID}/stripe-return";
     public const string StripeCancelUrl = "http://localhost:4200/client/appointments/{APPOINTMENT_ID}?payment=cancelled";
 
     /// <summary>

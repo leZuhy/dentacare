@@ -312,28 +312,53 @@
                   }
                 </mat-button-toggle-group>
 
-                <!-- simulated payment, with a confirm dialog -->
-                <button
-                  mat-flat-button
-                  type="button"
-                  [disabled]="isPaymentBusy"
-                  (click)="onPay()"
-                >
-                  <mat-icon>payments</mat-icon>
-                  {{ 'CLIENT.APPOINTMENTS.INVOICE.PAY' | translate }}
-                </button>
+                <!-- the Stripe page can still take the money: continue there or give up -->
+                @if (isCardPaymentOpen) {
+                  <button
+                    mat-flat-button
+                    type="button"
+                    [disabled]="isPaymentBusy"
+                    (click)="onPayWithCard()"
+                  >
+                    <mat-icon>credit_card</mat-icon>
+                    {{ 'CLIENT.APPOINTMENTS.INVOICE.CARD_CONTINUE' | translate }}
+                  </button>
+                  <button
+                    mat-stroked-button
+                    type="button"
+                    [disabled]="isPaymentBusy"
+                    (click)="onGiveUpCardPayment()"
+                  >
+                    <mat-icon>close</mat-icon>
+                    {{ 'CLIENT.APPOINTMENTS.INVOICE.CARD_GIVE_UP' | translate }}
+                  </button>
+                } @else {
+                  <!-- simulated payment, with a confirm dialog -->
+                  <button
+                    mat-flat-button
+                    type="button"
+                    [disabled]="isPaymentBusy"
+                    (click)="onPay()"
+                  >
+                    <mat-icon>payments</mat-icon>
+                    {{ 'CLIENT.APPOINTMENTS.INVOICE.PAY' | translate }}
+                  </button>
 
-                <!-- Stripe (test mode): the patient confirms on the Stripe page -->
-                <button
-                  mat-stroked-button
-                  type="button"
-                  [disabled]="isPaymentBusy"
-                  (click)="onPayWithCard()"
-                >
-                  <mat-icon>credit_card</mat-icon>
-                  {{ 'CLIENT.APPOINTMENTS.INVOICE.PAY_CARD' | translate }}
-                </button>
+                  <!-- Stripe (test mode): the patient confirms on the Stripe page -->
+                  <button
+                    mat-stroked-button
+                    type="button"
+                    [disabled]="isPaymentBusy"
+                    (click)="onPayWithCard()"
+                  >
+                    <mat-icon>credit_card</mat-icon>
+                    {{ 'CLIENT.APPOINTMENTS.INVOICE.PAY_CARD' | translate }}
+                  </button>
+                }
               </div>
+              @if (isCardPaymentOpen) {
+                <p class="pay-note">{{ 'CLIENT.APPOINTMENTS.INVOICE.CARD_PAYMENT_OPEN' | translate }}</p>
+              }
               <p class="pay-note">{{ 'CLIENT.APPOINTMENTS.INVOICE.PAY_NOTE' | translate }}</p>
               <p class="pay-note">{{ 'CLIENT.APPOINTMENTS.INVOICE.PAY_CARD_NOTE' | translate }}</p>
             }

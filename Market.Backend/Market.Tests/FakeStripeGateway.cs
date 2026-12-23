@@ -27,10 +27,25 @@ public sealed class FakeStripeGateway : IStripeGateway
     public Task<StripeSessionInfo?> GetSessionAsync(string sessionId, CancellationToken ct)
     {
         StripeSessionInfo? info = _sessions.TryGetValue(sessionId, out var session)
-            ? new StripeSessionInfo(session.IsPaid, session.InvoiceId, session.Amount, session.CurrencyCode)
+            ? new StripeSessionInfo(
+                session.IsPaid,
+                IsOpen: !session.IsPaid && !session.IsExpired,
+                Url: session.IsPaid || session.IsExpired ? null : UrlPrefix + sessionId,
+                session.InvoiceId,
+                session.Amount,
+                session.CurrencyCode)
             : null;
 
         return Task.FromResult(info);
+    }
+
+    public Task ExpireSessionAsync(string sessionId, CancellationToken ct)
+    {
+        if (_sessions[sessionId].IsPaid)
+            throw new MarketConflictException("Placanje karticom trenutno nije moguce.");
+
+        MarkExpired(sessionId);
+        return Task.CompletedTask;
     }
 
     public Task<string> RefundAsync(int invoiceId, string sessionId, CancellationToken ct)
@@ -57,10 +72,13 @@ public sealed class FakeStripeGateway : IStripeGateway
     /// <summary>The patient paid on the Stripe page.</summary>
     public void MarkPaid(string sessionId) => _sessions[sessionId] = _sessions[sessionId] with { IsPaid = true };
 
+    /// <summary>The session can no longer be paid (24 hours passed or it was closed).</summary>
+    public void MarkExpired(string sessionId) => _sessions[sessionId] = _sessions[sessionId] with { IsExpired = true };
+
     /// <summary>Stripe will refuse the refund of this session.</summary>
     public void FailRefund(string sessionId) => _sessions[sessionId] = _sessions[sessionId] with { RefundFails = true };
 }
 
 public sealed record FakeStripeSession(
     int InvoiceId, decimal Amount, string CurrencyCode, string SuccessUrl, string CancelUrl, bool IsPaid,
-    bool RefundFails = false, string? RefundId = null);
+    bool RefundFails = false, string? RefundId = null, bool IsExpired = false);

@@ -9,7 +9,7 @@ import {
   CreateAppointmentCommandDto,
   CreateStripeCheckoutCommandDto,
   ChangeInvoiceCurrencyCommand,
-  ConfirmStripePaymentCommand,
+  StripePaymentStateDto,
   GetAppointmentInvoiceQueryDto,
   GetDentistScheduleQueryDto,
   GetDentistScheduleRequest,
@@ -88,7 +88,7 @@ export class AppointmentsApiService {
    * and locks the amount and the rate on the invoice.
    * 400 when the currency is empty or not allowed (Clinic:PaymentCurrencies).
    * 404 when the appointment does not exist, belongs to someone else, or has no invoice.
-   * 409 when the invoice is not Unpaid.
+   * 409 when the invoice is not Unpaid or a card payment is open.
    */
   changeInvoiceCurrency(appointmentId: number, currencyCode: string): Observable<void> {
     const payload: ChangeInvoiceCurrencyCommand = { currencyCode };
@@ -98,7 +98,7 @@ export class AppointmentsApiService {
   /**
    * POST api/appointments/{id}/invoice/stripe-checkout -> 200 + { url } (Patient only, no body).
    * id is the APPOINTMENT id. The Stripe session is made for the amount and currency
-   * locked on the invoice.
+   * locked on the invoice. An open session is continued (the same url comes back).
    * 404 when the appointment does not exist, belongs to someone else, or has no invoice.
    * 409 when the invoice is not Unpaid or Stripe is not available at the moment.
    */
@@ -110,19 +110,28 @@ export class AppointmentsApiService {
   }
 
   /**
-   * POST api/appointments/{id}/invoice/stripe-confirm -> 200 + { id } of the payment (Patient only).
-   * id is the APPOINTMENT id. The server asks Stripe whether the session is paid.
-   * Calling it again for an already confirmed session is safe (the same payment id comes back).
-   * 400 when sessionId is empty or too long.
+   * POST api/appointments/{id}/invoice/stripe-confirm -> 200 + { state } (Patient only, no body).
+   * id is the APPOINTMENT id. The server asks Stripe about the session saved on the invoice
+   * and saves the payment if it is paid. Safe to call many times.
    * 404 when the appointment does not exist, belongs to someone else, or has no invoice.
-   * 409 when the session is not paid, does not belong to this invoice,
-   * or the invoice was paid in another way.
+   * 409 when the invoice was paid in another way or Stripe is not available at the moment.
    */
-  confirmStripePayment(appointmentId: number, sessionId: string): Observable<CreatedResponse> {
-    const payload: ConfirmStripePaymentCommand = { sessionId };
-    return this.http.post<CreatedResponse>(
+  confirmStripePayment(appointmentId: number): Observable<StripePaymentStateDto> {
+    return this.http.post<StripePaymentStateDto>(
       `${this.baseUrl}/${appointmentId}/invoice/stripe-confirm`,
-      payload
+      null
+    );
+  }
+
+  /**
+   * POST api/appointments/{id}/invoice/stripe-cancel -> 200 + { state } (Patient only, no body).
+   * Gives up the started card payment: the server closes the session on Stripe.
+   * state is Paid when the patient had already paid. 404 and 409 as in stripe-confirm.
+   */
+  cancelStripePayment(appointmentId: number): Observable<StripePaymentStateDto> {
+    return this.http.post<StripePaymentStateDto>(
+      `${this.baseUrl}/${appointmentId}/invoice/stripe-cancel`,
+      null
     );
   }
 

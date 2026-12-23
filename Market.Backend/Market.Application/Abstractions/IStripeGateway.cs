@@ -26,6 +26,9 @@ public interface IStripeGateway
     /// <returns>null when Stripe does not know the session id.</returns>
     Task<StripeSessionInfo?> GetSessionAsync(string sessionId, CancellationToken ct);
 
+    /// <summary>Closes an open Checkout Session, so nobody can pay it any more.</summary>
+    Task ExpireSessionAsync(string sessionId, CancellationToken ct);
+
     /// <summary>
     /// Refunds the full amount paid in a Checkout Session.
     /// Asking twice for the same invoice gives the same refund (no second refund).
@@ -39,7 +42,10 @@ public interface IStripeGateway
 public sealed record StripeCheckoutSession(string SessionId, string Url);
 
 /// <param name="IsPaid">True when Stripe says the session is paid.</param>
+/// <param name="IsOpen">True while the patient can still pay the session (not paid and not expired).</param>
+/// <param name="Url">Address of the payment page; null when the session is no longer open.</param>
 /// <param name="InvoiceId">Invoice id from the session's metadata; null when missing.</param>
 /// <param name="Amount">Total of the session in the currency (2556 minor units -> 25.56).</param>
 /// <param name="CurrencyCode">Currency code, upper case ("EUR").</param>
-public sealed record StripeSessionInfo(bool IsPaid, int? InvoiceId, decimal Amount, string CurrencyCode);
+public sealed record StripeSessionInfo(
+    bool IsPaid, bool IsOpen, string? Url, int? InvoiceId, decimal Amount, string CurrencyCode);

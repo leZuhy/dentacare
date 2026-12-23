@@ -56,6 +56,14 @@ public sealed class InvoiceConfiguration : IEntityTypeConfiguration<InvoiceEntit
             
 
         builder
+            .Property(x => x.StripeSessionId)
+            .HasMaxLength(PaymentEntity.Constraints.ProviderReferenceMaxLength);
+
+        builder
+            .Property(x => x.Version)
+            .IsConcurrencyToken();
+
+        builder
             .HasOne(x => x.Appointment)
             .WithOne(x => x.Invoice)
             .HasForeignKey<InvoiceEntity>(x => x.AppointmentId)

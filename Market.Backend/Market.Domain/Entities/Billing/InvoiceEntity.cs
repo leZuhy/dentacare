@@ -48,6 +48,19 @@ public sealed class InvoiceEntity : BaseEntity
 
     /// <summary>When the patient last changed the currency. Null if never changed.</summary>
     public DateTime? CurrencyChangedAtUtc { get; set; }
+
+    /// <summary>
+    /// Last Stripe Checkout Session of this invoice, e.g. "cs_test_...". Null if card payment was never started.
+    /// Only Stripe knows its current state (open, paid or expired).
+    /// </summary>
+    public string? StripeSessionId { get; set; }
+
+    /// <summary>
+    /// Concurrency token: changed with every change of currency, card session or payment.
+    /// Two such changes at the same moment: the second one is not saved (409).
+    /// </summary>
+    public Guid Version { get; set; }
+
     public InvoiceStatus Status { get; set; }
     public DateTime IssuedAtUtc { get; set; }
     public ICollection<PaymentEntity> Payments { get; set; } = new List<PaymentEntity>();
