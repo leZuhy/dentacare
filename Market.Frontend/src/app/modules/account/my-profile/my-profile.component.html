@@ -230,7 +230,7 @@
           </form>
         </mat-card-content>
       </mat-card>
-      <!-- (c) PODACI PACIJENTA: samo uloga Patient; vlastita forma (GET/PUT /api/patients/me) -->
+      <!-- (c) PATIENT DATA: role Patient only; its own form (GET/PUT /api/patients/me) -->
       @if (isPatient) {
         <mat-card appearance="outlined">
           <mat-card-header>
@@ -251,7 +251,7 @@
                 <mat-spinner diameter="32"></mat-spinner>
               </div>
             } @else if (!patientLoaded) {
-              <!-- učitavanje nije uspjelo: forma se ne prikazuje, da se ne snime prazni podaci -->
+              <!-- loading failed: the form is not shown, so empty data cannot be saved -->
               <div class="error-banner" role="alert">
                 <mat-icon>error</mat-icon>
                 <span>{{ patientError }}</span>

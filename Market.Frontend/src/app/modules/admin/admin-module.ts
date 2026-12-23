@@ -42,7 +42,7 @@ import { AdminDashboardComponent } from "./dashboard/admin-dashboard/admin-dashb
   imports: [
     AdminRoutingModule,
     SharedModule,
-    // "Moj profil" (/admin/profile) – ista stranica kao /client/profile
+    // "My profile" (/admin/profile), same page as /client/profile
     AccountModule,
   ],
 })

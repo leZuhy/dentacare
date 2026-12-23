@@ -28,7 +28,7 @@
       "REDIRECT_IN": "Redirecting in {{seconds}}s"
     },
     "REGISTER": {
-      "TAGLINE": "Create an account to start shopping",
+      "TAGLINE": "Create an account and book an appointment",
       "TITLE": "Create an account",
       "SUBTITLE": "Enter your details to create a new account",
       "BUTTON": "Register",
@@ -82,7 +82,7 @@
       "TITLE": "My profile",
       "LOADING": "Loading profile...",
       "DATA_TITLE": "Personal details",
-      "DATA_SUBTITLE": "Name and delivery address for your orders",
+      "DATA_SUBTITLE": "Name, address and city",
       "EMAIL_HINT": "The email cannot be changed here.",
       "ADDRESS_HINT": "Street and number, e.g. Maršala Tita 1",
       "SAVED": "Your profile has been saved."
@@ -204,7 +204,7 @@
   },
   "LANDING": {
     "HERO_TITLE": "Welcome",
-    "HERO_DESCRIPTION": "Log in to access your account. Amounts can be converted to other currencies using the exchange rate list.",
+    "HERO_DESCRIPTION": "Browse services and dentists and book an appointment online.",
     "STATS_CURRENCIES": "Prices in several currencies",
     "CTA_TITLE": "Have an account?",
     "CTA_TEXT": "Log in to continue.",
@@ -212,7 +212,7 @@
   },
   "CURRENCY": {
     "SELECT": "Currency for prices",
-    "KM_NOTE": "Orders are charged in KM (BAM); the amount in another currency is for information only."
+    "KM_NOTE": "Service prices are in KM (BAM); the amount in another currency is for information only."
   },
   "CONVERTER": {
     "TITLE": "Currency converter",

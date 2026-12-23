@@ -33,7 +33,7 @@ import {PatientDashboardComponent} from './dashboard/patient-dashboard/patient-d
   imports: [
     SharedModule,
     ClientRoutingModule,
-    // "Moj profil" (/client/profile) – ista stranica kao /admin/profile
+    // "My profile" (/client/profile), same page as /admin/profile
     AccountModule
   ]
 })

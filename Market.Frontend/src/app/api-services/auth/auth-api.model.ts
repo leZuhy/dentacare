@@ -65,9 +65,9 @@ export interface LogoutCommand {
 }
 
 /**
- * Command for POST /api/auth/register (anonimno)
+ * Command for POST /api/auth/register (anonymous)
  * Corresponds to: RegisterCommand.cs
- * Novi korisnik je pacijent (uloga Patient, profil i loyalty račun na početnom nivou). Greške po polju: email ("Email je već registrovan."), password, ...
+ * The new user is a patient (role Patient, profile and loyalty account on the base tier). Errors per field: email (already registered), password, ...
  */
 export interface RegisterCommand {
   firstname: string;

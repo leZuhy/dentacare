@@ -54,7 +54,7 @@ export class AuthApiService {
   }
 
   /**
-   * POST /api/auth/register → 201 + tokeni (novi pacijent je odmah prijavljen).
+   * POST /api/auth/register → 201 + tokens (the new patient is logged in right away).
    */
   register(payload: RegisterCommand): Observable<RegisterCommandDto> {
     return this.http.post<RegisterCommandDto>(`${this.baseUrl}/register`, payload);

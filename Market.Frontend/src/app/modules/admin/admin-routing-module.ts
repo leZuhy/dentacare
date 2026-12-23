@@ -25,7 +25,7 @@ const routes: Routes = [
     path: "",
     component: AdminLayoutComponent,
     children: [
-      // DASHBOARD (početna stranica admina)
+      // DASHBOARD (the admin's home page)
       {
         path: "dashboard",
         component: AdminDashboardComponent,
@@ -119,13 +119,13 @@ const routes: Routes = [
         component: ExchangeRatesComponent,
       },
 
-      // POSTAVKE (tema i jezik; ista stranica kao /client/settings, deklarisana u AccountModule)
+      // SETTINGS (theme and language; same page as /client/settings, declared in AccountModule)
       {
         path: "settings",
         component: MySettingsComponent,
       },
 
-      // MOJ PROFIL (ista stranica kao /client/profile, deklarisana u AccountModule)
+      // MY PROFILE (same page as /client/profile, declared in AccountModule)
       {
         path: "profile",
         component: MyProfileComponent,

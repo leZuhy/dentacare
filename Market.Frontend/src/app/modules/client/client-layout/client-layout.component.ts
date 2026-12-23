@@ -1,8 +1,8 @@
 import { Component } from '@angular/core';
 
 /**
- * Layout klijentskog dijela (/client/...): isti header kao javni dio + stranica.
- * Nove stranice za kupce dodaj kao children u client-routing-module.ts.
+ * Layout of the client part (/client/...): same header as the public part + the page.
+ * Add new pages as children in client-routing-module.ts.
  */
 @Component({
   selector: 'app-client-layout',

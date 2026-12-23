@@ -12,14 +12,14 @@ export interface HasUnsavedChanges {
 }
 
 /**
- * CanDeactivate guard: prije napuštanja stranice sa nesačuvanim izmjenama pita korisnika
- * (fit-confirm-dialog preko DialogHelperService). "Da" → napušta stranicu, "Ne" → ostaje.
+ * CanDeactivate guard: asks the user before leaving a page with unsaved changes
+ * (fit-confirm-dialog through DialogHelperService). "Yes" → leaves the page, "No" → stays.
  *
- * Ruta:
+ * Route:
  *   { path: 'items/:id/edit', component: ItemEditComponent, canDeactivate: [unsavedChangesGuard] }
  *
- * Guard pokriva navigaciju UNUTAR aplikacije (link, back dugme browsera). Zatvaranje taba ili
- * refresh hvata komponenta preko 'window:beforeunload' (@HostListener u komponenti).
+ * The guard covers navigation INSIDE the app (a link, the browser's back button). Closing the tab or
+ * a refresh is caught by the component through 'window:beforeunload' (@HostListener in the component).
  */
 export const unsavedChangesGuard: CanDeactivateFn<HasUnsavedChanges> = (component) => {
   if (!component.hasUnsavedChanges()) {
