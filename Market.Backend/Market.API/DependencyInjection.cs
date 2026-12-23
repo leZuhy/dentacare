@@ -6,12 +6,15 @@ using Market.Domain.Entities.Identity;
 using Market.Shared.Dtos;
 using Market.Shared.Options;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
+using Microsoft.AspNetCore.RateLimiting;
 using Microsoft.EntityFrameworkCore;
+using Microsoft.Extensions.Options;
 using Microsoft.IdentityModel.Tokens;
 using Microsoft.OpenApi;
 using System.Diagnostics;
 using System.Security.Claims;
 using System.Text;
+using System.Threading.RateLimiting;
 
 namespace Market.API;
 
@@ -135,6 +138,8 @@ public static class DependencyInjection
                 .RequireRole(Role.Admin.ToString(), Role.Dentist.ToString(), Role.Patient.ToString()));
         });
 
+        AddAuthRateLimiting(services, configuration);
+
         // Swagger with Bearer auth
         services.AddEndpointsApiExplorer();
         services.AddSwaggerGen(c =>
@@ -165,6 +170,49 @@ public static class DependencyInjection
         services.AddProblemDetails();
 
         return services;
+    }
+
+    /// <summary>
+    /// Login, register and forgot-password: a limited number of requests per minute from one IP address,
+    /// so a password cannot be guessed by trying thousands of them. Over the limit → 429.
+    /// </summary>
+    private static void AddAuthRateLimiting(IServiceCollection services, IConfiguration configuration)
+    {
+        services.AddOptions<AuthRateLimitOptions>()
+            .Bind(configuration.GetSection(AuthRateLimitOptions.SectionName))
+            .ValidateDataAnnotations()
+            .ValidateOnStart();
+
+        services.AddRateLimiter(o =>
+        {
+            o.RejectionStatusCode = StatusCodes.Status429TooManyRequests;
+
+            o.AddPolicy(RateLimitPolicyNames.Auth, httpContext =>
+            {
+                var limits = httpContext.RequestServices
+                    .GetRequiredService<IOptions<AuthRateLimitOptions>>().Value;
+
+                // One counter per IP address and action, e.g. "192.168.1.5 Login"
+                var key = $"{httpContext.Connection.RemoteIpAddress} {httpContext.GetRouteValue("action")}";
+
+                return RateLimitPartition.GetFixedWindowLimiter(key, _ => new FixedWindowRateLimiterOptions
+                {
+                    PermitLimit = limits.PermitLimit,
+                    Window = TimeSpan.FromSeconds(limits.WindowSeconds)
+                });
+            });
+
+            // Same response shape as every other error
+            o.OnRejected = async (context, ct) =>
+            {
+                await context.HttpContext.Response.WriteAsJsonAsync(new ErrorDto
+                {
+                    Code = "rate_limit.exceeded",
+                    Message = "Previše pokušaja. Pokušajte ponovo za minut.",
+                    TraceId = Activity.Current?.Id ?? context.HttpContext.TraceIdentifier
+                }, ct);
+            };
+        });
     }
 
     /// <summary>

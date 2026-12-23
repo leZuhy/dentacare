@@ -61,6 +61,9 @@ public class CustomWebApplicationFactory<TProgram> : WebApplicationFactory<Progr
         builder.UseSetting("Stripe:SuccessUrl", StripeSuccessUrl);
         builder.UseSetting("Stripe:CancelUrl", StripeCancelUrl);
 
+        // All tests come from one address and log in many times, so the limit is high here (see AuthRateLimitIntegrationTests)
+        builder.UseSetting("AuthRateLimit:PermitLimit", "100000");
+
         // ConfigureTestServices runs after Program.cs registrations, so it replaces LoggingEmailSender.
         builder.ConfigureTestServices(services =>
         {

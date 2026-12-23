@@ -820,6 +820,7 @@
     "UNAUTHORIZED": "Niste autorizovani za ovu akciju.",
     "LOGIN_REQUIRED": "Sesija je istekla ili niste prijavljeni. Prijavite se ponovo.",
     "FORBIDDEN": "Nemate dozvolu za ovu akciju.",
+    "TOO_MANY_REQUESTS": "Previše pokušaja. Pokušajte ponovo za minut.",
     "NOT_FOUND": "Resurs nije pronađen.",
     "SERVER_ERROR": "Greška na serveru. Pokušajte kasnije.",
     "BAD_REQUEST": "Neispravan zahtjev.",
