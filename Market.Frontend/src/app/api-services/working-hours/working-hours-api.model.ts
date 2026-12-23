@@ -23,6 +23,8 @@ export class ListWorkingHoursRequest extends BasePagedQuery {
   dentistId?: number | null;
   /** null = all days */
   dayOfWeek?: DayOfWeekNumber | null;
+  /** specialization of the dentist, null = all */
+  specializationId?: number | null;
 }
 
 /**

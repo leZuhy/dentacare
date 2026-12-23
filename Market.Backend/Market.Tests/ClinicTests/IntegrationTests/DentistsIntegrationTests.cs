@@ -19,6 +19,8 @@ public class DentistsIntegrationTests
     }
 
     private sealed record CreatedResponse(int Id);
+    private sealed record DentistRow(int Id);
+    private sealed record DentistPage(List<DentistRow> Items);
 
     [Fact]
     public async Task List_AsAdmin_Returns200()
@@ -43,6 +45,42 @@ public class DentistsIntegrationTests
         var response = await client.GetAsync("api/dentists");
 
         Assert.Equal(HttpStatusCode.Forbidden, response.StatusCode);
+    }
+
+    [Fact]
+    public async Task List_HasWorkingHoursFilter_SeparatesDentistsWithAndWithoutHours()
+    {
+        // Arrange: two new dentists, only the first one has working hours
+        var client = await _factory.GetAuthenticatedClientAsync();
+        var withHours = await CreateDentistAsync(client);
+        var withoutHours = await CreateDentistAsync(client);
+        (await client.PostAsJsonAsync("api/working-hours", new
+        {
+            DentistId = withHours,
+            DayOfWeek = DayOfWeek.Monday,
+            StartTime = "08:00:00",
+            EndTime = "12:00:00"
+        })).EnsureSuccessStatusCode();
+
+        // Act
+        var yes = await ListIdsAsync(client, "hasWorkingHours=true");
+        var no = await ListIdsAsync(client, "hasWorkingHours=false");
+        var all = await ListIdsAsync(client, "");
+
+        // Assert
+        Assert.Contains(withHours, yes);
+        Assert.DoesNotContain(withoutHours, yes);
+        Assert.Contains(withoutHours, no);
+        Assert.DoesNotContain(withHours, no);
+        Assert.Contains(withHours, all);
+        Assert.Contains(withoutHours, all);
+    }
+
+    private static async Task<List<int>> ListIdsAsync(HttpClient client, string filter)
+    {
+        var page = await client.GetFromJsonAsync<DentistPage>(
+            $"api/dentists?paging.page=1&paging.pageSize=1000&{filter}");
+        return page!.Items.Select(x => x.Id).ToList();
     }
 
     [Fact]

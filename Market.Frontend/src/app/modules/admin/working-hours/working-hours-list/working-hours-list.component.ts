@@ -2,7 +2,7 @@ import { Component, DestroyRef, inject, OnInit } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { FormControl } from '@angular/forms';
 import { TranslateService } from '@ngx-translate/core';
-import { filter, switchMap, tap } from 'rxjs';
+import { catchError, EMPTY, filter, startWith, switchMap, tap } from 'rxjs';
 import { WorkingHoursApiService } from '../../../../api-services/working-hours/working-hours-api.service';
 import {
   DayOfWeekNumber,
@@ -16,6 +16,11 @@ import {
   ListDentistQueryDto,
   ListDentistRequest
 } from '../../../../api-services/dentists/dentists-api.model';
+import { SpecializationsApiService } from '../../../../api-services/specializations/specializations-api.service';
+import {
+  ListSpecializationQueryDto,
+  ListSpecializationRequest
+} from '../../../../api-services/specializations/specializations-api.model';
 import { BaseListPagedComponent } from '../../../../core/components/base-classes/base-list-paged-component';
 import { allItemsPaging } from '../../../../core/models/paging/paging-utils';
 import { getErrorMessage } from '../../../../core/interceptors/error-logging-interceptor.service';
@@ -24,7 +29,7 @@ import { DialogHelperService } from '../../../shared/services/dialog-helper.serv
 import { DialogButton } from '../../../shared/models/dialog-config.model';
 
 /**
- * Working hours list (/admin/working-hours): filter by dentist and day, paging, delete.
+ * Working hours list (/admin/working-hours): filter by specialization, dentist and day, paging, delete.
  * Add and edit are on a separate page (WorkingHoursUpsertComponent).
  */
 @Component({
@@ -39,6 +44,7 @@ export class WorkingHoursListComponent
 {
   private api = inject(WorkingHoursApiService);
   private dentistsApi = inject(DentistsApiService);
+  private specializationsApi = inject(SpecializationsApiService);
   private dialogHelper = inject(DialogHelperService);
   private toaster = inject(ToasterService);
   private translate = inject(TranslateService);
@@ -51,12 +57,16 @@ export class WorkingHoursListComponent
   /** used in the template to show "08:00" instead of "08:00:00" */
   readonly toDisplayTime = toDisplayTime;
 
+  /** null = all specializations */
+  readonly specializationFilter = new FormControl<number | null>(null);
   /** null = all dentists */
   readonly dentistFilter = new FormControl<number | null>(null);
   /** null = all days */
   readonly dayFilter = new FormControl<DayOfWeekNumber | null>(null);
 
-  /** options for the dentist dropdown */
+  /** options for the specialization dropdown */
+  specializations: ListSpecializationQueryDto[] = [];
+  /** options for the dentist dropdown (only dentists with the chosen specialization) */
   dentists: ListDentistQueryDto[] = [];
 
   constructor() {
@@ -66,7 +76,20 @@ export class WorkingHoursListComponent
 
   ngOnInit(): void {
     this.initList();
-    this.loadDentists();
+    this.loadSpecializations();
+    this.loadDentistsForSpecialization();
+
+    this.specializationFilter.valueChanges
+      .pipe(takeUntilDestroyed(this.destroyRef))
+      .subscribe((specializationId) => {
+        // the chosen dentist may have another specialization, so the choice is cleared
+        // (emitEvent: false, because the list is loaded once, below)
+        this.dentistFilter.setValue(null, { emitEvent: false });
+        this.request.dentistId = null;
+        this.request.specializationId = specializationId;
+        this.request.paging.page = 1;
+        this.loadPagedData();
+      });
 
     this.dentistFilter.valueChanges
       .pipe(takeUntilDestroyed(this.destroyRef))
@@ -100,19 +123,43 @@ export class WorkingHoursListComponent
       });
   }
 
-  /** all dentists for the filter (one request, up to 1000 items) */
-  private loadDentists(): void {
-    const request = new ListDentistRequest();
+  /** all specializations for the filter (one request, up to 1000 items) */
+  private loadSpecializations(): void {
+    const request = new ListSpecializationRequest();
     request.paging = allItemsPaging;
 
-    this.dentistsApi
+    this.specializationsApi
       .list(request)
       .pipe(takeUntilDestroyed(this.destroyRef))
       .subscribe({
-        next: (response) => (this.dentists = response.items),
+        next: (response) => (this.specializations = response.items),
         // the list still works without the filter, so only show a message
         error: (err) => this.toaster.error(getErrorMessage(err))
       });
+  }
+
+  /** dentists for the filter: all of them at first, then again after every change of specialization */
+  private loadDentistsForSpecialization(): void {
+    this.specializationFilter.valueChanges
+      .pipe(
+        startWith(this.specializationFilter.value),
+        // switchMap drops the old request, so a slow old response cannot replace the new dentists
+        switchMap((specializationId) => {
+          const request = new ListDentistRequest();
+          request.paging = allItemsPaging;
+          request.specializationId = specializationId;
+
+          return this.dentistsApi.list(request).pipe(
+            // caught here, inside switchMap, so the next change still works after an error
+            catchError((err) => {
+              this.toaster.error(getErrorMessage(err));
+              return EMPTY;
+            })
+          );
+        }),
+        takeUntilDestroyed(this.destroyRef)
+      )
+      .subscribe((response) => (this.dentists = response.items));
   }
 
   onDelete(row: ListWorkingHoursQueryDto): void {

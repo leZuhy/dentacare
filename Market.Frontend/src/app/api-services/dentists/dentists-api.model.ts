@@ -13,6 +13,8 @@ export class ListDentistRequest extends BasePagedQuery {
   search?: string | null;
   /** null = all specializations */
   specializationId?: number | null;
+  /** true = has working hours, false = has none, null = all */
+  hasWorkingHours?: boolean | null;
 }
 
 /**
