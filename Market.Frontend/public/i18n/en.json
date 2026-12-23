@@ -116,6 +116,13 @@
       "THEME_HINT": "\"System default\" follows your device setting.",
       "LANGUAGE": "Language",
       "SAVED": "Settings saved."
+    },
+    "CLINIC_SETTINGS": {
+      "CARD_TITLE": "Clinic settings",
+      "CARD_SUBTITLE": "They apply to all patients and dentists.",
+      "CANCELLATION_HOURS": "Deadline for cancelling and moving an appointment",
+      "CANCELLATION_HOURS_HINT": "Minimum hours before the appointment starts (1–168). Applies right away, also to booked appointments.",
+      "SAVED": "Clinic settings are saved."
     }
   },
   "PUBLIC": {

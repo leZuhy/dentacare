@@ -1,4 +1,5 @@
 ﻿using Market.Domain.Entities.Catalog;
+using Market.Domain.Entities.Clinic;
 using Market.Domain.Entities.Finance;
 using Market.Domain.Entities.Loyalty;
 
@@ -20,6 +21,7 @@ public static class StaticDataSeeder
         SeedSpecializations(modelBuilder);
         SeedServiceCategories(modelBuilder);
         SeedLoyaltyTiers(modelBuilder);
+        SeedClinicSettings(modelBuilder);
     }
 
     /// <summary>
@@ -75,6 +77,18 @@ public static class StaticDataSeeder
             new ServiceCategoryEntity { Id = 5, Name = "Protetika", CreatedAtUtc = SeedDateUtc },
             new ServiceCategoryEntity { Id = 6, Name = "Ortodoncija", CreatedAtUtc = SeedDateUtc },
             new ServiceCategoryEntity { Id = 7, Name = "Estetika", CreatedAtUtc = SeedDateUtc });
+    }
+
+    // The only row; the admin changes it on the settings page
+    private static void SeedClinicSettings(ModelBuilder modelBuilder)
+    {
+        modelBuilder.Entity<ClinicSettingsEntity>().HasData(
+            new ClinicSettingsEntity
+            {
+                Id = ClinicSettingsEntity.SingleRowId,
+                CancellationMinHoursBefore = 24,
+                CreatedAtUtc = SeedDateUtc
+            });
     }
 
     // Bronze is the base tier (0 points): every new patient starts there

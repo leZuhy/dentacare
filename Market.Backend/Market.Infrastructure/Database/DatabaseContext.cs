@@ -34,6 +34,7 @@ public partial class DatabaseContext : DbContext, IAppDbContext
     public DbSet<PaymentEntity> Payments => Set<PaymentEntity>();
     public DbSet<DentistRatingEntity> DentistRatings => Set<DentistRatingEntity>();
     public DbSet<UserSettingsEntity> UserSettings => Set<UserSettingsEntity>();
+    public DbSet<ClinicSettingsEntity> ClinicSettings => Set<ClinicSettingsEntity>();
 
     private readonly TimeProvider _clock;
     public DatabaseContext(DbContextOptions<DatabaseContext> options, TimeProvider clock) : base(options)

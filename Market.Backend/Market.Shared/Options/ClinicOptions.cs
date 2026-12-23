@@ -23,12 +23,6 @@ public sealed class ClinicOptions
     public int MaxBookingDaysAhead { get; init; }
 
     /// <summary>
-    /// Minimum number of hours before the start when an appointment can still be cancelled (e.g. 24).
-    /// </summary>
-    [Range(1, 168)]
-    public int CancellationMinHoursBefore { get; init; }
-
-    /// <summary>
     /// Currencies a patient can pay an invoice in, e.g. ["BAM", "EUR"].
     /// Each must exist and be enabled in the Currencies table.
     /// </summary>
