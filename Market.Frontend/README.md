@@ -12,7 +12,7 @@ Angular 21 aplikacija (NgModules, Angular Material, ngx-translate). Pokretanje, 
 | `npm run build` | produkcijski build u `dist/market-frontend/browser` |
 | `npm run watch` | development build uz praćenje izmjena |
 
-Frontend nema podešen test runner (`npm test` ne postoji).
+Unit testovi (`npm test`) koriste Vitest; nalaze se pored koda koji testiraju, u fajlovima `*.spec.ts`.
 
 ## Struktura `src/app`
 

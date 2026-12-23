@@ -1,5 +1,6 @@
 import { Component, DestroyRef, inject, OnInit } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
+import { formatDate } from '@angular/common';
 import { HttpErrorResponse } from '@angular/common/http';
 import { FormControl } from '@angular/forms';
 import { ActivatedRoute, Router } from '@angular/router';
@@ -61,14 +62,6 @@ export class DentistScheduleComponent extends BaseComponent implements OnInit {
   private readonly timeZoneId = environment.clinic.timeZoneId;
   /** cancellation deadline in hours, from the server; null when it could not be loaded */
   private cancellationMinHours: number | null = null;
-
-  /** "ponedjeljak, 23. 11. 2026." – formats a calendar day (local midnight), not a UTC time */
-  private readonly dayFormatter = new Intl.DateTimeFormat(APP_LOCALE, {
-    weekday: 'long',
-    day: 'numeric',
-    month: 'numeric',
-    year: 'numeric'
-  });
 
   /** the day that is shown (local midnight); always read from the URL */
   selectedDate: Date = clinicToday(this.timeZoneId);
@@ -142,9 +135,12 @@ export class DentistScheduleComponent extends BaseComponent implements OnInit {
     this.load$.next();
   }
 
-  /** Full date under the title, e.g. "ponedjeljak, 23. 11. 2026." */
+  /**
+   * Full date under the title, e.g. "ponedjeljak, 23. 11. 2026."
+   * No time zone here: selectedDate is a calendar day (local midnight), not a UTC time.
+   */
   get dayTitle(): string {
-    return this.dayFormatter.format(this.selectedDate);
+    return formatDate(this.selectedDate, 'EEEE, d. M. y.', APP_LOCALE);
   }
 
   /** true when the shown day is today in the clinic (the "Today" button is then disabled) */
