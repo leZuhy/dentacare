@@ -144,6 +144,12 @@ dotnet test
 
 Integracijski testovi koriste in-memory bazu (okruženje `IntegrationTests`).
 
+Frontend testovi, iz foldera `Market.Frontend`:
+
+```bash
+npm test
+```
+
 ## Dodatne napomene
 
 - **Valute:** bazna valuta je KM (BAM). Kursna lista ima historiju: svaki kurs važi od `validFromUtc`. EUR je fiksno 1,95583. Uz svaki račun, plaćanje i povrat čuvaju se valuta, iznos i primijenjeni kurs.

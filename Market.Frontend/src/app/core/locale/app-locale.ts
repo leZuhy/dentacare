@@ -1,4 +1,4 @@
-import { registerLocaleData } from '@angular/common';
+import { formatDate, registerLocaleData } from '@angular/common';
 import localeBs from '@angular/common/locales/bs';
 import { Injectable } from '@angular/core';
 import { MAT_NATIVE_DATE_FORMATS, MatDateFormats, NativeDateAdapter } from '@angular/material/core';
@@ -19,25 +19,34 @@ export function registerAppLocale(): void {
   registerLocaleData(localeBs, APP_LOCALE);
 }
 
-/** Format datuma u polju datepickera – isti kao {{ datum | date: 'dd.MM.yyyy' }} u tabelama. */
-const INPUT_DATE_FORMAT = 'dd.MM.yyyy';
-
 /**
- * Formati za mat-datepicker: polje prikazuje dd.MM.yyyy, ostalo (naziv mjeseca u kalendaru,
- * čitači ekrana) radi Intl po lokalu bs-BA.
+ * Formats for mat-datepicker, as Angular patterns (see BsDateAdapter.format).
+ * The input shows dd.MM.yyyy, same as {{ date | date: 'dd.MM.yyyy' }} in tables.
  */
 export const BS_DATE_FORMATS: MatDateFormats = {
   ...MAT_NATIVE_DATE_FORMATS,
-  display: { ...MAT_NATIVE_DATE_FORMATS.display, dateInput: INPUT_DATE_FORMAT }
+  display: {
+    ...MAT_NATIVE_DATE_FORMATS.display,
+    dateInput: 'dd.MM.yyyy',
+    monthYearLabel: 'LLL y',
+    dateA11yLabel: 'd. MMMM y.',
+    monthYearA11yLabel: 'LLLL y.'
+  }
 };
 
+type NameStyle = 'long' | 'short' | 'narrow';
+
+/** Angular patterns for the names of months and days. */
+const MONTH_PATTERNS: Record<NameStyle, string> = { long: 'LLLL', short: 'LLL', narrow: 'LLLLL' };
+const DAY_PATTERNS: Record<NameStyle, string> = { long: 'EEEE', short: 'EEE', narrow: 'EEEEE' };
+
 /**
- * mat-datepicker adapter za bosanski format datuma.
+ * mat-datepicker adapter for Bosnian dates.
  *
- * NativeDateAdapter formatira preko Intl-a (bs-BA → "19. 10. 2026.", a browser bez podataka
- * za bs prikaže čak "2026-10-19"), a ručno upisan tekst parsira preko Date.parse(), koji ne
- * razumije "19.10.2026". Ovdje polje uvijek prikazuje i prihvata d.M.yyyy (sa ili bez razmaka
- * i završne tačke); sve ostalo radi NativeDateAdapter.
+ * NativeDateAdapter writes dates through Intl, and some browsers have no Bosnian data in Intl
+ * ("2026 M12" in the calendar). Here the text comes from Angular's formatDate.
+ * It also reads typed dates as d.M.yyyy (with or without spaces and the last dot),
+ * which Date.parse() does not understand.
  */
 @Injectable()
 export class BsDateAdapter extends NativeDateAdapter {
@@ -59,12 +68,23 @@ export class BsDateAdapter extends NativeDateAdapter {
   }
 
   override format(date: Date, displayFormat: object | string): string {
-    if (displayFormat === INPUT_DATE_FORMAT && this.isValid(date)) {
-      const day = String(date.getDate()).padStart(2, '0');
-      const month = String(date.getMonth() + 1).padStart(2, '0');
-      return `${day}.${month}.${date.getFullYear()}`;
+    if (typeof displayFormat === 'string' && this.isValid(date)) {
+      return formatDate(date, displayFormat, APP_LOCALE);
     }
     return super.format(date, displayFormat as object);
+  }
+
+  override getMonthNames(style: NameStyle): string[] {
+    return Array.from({ length: 12 }, (_, month) =>
+      formatDate(new Date(2017, month, 1), MONTH_PATTERNS[style], APP_LOCALE)
+    );
+  }
+
+  /** Sunday first, as Material expects (1 January 2017 was a Sunday). */
+  override getDayOfWeekNames(style: NameStyle): string[] {
+    return Array.from({ length: 7 }, (_, day) =>
+      formatDate(new Date(2017, 0, day + 1), DAY_PATTERNS[style], APP_LOCALE)
+    );
   }
 
   /** Sedmica u kalendaru počinje ponedjeljkom (neki browseri ne znaju to za bs-BA). */
