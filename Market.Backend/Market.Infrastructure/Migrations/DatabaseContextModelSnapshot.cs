@@ -245,6 +245,10 @@ namespace Market.Infrastructure.Migrations
                     b.Property<int>("Status")
                         .HasColumnType("int");
 
+                    b.Property<string>("StripeSessionId")
+                        .HasMaxLength(255)
+                        .HasColumnType("nvarchar(255)");
+
                     b.Property<decimal>("SubtotalBam")
                         .HasPrecision(10, 2)
                         .HasColumnType("decimal(10,2)");
@@ -252,6 +256,10 @@ namespace Market.Infrastructure.Migrations
                     b.Property<decimal>("TotalBam")
                         .HasPrecision(10, 2)
                         .HasColumnType("decimal(10,2)");
+
+                    b.Property<Guid>("Version")
+                        .IsConcurrencyToken()
+                        .HasColumnType("uniqueidentifier");
 
                     b.HasKey("Id");
 

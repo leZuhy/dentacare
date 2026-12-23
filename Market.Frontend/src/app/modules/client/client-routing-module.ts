@@ -51,7 +51,7 @@ const routes: Routes = [
         canActivate: [myAuthGuard],
         data: myAuthData({ requirePatient: true })
       },
-      // Stripe sends the browser back here after a card payment (?session_id=...);
+      // Stripe sends the browser back here after a card payment;
       // must match Stripe:SuccessUrl in the backend appsettings
       {
         path: 'appointments/:id/stripe-return',

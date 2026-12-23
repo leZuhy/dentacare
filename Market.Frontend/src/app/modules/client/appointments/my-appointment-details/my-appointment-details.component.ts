@@ -6,7 +6,7 @@ import { FormControl, FormGroup, Validators } from '@angular/forms';
 import { MatDialog } from '@angular/material/dialog';
 import { ActivatedRoute, Router } from '@angular/router';
 import { TranslateService } from '@ngx-translate/core';
-import { catchError, EMPTY, filter, forkJoin, of, Subject, switchMap, tap } from 'rxjs';
+import { catchError, EMPTY, filter, forkJoin, Observable, of, Subject, switchMap, tap } from 'rxjs';
 import { environment } from '../../../../../environments/environment';
 import { AppointmentsApiService } from '../../../../api-services/appointments/appointments-api.service';
 import { ClinicSettingsApiService } from '../../../../api-services/clinic-settings/clinic-settings-api.service';
@@ -121,6 +121,10 @@ export class MyAppointmentDetailsComponent extends BaseComponent implements OnIn
    * goes to the Stripe page (the page is left, so it is not set back to false on success)
    */
   isRedirectingToStripe = false;
+  /** true while the patient can still pay on the Stripe page: no other payment and no currency change */
+  isCardPaymentOpen = false;
+  /** the next load of the invoice closes the open card payment instead of only checking it */
+  private giveUpCardPayment = false;
 
   // === rating (#28): only for a Completed appointment, loaded after the details ===
   readonly ratingLimits = DENTIST_RATING_CONSTRAINTS;
@@ -175,9 +179,9 @@ export class MyAppointmentDetailsComponent extends BaseComponent implements OnIn
     this.backTarget = this.readBackTarget();
 
     // Stripe sends the patient back here with ?payment=cancelled when they give up on its page.
-    // The parameter is removed (replaceUrl), so the message is not shown again after F5.
+    // The parameter is removed (replaceUrl), so F5 does not give up a new card payment.
     if (this.route.snapshot.queryParamMap.get('payment') === 'cancelled') {
-      this.toaster.info(this.translate.instant('CLIENT.APPOINTMENTS.INVOICE.PAYMENT_CANCELLED'));
+      this.giveUpCardPayment = true;
       this.router.navigate([], {
         relativeTo: this.route,
         queryParams: { payment: null },
@@ -296,6 +300,7 @@ export class MyAppointmentDetailsComponent extends BaseComponent implements OnIn
         }),
         switchMap((appointmentId) =>
           this.api.getInvoice(appointmentId).pipe(
+            switchMap((invoice) => this.checkCardPayment(invoice)),
             // no toaster here: the card shows the state
             catchError((err: HttpErrorResponse) => {
               this.isInvoiceLoading = false;
@@ -568,15 +573,64 @@ export class MyAppointmentDetailsComponent extends BaseComponent implements OnIn
     this.stripeCheckout$.next(this.invoice.appointmentId);
   }
 
+  /** "Give up" button: closes the open card payment and shows the invoice again. */
+  onGiveUpCardPayment(): void {
+    if (this.isPaymentBusy) {
+      return;
+    }
+    this.giveUpCardPayment = true;
+    this.loadInvoice();
+  }
+
+  /**
+   * A card payment was started for this invoice: ask the server for its state (or give it up).
+   * This way a payment is saved even when the patient closed the browser on the Stripe page.
+   */
+  private checkCardPayment(
+    invoice: GetAppointmentInvoiceQueryDto
+  ): Observable<GetAppointmentInvoiceQueryDto> {
+    const isGivingUp = this.giveUpCardPayment;
+    this.giveUpCardPayment = false;
+    if (!invoice.hasStripeSession) {
+      return of(invoice);
+    }
+
+    const id = invoice.appointmentId;
+    const request$ = isGivingUp ? this.api.cancelStripePayment(id) : this.api.confirmStripePayment(id);
+
+    return request$.pipe(
+      switchMap(({ state }) => {
+        this.isCardPaymentOpen = state === 'Open';
+        if (state === 'Paid') {
+          this.toaster.success(this.translate.instant('CLIENT.APPOINTMENTS.INVOICE.PAID_CARD_SUCCESS'));
+          return this.api.getInvoice(id);
+        }
+        if (isGivingUp) {
+          this.toaster.info(this.translate.instant('CLIENT.APPOINTMENTS.INVOICE.PAYMENT_CANCELLED'));
+        }
+        return of(invoice);
+      }),
+      catchError((err: HttpErrorResponse) => {
+        // the state is unknown (e.g. Stripe is not available): the invoice is still shown,
+        // but the other payment stays blocked, as on the server
+        this.isCardPaymentOpen = true;
+        if (err.status !== 401 && err.status !== 403) {
+          this.toaster.error(getErrorMessage(err));
+        }
+        return of(invoice);
+      })
+    );
+  }
+
   /**
    * When the patient clicks the browser's "Back" on the Stripe page, the browser may show this
-   * page from its memory (persisted = true), with the buttons still disabled. Enable them again.
+   * page from its memory (persisted = true), as it was before leaving. Load the invoice again.
    */
   @HostListener('window:pageshow', ['$event'])
   onPageShow(event: PageTransitionEvent): void {
     if (event.persisted) {
       this.isRedirectingToStripe = false;
-      this.syncCurrencyControl();
+      this.loadInvoice();
     }
   }
 
@@ -593,7 +647,7 @@ export class MyAppointmentDetailsComponent extends BaseComponent implements OnIn
     if (this.invoice) {
       this.currencyControl.setValue(this.invoice.currencyCode, { emitEvent: false });
     }
-    if (this.isPaymentBusy) {
+    if (this.isPaymentBusy || this.isCardPaymentOpen) {
       this.currencyControl.disable({ emitEvent: false });
     } else {
       this.currencyControl.enable({ emitEvent: false });
@@ -605,6 +659,7 @@ export class MyAppointmentDetailsComponent extends BaseComponent implements OnIn
     this.isInvoiceLoading = false;
     this.invoiceNotAvailable = false;
     this.invoiceErrorMessage = null;
+    this.isCardPaymentOpen = false;
   }
 
   /** The Cancel and Reschedule buttons are shown only for a Scheduled appointment. */

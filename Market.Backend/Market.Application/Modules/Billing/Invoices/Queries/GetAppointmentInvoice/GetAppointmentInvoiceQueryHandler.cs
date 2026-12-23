@@ -43,6 +43,7 @@ public sealed class GetAppointmentInvoiceQueryHandler(IAppDbContext ctx,
                 AmountInCurrency = x.AmountInCurrency,
                 RateToBam = x.RateToBam,
                 RateValidFromUtc = x.RateValidFromUtc,
+                HasStripeSession = x.Status == InvoiceStatus.Unpaid && x.StripeSessionId != null,
                 Items = x.Appointment.Services
                     .Where(s => !s.IsDeleted)
                     .OrderBy(s => s.Id)

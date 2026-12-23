@@ -1,5 +1,6 @@
 ﻿using Market.Application.Common.Behaviors;
 using Market.Application.Modules.Appointments.Common;
+using Market.Application.Modules.Billing.Payments.Common;
 using Market.Application.Modules.Loyalty.Common;
 using Microsoft.Extensions.DependencyInjection;
 using System.Reflection;
@@ -29,6 +30,9 @@ public static class DependencyInjection
 
         // Loyalty points for a payment (#24), used by simulated and later Stripe payment
         services.AddScoped<LoyaltyPointsService>();
+
+        // State of the card payment, saves a paid Stripe session (#86)
+        services.AddScoped<StripePaymentService>();
 
         return services;
     }

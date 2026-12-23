@@ -172,7 +172,7 @@ public class InvoiceRefundIntegrationTests
 
         _factory.Stripe.MarkPaid(sessionId);
 
-        var confirm = await patient.PostAsJsonAsync($"{InvoiceUrl(appointmentId)}/stripe-confirm", new { SessionId = sessionId });
+        var confirm = await patient.PostAsync($"{InvoiceUrl(appointmentId)}/stripe-confirm", null);
         Assert.Equal(HttpStatusCode.OK, confirm.StatusCode);
 
         return sessionId;

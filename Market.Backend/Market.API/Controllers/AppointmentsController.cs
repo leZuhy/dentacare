@@ -17,7 +17,9 @@ using Microsoft.AspNetCore.Mvc;
 using static System.Net.Mime.MediaTypeNames;
 using Market.Application.Modules.Billing.Invoices.Commands.ChangeCurrency;
 using Market.Application.Modules.Billing.Payments.Commands.CreateStripeCheckout;
+using Market.Application.Modules.Billing.Payments.Commands.CancelStripePayment;
 using Market.Application.Modules.Billing.Payments.Commands.ConfirmStripePayment;
+using Market.Application.Modules.Billing.Payments.Common;
 
 namespace Market.API.Controllers;
 
@@ -219,22 +221,34 @@ public sealed class AppointmentsController(ISender sender) : ControllerBase
     }
 
     /// <summary>
-    /// The logged-in patient confirms a card payment after returning from Stripe.
-    /// The server asks Stripe about the session; a repeated confirm of the same session returns the same payment.
+    /// Asks Stripe about the card payment of the logged-in patient's invoice and saves it if it is paid.
+    /// Called after returning from Stripe and whenever an invoice with a started card payment is opened.
     /// </summary>
     [HttpPost("{id:int}/invoice/stripe-confirm")]
     [Authorize(Policy = PolicyNames.Patient)]
-    [ProducesResponseType(StatusCodes.Status200OK)]
-    [ProducesResponseType(typeof(ErrorDto), StatusCodes.Status400BadRequest)]
+    [ProducesResponseType(typeof(StripePaymentStateDto), StatusCodes.Status200OK)]
     [ProducesResponseType(StatusCodes.Status401Unauthorized)]
     [ProducesResponseType(StatusCodes.Status403Forbidden)]
     [ProducesResponseType(typeof(ErrorDto), StatusCodes.Status404NotFound)]
     [ProducesResponseType(typeof(ErrorDto), StatusCodes.Status409Conflict)]
-    public async Task<IActionResult> ConfirmStripePayment(int id, ConfirmStripePaymentCommand command, CancellationToken ct)
+    public async Task<ActionResult<StripePaymentStateDto>> ConfirmStripePayment(int id, CancellationToken ct)
     {
-        command.AppointmentId = id;
-        var paymentId = await sender.Send(command, ct);
-        return Ok(new { id = paymentId });
+        return await sender.Send(new ConfirmStripePaymentCommand { AppointmentId = id }, ct);
+    }
+
+    /// <summary>
+    /// The logged-in patient gives up the started card payment. The session is closed on Stripe.
+    /// </summary>
+    [HttpPost("{id:int}/invoice/stripe-cancel")]
+    [Authorize(Policy = PolicyNames.Patient)]
+    [ProducesResponseType(typeof(StripePaymentStateDto), StatusCodes.Status200OK)]
+    [ProducesResponseType(StatusCodes.Status401Unauthorized)]
+    [ProducesResponseType(StatusCodes.Status403Forbidden)]
+    [ProducesResponseType(typeof(ErrorDto), StatusCodes.Status404NotFound)]
+    [ProducesResponseType(typeof(ErrorDto), StatusCodes.Status409Conflict)]
+    public async Task<ActionResult<StripePaymentStateDto>> CancelStripePayment(int id, CancellationToken ct)
+    {
+        return await sender.Send(new CancelStripePaymentCommand { AppointmentId = id }, ct);
     }
 
     /// <summary>

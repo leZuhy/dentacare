@@ -21,8 +21,7 @@ public sealed class StripeOptions
 
     /// <summary>
     /// Where Stripe sends the patient after a successful payment, e.g.
-    /// "http://localhost:4200/client/appointments/{APPOINTMENT_ID}/stripe-return?session_id={CHECKOUT_SESSION_ID}".
-    /// Stripe replaces {CHECKOUT_SESSION_ID} itself.
+    /// "http://localhost:4200/client/appointments/{APPOINTMENT_ID}/stripe-return".
     /// </summary>
     [Required]
     public string SuccessUrl { get; init; } = string.Empty;

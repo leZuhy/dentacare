@@ -34,6 +34,12 @@ public sealed class GetAppointmentInvoiceQueryDto
     /// <summary>From when the used rate is valid. Null for BAM.</summary>
     public required DateTime? RateValidFromUtc { get; init; }
 
+    /// <summary>
+    /// True when the invoice is unpaid and a card payment was started.
+    /// Its state is known only to Stripe (POST .../invoice/stripe-confirm).
+    /// </summary>
+    public required bool HasStripeSession { get; init; }
+
     /// <summary>One item per procedure (AppointmentService row).</summary>
     public required IReadOnlyList<GetAppointmentInvoiceQueryItemDto> Items { get; init; }
 
