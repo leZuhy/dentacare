@@ -1,4 +1,6 @@
-﻿using Microsoft.Extensions.DependencyInjection;
+﻿using Market.Application.Modules.Loyalty.Common;
+using Market.Domain.Entities.Billing;
+using Microsoft.Extensions.DependencyInjection;
 using System.Net;
 using System.Net.Http.Json;
 
@@ -142,5 +144,143 @@ public class LoyaltyTiersIntegrationTests
 
         // Assert
         Assert.Equal(HttpStatusCode.Forbidden, response.StatusCode);
+    }
+
+    // ===== recalculation of patients' tiers (#87) =====
+
+    /// <summary>New patient with the given points, still on the base tier. Returns the email.</summary>
+    private async Task<string> AddPatientWithPointsAsync(int points)
+    {
+        var email = $"loyalty-{Guid.NewGuid():N}@test.local";
+        var response = await _factory.CreateClient().PostAsJsonAsync("api/auth/register", new
+        {
+            Firstname = "Lejla",
+            Lastname = "Test",
+            Email = email,
+            Password = "Lozinka123"
+        });
+        response.EnsureSuccessStatusCode();
+
+        using var scope = _factory.Services.CreateScope();
+        var db = scope.ServiceProvider.GetRequiredService<DatabaseContext>();
+        var account = await db.LoyaltyAccounts.SingleAsync(a => a.Patient.User.Email == email);
+        account.PointsBalance = points;
+        account.LifetimePoints = points;
+        await db.SaveChangesAsync();
+
+        return email;
+    }
+
+    private async Task<(int TierId, int LifetimePoints, Guid Version)> GetAccountAsync(string email)
+    {
+        using var scope = _factory.Services.CreateScope();
+        var db = scope.ServiceProvider.GetRequiredService<DatabaseContext>();
+        var account = await db.LoyaltyAccounts.AsNoTracking().SingleAsync(a => a.Patient.User.Email == email);
+        return (account.TierId, account.LifetimePoints, account.Version);
+    }
+
+    private static Task<HttpResponseMessage> PutTierAsync(HttpClient client, int id, int minPoints, decimal discountPercent) =>
+        client.PutAsJsonAsync($"api/loyalty-tiers/{id}", new
+        {
+            Name = $"Nivo {Guid.NewGuid().ToString("N")[..8]}",
+            MinPoints = minPoints,
+            DiscountPercent = discountPercent
+        });
+
+    private static async Task<int> CreateTierAsync(HttpClient client, int minPoints, decimal discountPercent)
+    {
+        var response = await PostTierAsync(client, minPoints, discountPercent);
+        response.EnsureSuccessStatusCode();
+        return (await response.Content.ReadFromJsonAsync<CreatedResponse>())!.Id;
+    }
+
+    [Fact]
+    public async Task Create_NewTier_PatientWithEnoughPoints_IsMovedToIt()
+    {
+        // Arrange
+        var client = await _factory.GetAuthenticatedClientAsync();
+        var email = await AddPatientWithPointsAsync(510_000);
+
+        // Act
+        var tierId = await CreateTierAsync(client, 500_000, 36m);
+
+        // Assert: moved to the new tier, the points stay the same
+        var account = await GetAccountAsync(email);
+        Assert.Equal(tierId, account.TierId);
+        Assert.Equal(510_000, account.LifetimePoints);
+    }
+
+    [Fact]
+    public async Task Update_Threshold_MovesPatientsDownAndUp()
+    {
+        // Arrange: the patient is on the tier from 600 000 points
+        var client = await _factory.GetAuthenticatedClientAsync();
+        var email = await AddPatientWithPointsAsync(620_000);
+        var tierId = await CreateTierAsync(client, 600_000, 37m);
+        Assert.Equal(tierId, (await GetAccountAsync(email)).TierId);
+
+        // Act + Assert: a higher threshold, the patient no longer has enough points
+        (await PutTierAsync(client, tierId, 650_000, 37m)).EnsureSuccessStatusCode();
+        Assert.NotEqual(tierId, (await GetAccountAsync(email)).TierId);
+
+        // Act + Assert: a lower threshold, the patient is back on the tier right away
+        (await PutTierAsync(client, tierId, 610_000, 37m)).EnsureSuccessStatusCode();
+        var account = await GetAccountAsync(email);
+        Assert.Equal(tierId, account.TierId);
+        Assert.Equal(620_000, account.LifetimePoints);
+    }
+
+    [Fact]
+    public async Task Update_OnlyNameAndDiscount_DoesNotTouchAccounts()
+    {
+        // Arrange
+        var client = await _factory.GetAuthenticatedClientAsync();
+        var tierId = await CreateTierAsync(client, 700_000, 38m);
+        var email = await AddPatientWithPointsAsync(0);
+        var before = await GetAccountAsync(email);
+
+        // Act
+        (await PutTierAsync(client, tierId, 700_000, 38.5m)).EnsureSuccessStatusCode();
+
+        // Assert
+        Assert.Equal(before.Version, (await GetAccountAsync(email)).Version);
+    }
+
+    [Fact]
+    public async Task Points_TwoPaymentsAtTheSameMoment_SecondSaveFails_AndRetryKeepsAllPoints()
+    {
+        // Arrange: two requests have read the same account with 100 points
+        var email = await AddPatientWithPointsAsync(100);
+        int patientId;
+
+        using (var firstScope = _factory.Services.CreateScope())
+        using (var secondScope = _factory.Services.CreateScope())
+        {
+            var firstDb = firstScope.ServiceProvider.GetRequiredService<DatabaseContext>();
+            var secondDb = secondScope.ServiceProvider.GetRequiredService<DatabaseContext>();
+            patientId = await firstDb.Patients.Where(p => p.User.Email == email).Select(p => p.Id).SingleAsync();
+
+            await new LoyaltyPointsService(firstDb)
+                .AwardForPaymentAsync(patientId, new PaymentEntity { AmountBam = 50m }, CancellationToken.None);
+            await new LoyaltyPointsService(secondDb)
+                .AwardForPaymentAsync(patientId, new PaymentEntity { AmountBam = 30m }, CancellationToken.None);
+
+            // Act + Assert: the first one is saved, the second one is not
+            await firstDb.SaveChangesAsync();
+            await Assert.ThrowsAsync<DbUpdateConcurrencyException>(() => secondDb.SaveChangesAsync());
+        }
+
+        Assert.Equal(150, (await GetAccountAsync(email)).LifetimePoints);
+
+        // The patient tries again: now it reads 150
+        using (var retryScope = _factory.Services.CreateScope())
+        {
+            var db = retryScope.ServiceProvider.GetRequiredService<DatabaseContext>();
+            await new LoyaltyPointsService(db)
+                .AwardForPaymentAsync(patientId, new PaymentEntity { AmountBam = 30m }, CancellationToken.None);
+            await db.SaveChangesAsync();
+        }
+
+        Assert.Equal(180, (await GetAccountAsync(email)).LifetimePoints);
     }
 }

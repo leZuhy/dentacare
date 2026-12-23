@@ -18,4 +18,10 @@ public sealed class LoyaltyAccountEntity : BaseEntity
     public LoyaltyTierEntity Tier { get; set; } = null!;
     public int PointsBalance { get; set; }
     public int LifetimePoints { get; set; }
+
+    /// <summary>
+    /// Concurrency token: changed with every change of points or tier.
+    /// Two such changes at the same moment: the second one is not saved (409), so no points are lost.
+    /// </summary>
+    public Guid Version { get; set; }
 }

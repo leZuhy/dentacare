@@ -58,6 +58,11 @@ public sealed class PayInvoiceCommandHandler(IAppDbContext ctx, IAppCurrentUser 
         {
             await ctx.SaveChangesAsync(ct);
         }
+        catch (DbUpdateConcurrencyException)
+        {
+            // The invoice or the patient's points were changed at the same moment (another tab)
+            throw new MarketConflictException("Podaci su upravo promijenjeni u drugom prozoru. Pokušajte ponovo.");
+        }
         catch (DbUpdateException)
         {
             throw new MarketConflictException("Greska prilikom placanja racuna.");

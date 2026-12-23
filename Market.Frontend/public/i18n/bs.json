@@ -568,7 +568,7 @@
     "NO_DATA": "Nema nivoa za prikaz",
     "ADD_TITLE": "Novi nivo",
     "EDIT_TITLE": "Izmjena nivoa",
-    "MIN_POINTS_HINT": "Pacijent ulazi u nivo kad skupi ovoliko bodova (1 bod = 1 plaćena KM).",
+    "MIN_POINTS_HINT": "Pacijent ulazi u nivo kad skupi ovoliko bodova (1 bod = 1 plaćena KM). Promjena praga odmah mijenja nivo svih pacijenata prema njihovim bodovima.",
     "SAVED": "Nivo je dodan.",
     "UPDATED": "Nivo je izmijenjen.",
     "DELETED": "Nivo je obrisan.",

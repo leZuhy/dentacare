@@ -568,7 +568,7 @@
     "NO_DATA": "No tiers to display",
     "ADD_TITLE": "New tier",
     "EDIT_TITLE": "Edit tier",
-    "MIN_POINTS_HINT": "A patient enters the tier after collecting this many points (1 point = 1 KM paid).",
+    "MIN_POINTS_HINT": "A patient enters the tier after collecting this many points (1 point = 1 KM paid). Changing the threshold moves all patients to the right tier immediately.",
     "SAVED": "The tier was added.",
     "UPDATED": "The tier was updated.",
     "DELETED": "The tier was deleted.",
