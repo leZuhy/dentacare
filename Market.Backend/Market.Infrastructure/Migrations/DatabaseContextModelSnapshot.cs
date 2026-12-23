@@ -1067,6 +1067,10 @@ namespace Market.Infrastructure.Migrations
                     b.Property<int>("TierId")
                         .HasColumnType("int");
 
+                    b.Property<Guid>("Version")
+                        .IsConcurrencyToken()
+                        .HasColumnType("uniqueidentifier");
+
                     b.HasKey("Id");
 
                     b.HasIndex("PatientId")

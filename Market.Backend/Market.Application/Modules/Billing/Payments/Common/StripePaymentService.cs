@@ -77,8 +77,9 @@ public sealed class StripePaymentService(IAppDbContext ctx, IStripeGateway strip
         }
         catch (DbUpdateException)
         {
-            // Another request saved the same payment at the same moment
-            throw new MarketConflictException("Račun je upravo promijenjen. Osvježite stranicu.");
+            // The same payment was just saved, or the patient's points were changed at the same moment.
+            // Nothing is lost: the next check asks Stripe again.
+            throw new MarketConflictException("Podaci su upravo promijenjeni. Osvježite stranicu.");
         }
     }
 }

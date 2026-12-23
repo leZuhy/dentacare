@@ -13,6 +13,10 @@ public sealed class LoyaltyAccountConfiguration : IEntityTypeConfiguration<Loyal
             .ToTable("LoyaltyAccounts");
 
         builder
+            .Property(x => x.Version)
+            .IsConcurrencyToken();
+
+        builder
             .HasOne(x => x.Patient)
             .WithOne(p => p.LoyaltyAccount)
             .HasForeignKey<LoyaltyAccountEntity>(x => x.PatientId)

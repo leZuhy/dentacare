@@ -52,6 +52,12 @@ public sealed class RefundInvoiceCommandHandler(IAppDbContext ctx, TimeProvider 
         {
             await ctx.SaveChangesAsync(ct);
         }
+        catch (DbUpdateConcurrencyException)
+        {
+            // The patient's points were changed at the same moment. Repeating is safe:
+            // Stripe recognizes the same refund and does not return the money twice.
+            throw new MarketConflictException("Podaci su upravo promijenjeni. Ponovite povrat.");
+        }
         catch (DbUpdateException)
         {
             throw new MarketConflictException("Racun je vec vracen.");
