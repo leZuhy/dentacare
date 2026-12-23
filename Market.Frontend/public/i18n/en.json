@@ -823,6 +823,7 @@
     "UNAUTHORIZED": "You are not authorized to perform this action.",
     "LOGIN_REQUIRED": "Your session has expired or you are not logged in. Please log in again.",
     "FORBIDDEN": "You do not have permission for this action.",
+    "TOO_MANY_REQUESTS": "Too many attempts. Please try again in a minute.",
     "NOT_FOUND": "Resource not found.",
     "SERVER_ERROR": "Server error. Please try again later.",
     "BAD_REQUEST": "Invalid request.",

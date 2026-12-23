@@ -94,6 +94,9 @@ public partial class Program
             // UseCors ide prije UseAuthentication i UseAuthorization
             app.UseCors(CorsPolicyName);
 
+            // After UseCors, so the browser can read the 429 response; before authentication, so a rejected request costs little
+            app.UseRateLimiter();
+
             app.UseAuthentication();
             app.UseAuthorization();
 
