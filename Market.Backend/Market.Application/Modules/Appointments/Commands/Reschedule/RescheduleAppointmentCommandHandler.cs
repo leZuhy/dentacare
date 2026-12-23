@@ -1,12 +1,10 @@
 ﻿using Market.Application.Modules.Appointments.Common;
 using Market.Domain.Entities.Appointments;
-using Market.Shared.Options;
-using Microsoft.Extensions.Options;
 
 namespace Market.Application.Modules.Appointments.Commands.Reschedule;
 
 public sealed class RescheduleAppointmentCommandHandler(IAppDbContext ctx, IAppCurrentUser currentUser,
-    TimeProvider timeProvider, IOptions<ClinicOptions> clinicOptions, AppointmentSlotChecker slotChecker)
+    TimeProvider timeProvider, AppointmentSlotChecker slotChecker)
     : IRequestHandler<RescheduleAppointmentCommand>
 {
     public async Task Handle(RescheduleAppointmentCommand request, CancellationToken ct)
@@ -29,7 +27,7 @@ public sealed class RescheduleAppointmentCommandHandler(IAppDbContext ctx, IAppC
 
         // 4. At least N hours before the OLD start (same rule as cancelling)
         var nowUtc = timeProvider.GetUtcNow().UtcDateTime;
-        var minHours = clinicOptions.Value.CancellationMinHoursBefore;
+        var minHours = await ctx.ClinicSettings.Select(x => x.CancellationMinHoursBefore).SingleAsync(ct);
 
         if (!AppointmentCancellationPolicy.CanCancel(appointment.StartUtc, nowUtc, minHours))
             throw new MarketConflictException($"Termin se može pomjeriti najkasnije {minHours} h prije početka.");

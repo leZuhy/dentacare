@@ -6,9 +6,10 @@ import { FormControl, FormGroup, Validators } from '@angular/forms';
 import { MatDialog } from '@angular/material/dialog';
 import { ActivatedRoute, Router } from '@angular/router';
 import { TranslateService } from '@ngx-translate/core';
-import { catchError, EMPTY, filter, Subject, switchMap, tap } from 'rxjs';
+import { catchError, EMPTY, filter, forkJoin, of, Subject, switchMap, tap } from 'rxjs';
 import { environment } from '../../../../../environments/environment';
 import { AppointmentsApiService } from '../../../../api-services/appointments/appointments-api.service';
+import { ClinicSettingsApiService } from '../../../../api-services/clinic-settings/clinic-settings-api.service';
 import {
   GetAppointmentInvoiceQueryDto,
   GetMyAppointmentByIdQueryDto
@@ -80,13 +81,14 @@ export class MyAppointmentDetailsComponent extends BaseComponent implements OnIn
   private decimal = inject(DecimalPipe);
   private dialog = inject(MatDialog);
   private ratingsApi = inject(DentistRatingsApiService);
+  private clinicSettingsApi = inject(ClinicSettingsApiService);
 
   appointment: GetMyAppointmentByIdQueryDto | null = null;
   /** true after a 404 (or an id in the URL that is not a number) */
   notFound = false;
 
-  /** must match Clinic:CancellationMinHoursBefore in appsettings.json */
-  readonly cancellationMinHours = environment.clinic.cancellationMinHoursBefore;
+  /** cancellation deadline in hours, from the server; null when it could not be loaded */
+  cancellationMinHours: number | null = null;
   /** true while POST .../cancel is running, so the button cannot be clicked twice */
   isCancelling = false;
 
@@ -194,7 +196,12 @@ export class MyAppointmentDetailsComponent extends BaseComponent implements OnIn
           this.resetRating();
         }),
         switchMap(() =>
-          this.api.getMyById(this.id!).pipe(
+          // both requests run in parallel; without the settings the page still works,
+          // because the server checks the deadline again
+          forkJoin({
+            appointment: this.api.getMyById(this.id!),
+            settings: this.clinicSettingsApi.get().pipe(catchError(() => of(null)))
+          }).pipe(
             catchError((err: HttpErrorResponse) => {
               this.appointment = null;
               if (err.status === 404) {
@@ -209,8 +216,9 @@ export class MyAppointmentDetailsComponent extends BaseComponent implements OnIn
         ),
         takeUntilDestroyed(this.destroyRef)
       )
-      .subscribe((appointment) => {
+      .subscribe(({ appointment, settings }) => {
         this.appointment = appointment;
+        this.cancellationMinHours = settings?.cancellationMinHoursBefore ?? null;
         this.stopLoading();
         // only a completed visit has an invoice and can be rated
         if (appointment.status === 'Completed') {
@@ -609,7 +617,7 @@ export class MyAppointmentDetailsComponent extends BaseComponent implements OnIn
    * Only for display (the browser clock can be wrong): the server checks the rule again (409).
    */
   get isTooLateToCancel(): boolean {
-    if (!this.appointment) {
+    if (!this.appointment || this.cancellationMinHours === null) {
       return false;
     }
     return isTooLateToCancel(this.appointment.startUtc, this.cancellationMinHours);

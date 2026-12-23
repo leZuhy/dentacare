@@ -1,0 +1,62 @@
+@if (!model) {
+  <mat-card appearance="outlined" class="state-card">
+    @if (isLoading) {
+      <mat-spinner diameter="48"></mat-spinner>
+      <p>{{ "ACCOUNT.SETTINGS.LOADING" | translate }}</p>
+    } @else {
+      <mat-icon class="state-icon">error_outline</mat-icon>
+      <p>{{ errorMessage }}</p>
+      <button mat-stroked-button color="primary" type="button" (click)="retry()">
+        <mat-icon>refresh</mat-icon>
+        {{ "COMMON.RETRY" | translate }}
+      </button>
+    }
+  </mat-card>
+} @else {
+  <mat-card appearance="outlined" class="settings-card">
+    <mat-card-header>
+      <mat-icon mat-card-avatar class="card-icon">medical_services</mat-icon>
+      <mat-card-title>{{ "ACCOUNT.CLINIC_SETTINGS.CARD_TITLE" | translate }}</mat-card-title>
+      <mat-card-subtitle>{{ "ACCOUNT.CLINIC_SETTINGS.CARD_SUBTITLE" | translate }}</mat-card-subtitle>
+    </mat-card-header>
+
+    <mat-card-content>
+      @if (errorMessage) {
+        <div class="error-banner" role="alert">
+          <mat-icon>error</mat-icon>
+          <span>{{ errorMessage }}</span>
+        </div>
+      }
+
+      <form [formGroup]="form" (ngSubmit)="onSubmit()" class="settings-form">
+        <mat-form-field appearance="outline" subscriptSizing="dynamic">
+          <mat-label>{{ "ACCOUNT.CLINIC_SETTINGS.CANCELLATION_HOURS" | translate }}</mat-label>
+          <input
+            matInput
+            type="number"
+            step="1"
+            [min]="limits.cancellationHoursMin"
+            [max]="limits.cancellationHoursMax"
+            formControlName="cancellationMinHoursBefore"
+          />
+          <span matTextSuffix>&nbsp;h</span>
+          <mat-hint>{{ "ACCOUNT.CLINIC_SETTINGS.CANCELLATION_HOURS_HINT" | translate }}</mat-hint>
+          <mat-error>
+            <app-fit-field-error [control]="form.controls.cancellationMinHoursBefore" />
+          </mat-error>
+        </mat-form-field>
+
+        <div class="form-actions">
+          <button mat-flat-button type="submit" [disabled]="isLoading || form.pristine">
+            @if (isLoading) {
+              <mat-spinner diameter="18"></mat-spinner>
+            } @else {
+              <mat-icon>save</mat-icon>
+            }
+            {{ "COMMON.SAVE" | translate }}
+          </button>
+        </div>
+      </form>
+    </mat-card-content>
+  </mat-card>
+}

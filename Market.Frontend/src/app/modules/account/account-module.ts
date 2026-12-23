@@ -1,5 +1,6 @@
 import { NgModule } from '@angular/core';
 import { SharedModule } from '../shared/shared-module';
+import { ClinicSettingsComponent } from './clinic-settings/clinic-settings.component';
 import { MyProfileComponent } from './my-profile/my-profile.component';
 import { MySettingsComponent } from './my-settings/my-settings.component';
 
@@ -15,7 +16,7 @@ import { MySettingsComponent } from './my-settings/my-settings.component';
  * The module has no routes of its own: each part sets the route in its routing module.
  */
 @NgModule({
-  declarations: [MyProfileComponent, MySettingsComponent],
+  declarations: [MyProfileComponent, MySettingsComponent, ClinicSettingsComponent],
   imports: [SharedModule],
   exports: [MyProfileComponent, MySettingsComponent]
 })

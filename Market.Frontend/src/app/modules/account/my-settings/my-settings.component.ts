@@ -12,6 +12,7 @@ import { SettingsApiService } from '../../../api-services/settings/settings-api.
 import { BaseFormComponent } from '../../../core/components/base-classes/base-form-component';
 import { applyServerErrors } from '../../../core/forms/server-errors';
 import { getErrorMessage } from '../../../core/interceptors/error-logging-interceptor.service';
+import { CurrentUserService } from '../../../core/services/auth/current-user.service';
 import { ToasterService } from '../../../core/services/toaster.service';
 import { UserSettingsService } from '../../../core/services/user-settings.service';
 
@@ -22,7 +23,7 @@ interface SettingsForm {
 }
 
 /**
- * "Settings" - theme and language. The same page for all roles (/admin/settings and /client/settings),
+ * "Settings" - theme and language, and for the admin also the clinic settings. The same page for all roles (/admin/settings and /client/settings),
  * declared in AccountModule.
  *
  * loadData() = GET api/settings/me, save() = PUT through UserSettingsService, which applies the
@@ -44,6 +45,8 @@ export class MySettingsComponent
   private translate = inject(TranslateService);
   private destroyRef = inject(DestroyRef);
 
+  /** only the admin sees the card with the clinic settings */
+  protected readonly isAdmin = inject(CurrentUserService).isAdmin;
   protected readonly themes = THEME_PREFERENCES;
   protected readonly languages = environment.app.supportedLanguages;
 

@@ -5,9 +5,10 @@ import { FormControl } from '@angular/forms';
 import { ActivatedRoute, Router } from '@angular/router';
 import { MatDialog } from '@angular/material/dialog';
 import { TranslateService } from '@ngx-translate/core';
-import { catchError, EMPTY, filter, Subject, switchMap, tap } from 'rxjs';
+import { catchError, EMPTY, filter, forkJoin, of, Subject, switchMap, tap } from 'rxjs';
 import { environment } from '../../../../../environments/environment';
 import { AppointmentsApiService } from '../../../../api-services/appointments/appointments-api.service';
+import { ClinicSettingsApiService } from '../../../../api-services/clinic-settings/clinic-settings-api.service';
 import {
   DentistScheduleAppointmentDto,
   GetDentistScheduleQueryDto
@@ -46,6 +47,7 @@ import {
 })
 export class DentistScheduleComponent extends BaseComponent implements OnInit {
   private api = inject(AppointmentsApiService);
+  private clinicSettingsApi = inject(ClinicSettingsApiService);
   private route = inject(ActivatedRoute);
   private router = inject(Router);
   private destroyRef = inject(DestroyRef);
@@ -57,8 +59,8 @@ export class DentistScheduleComponent extends BaseComponent implements OnInit {
 
   /** must match Clinic:TimeZoneId in appsettings.json */
   private readonly timeZoneId = environment.clinic.timeZoneId;
-  /** must match Clinic:CancellationMinHoursBefore in appsettings.json */
-  private readonly cancellationMinHours = environment.clinic.cancellationMinHoursBefore;
+  /** cancellation deadline in hours, from the server; null when it could not be loaded */
+  private cancellationMinHours: number | null = null;
 
   /** "ponedjeljak, 23. 11. 2026." – formats a calendar day (local midnight), not a UTC time */
   private readonly dayFormatter = new Intl.DateTimeFormat(APP_LOCALE, {
@@ -93,7 +95,12 @@ export class DentistScheduleComponent extends BaseComponent implements OnInit {
       .pipe(
         tap(() => this.startLoading()),
         switchMap(() =>
-          this.api.getDentistSchedule(toDateOnly(this.selectedDate)).pipe(
+          // both requests run in parallel; without the settings the page still works,
+          // because the server checks the deadline again
+          forkJoin({
+            schedule: this.api.getDentistSchedule(toDateOnly(this.selectedDate)),
+            settings: this.clinicSettingsApi.get().pipe(catchError(() => of(null)))
+          }).pipe(
             // inside switchMap: an error ends only this request, not the whole chain
             catchError((err: HttpErrorResponse) => {
               this.schedule = null;
@@ -104,8 +111,9 @@ export class DentistScheduleComponent extends BaseComponent implements OnInit {
         ),
         takeUntilDestroyed(this.destroyRef)
       )
-      .subscribe((schedule) => {
+      .subscribe(({ schedule, settings }) => {
         this.schedule = schedule;
+        this.cancellationMinHours = settings?.cancellationMinHoursBefore ?? null;
         this.stopLoading();
       });
 
@@ -170,7 +178,8 @@ export class DentistScheduleComponent extends BaseComponent implements OnInit {
   canCancel(appointment: DentistScheduleAppointmentDto): boolean {
     return (
       appointment.status === 'Scheduled' &&
-      !isTooLateToCancel(appointment.startUtc, this.cancellationMinHours)
+      (this.cancellationMinHours === null ||
+        !isTooLateToCancel(appointment.startUtc, this.cancellationMinHours))
     );
   }
 

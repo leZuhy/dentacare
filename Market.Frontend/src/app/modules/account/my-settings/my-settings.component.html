@@ -81,4 +81,8 @@
       </mat-card-content>
     </mat-card>
   }
+
+  @if (isAdmin()) {
+    <app-clinic-settings />
+  }
 </div>

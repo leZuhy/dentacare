@@ -1,12 +1,10 @@
 ﻿using Market.Application.Modules.Appointments.Common;
 using Market.Domain.Entities.Appointments;
-using Market.Shared.Options;
-using Microsoft.Extensions.Options;
 
 namespace Market.Application.Modules.Appointments.Commands.Cancel;
 
 public sealed class CancelAppointmentCommandHandler(IAppDbContext ctx, IAppCurrentUser currentUser,
-    TimeProvider timeProvider, IOptions<ClinicOptions> clinicOptions)
+    TimeProvider timeProvider)
     : IRequestHandler<CancelAppointmentCommand, Unit>
 {
     public async Task<Unit> Handle(CancelAppointmentCommand request, CancellationToken ct)
@@ -33,7 +31,7 @@ public sealed class CancelAppointmentCommandHandler(IAppDbContext ctx, IAppCurre
 
         // 4. At least N hours before the start (same rule for patient and dentist)
         var nowUtc = timeProvider.GetUtcNow().UtcDateTime;
-        var minHours = clinicOptions.Value.CancellationMinHoursBefore;
+        var minHours = await ctx.ClinicSettings.Select(x => x.CancellationMinHoursBefore).SingleAsync(ct);
 
         if (!AppointmentCancellationPolicy.CanCancel(appointment.StartUtc, nowUtc, minHours))
             throw new MarketConflictException($"Termin se može otkazati najkasnije {minHours} h prije početka.");

@@ -35,6 +35,19 @@ public class AppointmentCancellationPolicyUnitTests
         Assert.False(result);
     }
 
+    [Theory]
+    [InlineData(24, true)]
+    [InlineData(30, true)]
+    [InlineData(48, false)]
+    public void Starts30HoursFromNow_DependsOnMinHours(int minHours, bool expected)
+    {
+        var startUtc = NowUtc.AddHours(30);
+
+        var result = AppointmentCancellationPolicy.CanCancel(startUtc, NowUtc, minHours);
+
+        Assert.Equal(expected, result);
+    }
+
     [Fact]
     public void FarInFuture_CanCancel()
     {

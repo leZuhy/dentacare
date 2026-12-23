@@ -34,5 +34,6 @@ public interface IAppDbContext
     DbSet<PaymentEntity> Payments { get; }
     DbSet<DentistRatingEntity> DentistRatings { get; }
     DbSet<UserSettingsEntity> UserSettings { get; }
+    DbSet<ClinicSettingsEntity> ClinicSettings { get; }
     Task<int> SaveChangesAsync(CancellationToken ct);
 }

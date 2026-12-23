@@ -29,7 +29,7 @@ public sealed class ListRescheduleFreeSlotsQueryHandler(IAppDbContext ctx, IAppC
 
 
         var nowUtc = timeProvider.GetUtcNow().UtcDateTime;
-        var minHours = clinicOptions.Value.CancellationMinHoursBefore;
+        var minHours = await ctx.ClinicSettings.Select(x => x.CancellationMinHoursBefore).SingleAsync(ct);
 
         if (!AppointmentCancellationPolicy.CanCancel(appointment.StartUtc, nowUtc, minHours))
             throw new MarketConflictException($"Termin se moze pomjeriti najkasnije {minHours} sati.");

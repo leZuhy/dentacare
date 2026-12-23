@@ -116,6 +116,13 @@
       "THEME_HINT": "„Prema sistemu” prati postavku vašeg uređaja.",
       "LANGUAGE": "Jezik",
       "SAVED": "Postavke su sačuvane."
+    },
+    "CLINIC_SETTINGS": {
+      "CARD_TITLE": "Postavke ordinacije",
+      "CARD_SUBTITLE": "Važe za sve pacijente i stomatologe.",
+      "CANCELLATION_HOURS": "Rok za otkazivanje i pomjeranje termina",
+      "CANCELLATION_HOURS_HINT": "Najmanje sati prije početka termina (1–168). Važi odmah, i za već zakazane termine.",
+      "SAVED": "Postavke ordinacije su sačuvane."
     }
   },
   "PUBLIC": {
