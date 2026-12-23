@@ -4,4 +4,7 @@ public sealed class ListWorkingHoursQuery : BasePagedQuery<ListWorkingHoursQuery
 {
     public int? DentistId { get; init; }
     public DayOfWeek? DayOfWeek { get; init; }
+
+    /// <summary>Specialization of the dentist</summary>
+    public int? SpecializationId { get; init; }
 }
