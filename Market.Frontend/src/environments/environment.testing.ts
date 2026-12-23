@@ -6,7 +6,7 @@
 export const environment = {
   production: true,
   apiUrl: 'https://localhost:7100',
-  // Ako se promijeni tamo, promijeni i ovdje (u sva tri environment fajla).
+  // Must match the "Clinic" section in the backend appsettings.json (in all three environment files).
   clinic: {
     timeZoneId: 'Europe/Sarajevo',
     maxBookingDaysAhead: 60,

@@ -14,31 +14,31 @@ import { PatientDashboardComponent } from './dashboard/patient-dashboard/patient
 import { myAuthData, myAuthGuard } from '../../core/guards/my-auth-guard';
 import { clientHomeRedirectGuard } from './client-home-redirect.guard';
 
-// Rute ispod /client (guard u app-routing-module.ts: bilo koji prijavljeni korisnik)
+// Routes under /client (guard in app-routing-module.ts: any logged-in user)
 const routes: Routes = [
   {
     path: '',
     component: ClientLayoutComponent,
     children: [
-      // default → /client (pacijent ide na dashboard, stomatolog na "Moj raspored")
+      // default → /client (a patient goes to the dashboard, a dentist to "My schedule")
       {
         path: '',
         component: ClientHomeComponent,
         pathMatch: 'full',
         canActivate: [clientHomeRedirectGuard]
       },
-      // dashboard pacijenta – samo pacijent
+      // patient dashboard, patient only
       {
         path: 'dashboard',
         component: PatientDashboardComponent,
         canActivate: [myAuthGuard],
         data: myAuthData({ requirePatient: true })
       },
-      // ista stranica kao /admin/profile (deklarisana u AccountModule)
+      // same page as /admin/profile (declared in AccountModule)
       { path: 'profile', component: MyProfileComponent },
-      // tema i jezik – sve uloge (ista stranica kao /admin/settings)
+      // theme and language, all roles (same page as /admin/settings)
       { path: 'settings', component: MySettingsComponent },
-      // "Moji termini" – samo pacijent (admin i stomatolog idu na svoju početnu rutu)
+      // "My appointments", patient only (admin and dentist go to their home route)
       {
         path: 'appointments',
         component: MyAppointmentsComponent,
@@ -59,21 +59,21 @@ const routes: Routes = [
         canActivate: [myAuthGuard],
         data: myAuthData({ requirePatient: true })
       },
-      // "Moji računi" – samo pacijent (?status=&page=&pageSize=)
+      // "My invoices", patient only (?status=&page=&pageSize=)
       {
         path: 'invoices',
         component: MyInvoicesComponent,
         canActivate: [myAuthGuard],
         data: myAuthData({ requirePatient: true })
       },
-      // "Moj raspored" – samo stomatolog (?date=yyyy-MM-dd, bez date = danas)
+      // "My schedule", dentist only (?date=yyyy-MM-dd, no date = today)
       {
         path: 'schedule',
         component: DentistScheduleComponent,
         canActivate: [myAuthGuard],
         data: myAuthData({ requireDentist: true })
       },
-      // "Moje ocjene" – samo stomatolog (?page=&pageSize=)
+      // "My ratings", dentist only (?page=&pageSize=)
       {
         path: 'ratings',
         component: MyRatingsComponent,

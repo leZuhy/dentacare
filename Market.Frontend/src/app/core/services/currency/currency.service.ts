@@ -2,18 +2,18 @@ import { computed, inject, Injectable, signal } from '@angular/core';
 import { CurrenciesApiService } from '../../../api-services/currencies/currencies-api.service';
 import { ListCurrenciesQueryDto } from '../../../api-services/currencies/currencies-api.model';
 
-/** Valuta u kojoj kupac želi VIDJETI cijene. */
+/** The currency in which the user wants to SEE prices. */
 export interface DisplayCurrency {
   code: string;
   name: string;
   symbol: string;
   decimalPlaces: number;
-  /** koliko KM vrijedi 1 jedinica ove valute */
+  /** how many KM 1 unit of this currency is worth */
   rateToBase: number;
   isBase: boolean;
 }
 
-/** Bazna valuta – koristi se dok se lista valuta ne učita (ili ako učitavanje ne uspije). */
+/** Base currency, used until the currency list is loaded (or when loading fails). */
 export const BASE_CURRENCY: DisplayCurrency = {
   code: 'BAM',
   name: 'Konvertibilna marka',
@@ -24,14 +24,14 @@ export const BASE_CURRENCY: DisplayCurrency = {
 };
 
 /**
- * Odabrana valuta za PRIKAZ cijena (signal) + preračun iz KM.
+ * Selected currency for SHOWING prices (signal) + conversion from KM.
  *
- * - Lista valuta (GET /Currencies) se učitava jednom, na prvu upotrebu (ensureLoaded).
- * - Odabir se pamti u localStorage; default je KM.
- * - fromBase() je SAMO za prikaz: cijene, korpa i narudžbe su u KM, a server računa iznose.
- *   Tačna konverzija za određeni datum ide preko GET /Currencies/convert (stranica /converter).
+ * - The currency list (GET /Currencies) is loaded once, on first use (ensureLoaded).
+ * - The choice is saved in localStorage; the default is KM.
+ * - fromBase() is ONLY for display: prices are in KM and the server calculates the amounts.
+ *   The exact conversion for a date goes through GET /Currencies/convert (page /converter).
  *
- * U templateu se ne koristi direktno – za cijene koristi pipe: {{ product.price | money }}.
+ * Not used directly in a template: for prices use the pipe {{ service.priceBam | money }}.
  */
 @Injectable({ providedIn: 'root' })
 export class CurrencyService {
@@ -43,18 +43,18 @@ export class CurrencyService {
   private readonly _selectedCode = signal<string>(this.readStoredCode() ?? BASE_CURRENCY.code);
   private loadState: 'idle' | 'loading' | 'loaded' = 'idle';
 
-  /** Valute koje se mogu odabrati (samo one koje imaju kurs). */
+  /** Currencies that can be selected (only those with a rate). */
   readonly currencies = this._currencies.asReadonly();
 
-  /** Odabrana valuta; dok lista nije učitana (ili odabrana valuta više ne postoji) → KM. */
+  /** Selected currency; KM until the list is loaded (or when the selected currency no longer exists). */
   readonly selected = computed<DisplayCurrency>(
     () => this._currencies().find((c) => c.code === this._selectedCode()) ?? BASE_CURRENCY
   );
 
-  /** true kad se cijene prikazuju u KM (tada nema napomene o informativnom iznosu). */
+  /** true when prices are shown in KM (then there is no note about an informative amount). */
   readonly isBaseSelected = computed(() => this.selected().isBase);
 
-  /** Učitava listu valuta ako još nije učitana. Može se zvati više puta. */
+  /** Loads the currency list if it is not loaded yet. Can be called many times. */
   ensureLoaded(): void {
     if (this.loadState !== 'idle') {
       return;
@@ -62,7 +62,7 @@ export class CurrencyService {
     this.load();
   }
 
-  /** Ponovo učitava kurseve (npr. nakon što admin doda kurs ili osvježi kursnu listu). */
+  /** Loads the rates again (e.g. after the admin adds a rate or refreshes the rate list). */
   reload(): void {
     if (this.loadState === 'loading') {
       return;
@@ -75,11 +75,11 @@ export class CurrencyService {
     try {
       localStorage.setItem(this.STORAGE_KEY, code);
     } catch {
-      // localStorage nije dostupan (privatni mod, blokiran) → odabir važi samo do refresha
+      // localStorage is not available (private mode, blocked) → the choice lasts only until a refresh
     }
   }
 
-  /** Iznos u KM → iznos u odabranoj valuti (nezaokruženo; zaokružuje pipe pri prikazu). */
+  /** Amount in KM → amount in the selected currency (not rounded; the pipe rounds it for display). */
   fromBase(amountInBase: number): number {
     return amountInBase / this.selected().rateToBase;
   }
@@ -91,12 +91,12 @@ export class CurrencyService {
         const usable = items
           .filter((c) => c.isBase || (c.rateToBase !== null && c.rateToBase > 0))
           .map((c) => this.toDisplayCurrency(c));
-        // bazna valuta je uvijek u listi, i kad je server ne vrati na prvom mjestu
+        // the base currency is always in the list, even when the server does not return it first
         this._currencies.set(usable.some((c) => c.isBase) ? usable : [BASE_CURRENCY, ...usable]);
         this.loadState = 'loaded';
       },
       error: (err) => {
-        // bez liste valuta cijene ostaju u KM; sljedeći ensureLoaded() pokušava ponovo
+        // without the currency list prices stay in KM; the next ensureLoaded() tries again
         this.loadState = 'idle';
         console.error('Load currencies error:', err);
       }

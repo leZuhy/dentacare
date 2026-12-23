@@ -2,8 +2,8 @@ import { Component, inject } from '@angular/core';
 import { CurrentUserService } from '../../../core/services/auth/current-user.service';
 
 /**
- * Početna stranica za prijavljene korisnike koji nisu admin (ruta /client).
- * Ovdje (i kao nove child rute u client-routing-module.ts) idu funkcionalnosti za kupce.
+ * Page on /client for users without their own home page there (e.g. the admin);
+ * clientHomeRedirectGuard sends patients and dentists to their home pages.
  */
 @Component({
   selector: 'app-client-home',

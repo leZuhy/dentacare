@@ -12,7 +12,7 @@ Angular 21 aplikacija (NgModules, Angular Material, ngx-translate). Pokretanje, 
 | `npm run build` | produkcijski build u `dist/market-frontend/browser` |
 | `npm run watch` | development build uz praćenje izmjena |
 
-Starter nema podešen test runner (`npm test` ne postoji).
+Frontend nema podešen test runner (`npm test` ne postoji).
 
 ## Struktura `src/app`
 
@@ -21,7 +21,7 @@ Starter nema podešen test runner (`npm test` ne postoji).
 | `api-services/` | tanak sloj prema API-ju: jedan servis i modeli po backend modulu |
 | `core/` | guard, interceptori (token, greške, loading), auth servisi, bazne klase komponenti, `server-errors.ts` (greške s backenda u formi) |
 | `modules/admin/` | admin dio (`/admin`) |
-| `modules/client/` | dio za prijavljene kupce (`/client`) |
+| `modules/client/` | dio za prijavljene pacijente i stomatologe (`/client`) |
 | `modules/public/` | javni dio (`/`) |
 | `modules/auth/` | prijava i odjava (`/auth/...`) |
 | `modules/shared/` | zajedničke `fit-*` komponente i servisi |

@@ -31,8 +31,8 @@ public static class DynamicDataSeeder
     }
 
     /// <summary>
-    /// Kreira demo korisnike ako ih još nema u bazi.
-    /// Role and IsEnabled are se explicitly (the db has no default values for them).
+    /// Creates demo users when the database has none.
+    /// Role and IsEnabled are set explicitly (the db has no default values for them).
     /// </summary>
     private static async Task SeedUsersAsync(DatabaseContext context)
     {
@@ -234,8 +234,8 @@ public static class DynamicDataSeeder
             ("Preventiva", "Pregled", 30m, 30, true),
         ("Preventiva", "Čišćenje kamenca", 60m, 30, true),
         ("Preventiva", "Fluorizacija", 40m, 15, false),
-        ("Konzervativa", "Plomba", 80m, 45, true),
-        ("Oralna hirurgija", "Vađenje zuba", 70m, 30, true),
+        ("Restaurativa", "Plomba", 80m, 45, true),
+        ("Hirurgija", "Vađenje zuba", 70m, 30, true),
     ];
 
         foreach (var s in services)

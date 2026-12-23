@@ -1,12 +1,12 @@
 /**
- * returnUrl: stranica na koju se korisnik vraća nakon prijave (/auth/login?returnUrl=/client/profile).
+ * returnUrl: the page the user goes back to after login (/auth/login?returnUrl=/client/profile).
  *
- * returnUrl dolazi iz adrese, a adresu može napisati bilo ko (link u mailu, poruci...).
- * Zato poslije prijave idemo SAMO na putanju unutar aplikacije – inače bi se neko mogao
- * "vratiti" na tuđi sajt koji izgleda kao naš (open redirect).
+ * returnUrl comes from the address, and anyone can write an address (a link in an email, a message...).
+ * So after login we go ONLY to a path inside the app; otherwise a user could be
+ * "returned" to a foreign site that looks like ours (open redirect).
  *
- * Dozvoljeno:  "/client/profile", "/admin/exchange-rates?currencyId=3"
- * Odbijeno:    "https://evil.com", "//evil.com", "/\evil.com", "javascript:...", "/auth/..."
+ * Allowed:     "/client/profile", "/admin/exchange-rates?currencyId=3"
+ * Rejected:    "https://evil.com", "//evil.com", "/\evil.com", "javascript:...", "/auth/..."
  */
 export function isSafeReturnUrl(url: string | null | undefined): url is string {
   if (!url) {

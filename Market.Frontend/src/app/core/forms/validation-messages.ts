@@ -64,13 +64,13 @@ const DEFAULT_MESSAGES: Record<string, MessageFactory> = {
 };
 
 /**
- * Vraća poruku za PRVU grešku kontrole (ili null ako grešaka nema).
+ * Returns the message for the FIRST error of the control (or null when there are no errors).
  *
  * @param errors   control.errors
- * @param custom   poruke specifične za formu: ključ greške → ključ prevoda,
- *                 npr. { nameTaken: 'MODULE.FORM.NAME_TAKEN' } (imaju prednost nad default-ima)
+ * @param custom   messages for one form: error key → translation key,
+ *                 e.g. { nameTaken: 'MODULE.FORM.NAME_TAKEN' } (they win over the defaults)
  *
- * U templateu se ne poziva direktno – koristi <app-fit-field-error [control]="...">.
+ * Not called directly in a template: use <app-fit-field-error [control]="...">.
  */
 export function getValidationMessage(
   errors: ValidationErrors | null | undefined,

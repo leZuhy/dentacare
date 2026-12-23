@@ -19,9 +19,9 @@ export class CurrentUserService {
   }
 
   /**
-   * Početna stranica korisnika (poslije prijave i registracije, kad nema returnUrl,
-   * i kad guard odbije rutu zbog uloge):
-   * Admin → dashboard, Patient → svoj dashboard, Dentist → "Moj raspored".
+   * The user's home page (after login and registration without a returnUrl,
+   * and when the guard rejects a route because of the role):
+   * Admin → dashboard, Patient → own dashboard, Dentist → "My schedule".
    */
   getDefaultRoute(): string {
     const user = this.snapshot;

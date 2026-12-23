@@ -20,7 +20,7 @@ import { CurrentUserService } from "../services/auth/current-user.service";
  *     ...
  *   }
  *
- * Guard može stajati i na jednoj child ruti (canActivate + data na toj ruti).
+ * The guard can also be on a single child route (canActivate + data on that route).
  *
  * Neprijavljen korisnik ide na /auth/login?returnUrl=<tražena adresa>, a login ga poslije
  * vrati tamo (samo na putanju unutar aplikacije – vidi core/services/auth/return-url.ts).

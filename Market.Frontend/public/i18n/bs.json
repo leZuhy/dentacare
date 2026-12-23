@@ -28,7 +28,7 @@
       "REDIRECT_IN": "Preusmjeravanje za {{seconds}}s"
     },
     "REGISTER": {
-      "TAGLINE": "Napravite nalog za kupovinu",
+      "TAGLINE": "Napravite nalog i zakažite termin",
       "TITLE": "Registracija",
       "SUBTITLE": "Unesite podatke za novi nalog",
       "BUTTON": "Registruj se",
@@ -82,7 +82,7 @@
       "TITLE": "Moj profil",
       "LOADING": "Učitavanje profila...",
       "DATA_TITLE": "Lični podaci",
-      "DATA_SUBTITLE": "Ime i adresa za dostavu narudžbi",
+      "DATA_SUBTITLE": "Ime, adresa i grad",
       "EMAIL_HINT": "Email se ovdje ne mijenja.",
       "ADDRESS_HINT": "Ulica i broj, npr. Maršala Tita 1",
       "SAVED": "Profil je sačuvan."
@@ -204,7 +204,7 @@
   },
   "LANDING": {
     "HERO_TITLE": "Dobrodošli",
-    "HERO_DESCRIPTION": "Prijavite se da biste pristupili svom nalogu. Iznose možete preračunati u druge valute po kursnoj listi.",
+    "HERO_DESCRIPTION": "Pregledajte usluge i stomatologe i zakažite termin online.",
     "STATS_CURRENCIES": "Cijene u više valuta",
     "CTA_TITLE": "Imate nalog?",
     "CTA_TEXT": "Prijavite se da biste nastavili.",
@@ -212,7 +212,7 @@
   },
   "CURRENCY": {
     "SELECT": "Valuta za prikaz cijena",
-    "KM_NOTE": "Narudžba se obračunava u KM; iznos u drugoj valuti je informativan."
+    "KM_NOTE": "Cijene usluga su u KM; iznos u drugoj valuti je informativan."
   },
   "CONVERTER": {
     "TITLE": "Konvertor valuta",

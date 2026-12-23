@@ -1,13 +1,24 @@
-# Market – starter projekat za seminarski rad (RS1 2026/27)
+# DentaCare
 
-Starter je kompletna aplikacija na kojoj radite seminarski rad:
+Web aplikacija stomatološke ordinacije: online zakazivanje termina, nalazi, računi, plaćanje i loyalty program. Projektni zadatak iz predmeta Razvoj softvera I (FIT, Univerzitet „Džemal Bijedić” u Mostaru, 2026/27), urađen na početnom projektu predmeta.
 
 | Folder                                 | Sadržaj                                                                                                                         |
 | -------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------- |
 | [`Market.Backend/`](Market.Backend/)   | ASP.NET Core Web API, .NET 10, Clean Architecture, CQRS (MediatR), FluentValidation, EF Core (SQL Server), JWT + refresh tokeni |
 | [`Market.Frontend/`](Market.Frontend/) | Angular 21 (NgModules), Angular Material, ngx-translate (bosanski/engleski)                                                     |
+| [`dokumenti/`](dokumenti/)             | ER dijagram i screenshotovi                                                                                                     |
+| [`db-backups/`](db-backups/)           | backup baze (zip)                                                                                                               |
 
-Starter sadrži i gotove primjere (korpa, checkout, narudžbe kupca, promocije, upload slike, konvertor valuta…). Ono što vašoj temi ne treba – obrišite. Kod iz startera se ne boduje; boduje se ono što sami napravite.
+## Šta aplikacija radi
+
+| Ko          | Mogućnosti                                                                                                                                 |
+| ----------- | ------------------------------------------------------------------------------------------------------------------------------------------ |
+| Posjetilac  | pregled usluga, stomatologa, ocjena i slobodnih termina; konvertor valuta                                                                  |
+| Pacijent    | zakazivanje, otkazivanje i pomjeranje termina, nalazi, računi, plaćanje u KM ili EUR, loyalty bodovi, ocjenjivanje stomatologa, dashboard   |
+| Stomatolog  | raspored po danima, otkazivanje termina, završetak posjete (usluge, nalaz, terapija), pregled vlastitih ocjena                             |
+| Admin       | šifarnici, usluge, stomatolozi, radno vrijeme, loyalty nivoi, računi i povrat novca, kursna lista, dashboard s grafikonima                 |
+
+Glavni flow: registracija pacijenta → izbor usluge i stomatologa → slobodan termin → zakazivanje → podsjetnik na dashboardu → otkazivanje ili pomjeranje (po potrebi) → završetak posjete i nalaz → račun s loyalty popustom → plaćanje → dodjela bodova → ocjena stomatologa → povrat novca (admin, po potrebi).
 
 ## Preduslovi
 
@@ -25,7 +36,7 @@ Jednom na računaru (HTTPS certifikat za localhost):
 dotnet dev-certs https --trust
 ```
 
-Pokretanje iz foldera `starter/Market.Backend`:
+Pokretanje iz foldera `Market.Backend`:
 
 ```bash
 dotnet run --project Market.API --launch-profile https
@@ -40,7 +51,7 @@ U Visual Studiju: startup projekat `Market.API`, profil `https` (prvi u listi).
 
 ## Pokretanje frontenda
 
-Iz foldera `starter/Market.Frontend`:
+Iz foldera `Market.Frontend`:
 
 ```bash
 npm ci
@@ -63,6 +74,19 @@ Ako HTTPS certifikat ne radi, pokrenite backend s profilom `http` i u `src/envir
 
 Poslije prijave (kad nema `returnUrl`): admin ide na `/admin/dashboard`, pacijent na `/client/dashboard`, stomatolog na `/client/schedule`. Novi pacijent se može registrovati na `/auth/register` (odmah je prijavljen i uvijek dobija ulogu Patient). Lozinka mora imati najmanje 8 znakova, bar jedno slovo i jednu cifru.
 
+## Plaćanje karticom (Stripe, test mode)
+
+Aplikacija radi i bez Stripe ključa; tada ne radi samo dugme „Plati karticom”. Tajni ključ se ne nalazi u repozitoriju. Postavka se zove `Stripe:SecretKey` i svako je upisuje na svom računaru, iz foldera `Market.Backend`:
+
+```bash
+dotnet user-secrets set "Stripe:SecretKey" "<tvoj test ključ>" --project Market.API
+```
+
+- Test ključ (počinje sa `sk_test_`) nalazi se na Stripe Dashboardu, u dijelu za API ključeve. Koristi se samo test ključ, nikad pravi.
+- Umjesto user-secrets može i varijabla okruženja `Stripe__SecretKey`. U okruženju `Testing` je to jedini način, jer se user-secrets učitavaju samo u `Development`.
+- Poslije upisa ključa ponovo pokrenuti backend.
+- Test kartica: `4242 4242 4242 4242`, bilo koji budući datum i bilo koji CVC. Pravi novac se ne naplaćuje.
+
 ## Okruženja (environments)
 
 |                                         | Development                 | Testing                           | Production                  |
@@ -81,7 +105,7 @@ Poslije prijave (kad nema `returnUrl`): admin ide na `/admin/dashboard`, pacijen
 
 **Backend** – `appsettings.json` važi za sva okruženja, a `appsettings.Development.json` / `appsettings.Testing.json` ga dopunjavaju. Connection string za Development je namjerno u `appsettings.json`, da `dotnet ef` i Package Manager Console rade bez podešavanja okruženja.
 
-Produkcija se lokalno ne pokreće: bez pravog ključa (varijabla okruženja `Jwt__Key`, najmanje 32 znaka), dozvoljenih domena (`Cors__AllowedOrigins__0`), SMTP servera (`Email__Smtp__Host`) i adrese frontenda (`Frontend__BaseUrl`) API se ne starta. Ključevi `DEV_ONLY_…` i `TESTING_ONLY_…` su javni (u repozitoriju su) i dozvoljeni su samo u svom okruženju. Automatski testovi koriste posebno okruženje `IntegrationTests` (in-memory baza).
+Produkcija se lokalno ne pokreće: bez pravog ključa (varijabla okruženja `Jwt__Key`, najmanje 32 znaka), dozvoljenih domena (`Cors__AllowedOrigins__0`), SMTP servera (`Email__Smtp__Host`), adrese frontenda (`Frontend__BaseUrl`) i povratnih adresa za Stripe (`Stripe__SuccessUrl`, `Stripe__CancelUrl`) API se ne starta. Ključevi `DEV_ONLY_…` i `TESTING_ONLY_…` su javni (u repozitoriju su) i dozvoljeni su samo u svom okruženju. Automatski testovi koriste posebno okruženje `IntegrationTests` (in-memory baza).
 
 **Frontend** – uvijek importujte `environments/environment`:
 
@@ -95,7 +119,7 @@ Access token se šalje samo na `environment.apiUrl`, nikad na druge domene.
 
 ## Migracije
 
-Iz foldera `starter/Market.Backend` (prvi put `dotnet tool restore` instalira odgovarajuću verziju `dotnet-ef` iz `dotnet-tools.json`):
+Iz foldera `Market.Backend` (prvi put `dotnet tool restore` instalira odgovarajuću verziju `dotnet-ef` iz `dotnet-tools.json`):
 
 ```bash
 dotnet tool restore
@@ -112,55 +136,16 @@ Baza se ažurira sama pri pokretanju API-ja (ili `Update-Database`).
 
 ## Testovi
 
+Iz foldera `Market.Backend`:
+
 ```bash
 dotnet test
 ```
 
 Integracijski testovi koriste in-memory bazu (okruženje `IntegrationTests`).
 
-## Šta starter sadrži
+## Dodatne napomene
 
-| Dio                                                                                                     | Rute                                                              | Ko                |
-| ------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------- | ----------------- |
-| Landing, konvertor valuta                                                                               | `/`, `/converter`                                                 | svi               |
-| Registracija, zaboravljena lozinka, nova lozinka                                                        | `/auth/register`, `/auth/forgot-password`, `/auth/reset-password` | svi               |
-| Moj profil                                                                                              | `/client`, `/client/profile`                                      | prijavljeni kupac |
-| Kursna lista, moj profil (`/admin/profile`), prazna stranica za postavke aplikacije (`/admin/settings`) | `/admin/...`                                                      | administrator     |
-
-### Primjeri formi
-
-Svaki obrazac je urađen jednom, na mjestu gdje mu je prirodno (putanje su u `Market.Frontend/src/app/modules/`):
-
-| Obrazac                                  | Gdje                                                                       |
-| ---------------------------------------- | -------------------------------------------------------------------------- |
-| Cross-field validator za potvrdu lozinke | `auth/register`, `auth/reset-password`, `account/my-profile`               |
-| Dvije nezavisne forme na jednoj stranici | `account/my-profile`                                                       |
-| Greške s backenda po polju               | `core/forms/server-errors.ts`, korišteno u svim formama                    |
-| Prevedene poruke validacije              | `shared` komponenta `fit-field-error`, `core/forms/validation-messages.ts` |
-
-### Valute
-
-- Bazna valuta je KM (BAM). Kursna lista ima historiju: svaki kurs važi od `validFromUtc`, pa se iznos može preračunati po kursu na bilo koji datum. EUR je fiksno 1,95583.
-- Backend: `ICurrencyConverter.ConvertAsync(iznos, iz, u, naDan)` vraća preračunati iznos, primijenjeni kurs i datum kursa. Endpointi: `GET /Currencies`, `GET /Currencies/convert`, kursna lista za admina (`/Currencies/rates`).
-- Frontend: izbor valute u headeru, `money` pipe za prikaz cijena, stranica `/converter`, admin stranica „Kursna lista”.
-- Cijene u drugoj valuti su informativne: narudžbe u starteru se obračunavaju u KM. Plaćanje u drugoj valuti, kurs koji se pamti uz transakciju, povrat novca i promjena valute su dio vašeg rješenja.
-- Automatsko preuzimanje kurseva ECB-a (Frankfurter) je isključeno. Uključuje se sa `"ExchangeRates": { "Provider": "Frankfurter" }` u `appsettings.json` ili varijablom okruženja `ExchangeRates__Provider=Frankfurter`; ECB ne objavljuje RSD, pa se taj kurs unosi ručno.
-
-### Nalog: registracija, zaboravljena lozinka, profil
-
-- Registracija: `/auth/register` → `POST /api/auth/register`.
-- Zaboravljena lozinka: `/auth/forgot-password` šalje jednokratni link koji važi 30 minuta (`/auth/reset-password?email=…&token=…`). Odgovor je uvijek isti, da se ne otkrije postoji li nalog. U bazi se čuva samo hash tokena.
-- U Development i Testing okruženju email se ne šalje nego ispisuje u konzolu backenda i u `Logs/app-*.log` (red počinje sa `[DEV EMAIL]`), pa link kopirate odatle. Za pravi pregled emailova pokrenite Mailpit ili Papercut i postavite `Email:Smtp:Host=localhost`, `Port=1025`, `EnableSsl=false`.
-- Moj profil (`/client/profile`, za admina `/admin/profile`): ime, prezime, adresa i grad (`GET/PUT /api/auth/me`) i promjena lozinke (`POST /api/auth/change-password`). Promjena ili reset lozinke odjavljuje sve ostale uređaje.
-- Adresa i grad iz profila se prikazuju uz narudžbu.
-
-## Izmjene u odnosu na template 2025/26
-
-- **Sigurnost:** guard sada stvarno štiti `/admin` i `/client`; backend provjerava ulogu (`PolicyNames.Admin`, 403); log više ne sadrži lozinke ni tokene; token se šalje samo na naš API; login ne otkriva postoji li nalog (401); refresh token se rotira, a ponovna upotreba starog gasi sve sesije korisnika.
-- **.NET 10:** backend je prebačen sa .NET 8 na .NET 10 (EF Core 10, Swashbuckle 10); `dotnet-ef` je lokalni alat (`dotnet tool restore`).
-- **Okruženja:** Development, Testing (lokalno, kao produkcija) i Production; razvojni ključ i CORS su u `appsettings.Development.json`; frontend koristi `environment.development.ts` / `environment.testing.ts`.
-- **Portovi:** API je na `https://localhost:7100` (ranije 7260); baza se zove `Market2026`.
-- **Baza:** jedna nova `Init` migracija; unique indeksi poštuju soft delete; tabela `Orders` (ranije `Oders`).
-- **Greške:** `ErrorDto.errors` vraća greške po polju i forme ih prikazuju; create vraća `201 { id }`, akcije bez rezultata `204`.
-- **Frontend:** Angular 21.2 (bez poznatih ranjivosti), produkcijski build prolazi, folder je `Market.Frontend` (ranije `rs1-frontend-2025-26`).
-- **Novo:** sve iz poglavlja „Šta starter sadrži” osim osnovnih kategorija, proizvoda i narudžbi, uključujući registraciju, zaboravljenu lozinku i profil (ranije prazne stranice).
+- **Valute:** bazna valuta je KM (BAM). Kursna lista ima historiju: svaki kurs važi od `validFromUtc`. EUR je fiksno 1,95583. Uz svaki račun, plaćanje i povrat čuvaju se valuta, iznos i primijenjeni kurs.
+- **Kursevi ECB-a:** automatsko preuzimanje (Frankfurter) je isključeno. Uključuje se sa `"ExchangeRates": { "Provider": "Frankfurter" }` u `appsettings.json` ili varijablom `ExchangeRates__Provider=Frankfurter`; ECB ne objavljuje RSD, pa se taj kurs unosi ručno.
+- **Zaboravljena lozinka:** link je jednokratan i važi 30 minuta. U okruženjima Development i Testing email se ne šalje, nego se ispisuje u konzolu backenda i u `Logs/app-*.log` (red počinje sa `[DEV EMAIL]`), pa se link kopira odatle.

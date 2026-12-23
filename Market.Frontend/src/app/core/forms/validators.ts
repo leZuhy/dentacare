@@ -41,8 +41,8 @@ export class AppValidators {
   }
 
   /**
-   * Apsolutni http(s) URL ili ruta aplikacije koja počinje sa "/" (npr. "/converter").
-   * "//nesto" nije ruta nego adresa drugog servera. Greška: { urlOrPath: true }
+   * Absolute http(s) URL or an app route that starts with "/" (e.g. "/converter").
+   * "//something" is not a route but the address of another server. Error: { urlOrPath: true }
    */
   static httpUrlOrAppPath(control: AbstractControl): ValidationErrors | null {
     const value = control.value;

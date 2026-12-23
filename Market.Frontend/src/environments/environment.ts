@@ -14,7 +14,7 @@ export const environment = {
   production: true,
   // TODO: prije deploya postaviti stvarnu adresu produkcijskog API-ja
   apiUrl: 'https://api.example.com',
-  // Ako se promijeni tamo, promijeni i ovdje (u sva tri environment fajla).
+  // Must match the "Clinic" section in the backend appsettings.json (in all three environment files).
   clinic: {
     timeZoneId: 'Europe/Sarajevo',
     maxBookingDaysAhead: 60,

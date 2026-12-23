@@ -102,7 +102,7 @@ mat-card-content {
   height: 56px;
   color: var(--mat-sys-error);
 }
-// spinner dok se učitavaju podaci pacijenta (kartica (c))
+// spinner while the patient data is loading (card (c))
 .card-loading {
   display: flex;
   justify-content: center;

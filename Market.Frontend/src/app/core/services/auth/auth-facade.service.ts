@@ -82,7 +82,7 @@ export class AuthFacadeService {
   }
 
   /**
-   * Registracija novog pacijenta. Backend vraća tokene (kao login), pa je korisnik odmah prijavljen.
+   * Registers a new patient. The backend returns tokens (like login), so the user is logged in right away.
    */
   register(payload: RegisterCommand): Observable<void> {
     return this.api.register(payload).pipe(

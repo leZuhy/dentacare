@@ -44,23 +44,24 @@ interface ChangePasswordForm {
   confirmPassword: FormControl<string>;
 }
 
-/** Forma (c): podaci pacijenta (PUT /api/patients/me) – samo za ulogu Patient. */
+/** Form (c): patient data (PUT /api/patients/me), role Patient only. */
 interface PatientForm {
   phone: FormControl<string>;
-  /** mat-datepicker radi sa JS Date; u "yyyy-MM-dd" se pretvara tek pri slanju */
+  /** mat-datepicker uses a JS Date; it becomes "yyyy-MM-dd" only when it is sent */
   dateOfBirth: FormControl<Date | null>;
 }
 
 /**
- * "Moj profil" – ista stranica za admina (/admin/profile) i kupca (/client/profile).
- * Deklarisana je u AccountModule (vidi account-module.ts).
+ * "My profile": the same page for the admin (/admin/profile) and other users (/client/profile).
+ * Declared in AccountModule (see account-module.ts).
  *
- * PRIMJER: dvije nezavisne forme na jednoj stranici.
- * (a) profil – BaseFormComponent: this.form, loadData() = GET /api/auth/me, save() = PUT /api/auth/me
- *     (email se samo prikazuje; adresu i grad koristi narudžba)
- * (b) lozinka – vlastita forma, stanje (isChangingPassword, passwordError) i submit.
- *     Server vraća NOVE tokene i odjavljuje ostale uređaje; tokene snima AuthFacadeService
- *     (kao kod refresh-a), pa ovaj korisnik ostaje prijavljen.
+ * Independent forms on one page:
+ * (a) profile: BaseFormComponent with this.form, loadData() = GET /api/auth/me, save() = PUT /api/auth/me
+ *     (the email is only shown)
+ * (b) password: its own form, state (isChangingPassword, passwordError) and submit.
+ *     The server returns NEW tokens and logs out other devices; AuthFacadeService saves the tokens
+ *     (like on refresh), so this user stays logged in.
+ * (c) patient data: its own form, role Patient only.
  */
 @Component({
   selector: "app-my-profile",
@@ -118,16 +119,16 @@ export class MyProfileComponent
     this.initForm(true); // profil uvijek postoji → "edit" → loadData()
   }
 
-  // === (c) podaci pacijenta ===
+  // === (c) patient data ===
   protected readonly patientLimits = PATIENT_CONSTRAINTS;
   isPatient = false;
   isLoadingPatient = false;
   isSavingPatient = false;
-  /** true kad je GET /api/patients/me uspio – tek tada se forma prikazuje */
+  /** true when GET /api/patients/me succeeded; only then the form is shown */
   patientLoaded = false;
   patientError: string | null = null;
 
-  /** granice za mat-datepicker: ne u budućnosti, ne starije od maxAgeYears (isto kao backend) */
+  /** limits for mat-datepicker: not in the future, not older than maxAgeYears (same as the backend) */
   private readonly today = new Date();
   readonly maxBirthDate = this.today;
   readonly minBirthDate = new Date(
@@ -247,7 +248,7 @@ export class MyProfileComponent
       });
   }
 
-  // === (c) podaci pacijenta ===
+  // === (c) patient data ===
 
   loadPatientProfile(): void {
     this.isLoadingPatient = true;
@@ -282,7 +283,7 @@ export class MyProfileComponent
 
     const value = this.patientForm.getRawValue();
     const command: UpdateMyPatientProfileCommand = {
-      // prazno polje → null (briše vrijednost na backendu)
+      // empty field → null (clears the value on the backend)
       phone: value.phone.trim() || null,
       dateOfBirth: value.dateOfBirth ? toDateOnly(value.dateOfBirth) : null,
     };
@@ -298,7 +299,7 @@ export class MyProfileComponent
       },
       error: (err) => {
         this.isSavingPatient = false;
-        // 400 sa greškom na "phone" / "dateOfBirth" → poruka ispod tog polja
+        // 400 with an error on "phone" / "dateOfBirth" → message under that field
         this.patientError = applyServerErrors(this.patientForm, err);
       },
     });
