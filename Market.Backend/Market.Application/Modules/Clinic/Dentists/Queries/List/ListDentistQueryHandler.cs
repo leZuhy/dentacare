@@ -22,6 +22,10 @@ namespace Market.Application.Modules.Clinic.Dentists.Queries.List
             if (request.SpecializationId is not null)
                 q = q.Where(x => x.SpecializationId == request.SpecializationId);
 
+            // Any() is true if the dentist has at least one interval, and it is compared with what the admin asked for
+            if (request.HasWorkingHours is not null)
+                q = q.Where(x => x.WorkingHours.Any() == request.HasWorkingHours);
+
             var projectedQuery = q
                 .OrderBy(x => x.User.Lastname)
                 .ThenBy(x => x.User.Firstname)

@@ -33,6 +33,15 @@
           }
         </mat-select>
       </mat-form-field>
+
+      <mat-form-field appearance="outline" subscriptSizing="dynamic" class="filter-field hours-field">
+        <mat-label>{{ 'DENTISTS.WORKING_HOURS' | translate }}</mat-label>
+        <mat-select [formControl]="workingHoursFilter">
+          <mat-option [value]="null">{{ 'COMMON.ALL' | translate }}</mat-option>
+          <mat-option [value]="true">{{ 'DENTISTS.HAS_WORKING_HOURS' | translate }}</mat-option>
+          <mat-option [value]="false">{{ 'DENTISTS.NO_WORKING_HOURS' | translate }}</mat-option>
+        </mat-select>
+      </mat-form-field>
     </div>
 
     @if (errorMessage) {

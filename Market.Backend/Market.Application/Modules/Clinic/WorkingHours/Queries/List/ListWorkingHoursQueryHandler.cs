@@ -13,6 +13,9 @@ public sealed class ListWorkingHoursQueryHandler(IAppDbContext ctx)
         if (request.DayOfWeek is not null)
             q = q.Where(x => x.DayOfWeek == request.DayOfWeek);
 
+        if (request.SpecializationId is not null)
+            q = q.Where(x => x.Dentist.SpecializationId == request.SpecializationId);
+
         var projectedQuery = q
             .OrderBy(x => x.Dentist.User.Lastname)
             .ThenBy(x => x.Dentist.User.Firstname)

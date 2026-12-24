@@ -18,6 +18,8 @@ import { ToasterService } from '../services/toaster.service';
  *   the login form shows its own 401 message ("Pogrešan email ili lozinka.")
  * - 403 → translated toaster "You do not have permission for this action."
  *   (checked by status – a 403 produced by the ASP.NET policy may have an empty body)
+ * - 429 (too many login/register/forgot-password attempts) → the server message is replaced with
+ *   the translated one, and the form shows it in its usual place
  * - Can be extended to send errors to logging service (Sentry, etc.)
  * - Re-throws errors so components can handle them
  */
@@ -50,6 +52,20 @@ export const errorLoggingInterceptor: HttpInterceptorFn = (req, next) => {
       if (error.status === 403) {
         const translate = injector.get(TranslateService);
         injector.get(ToasterService).error(translate.instant('ERRORS.FORBIDDEN'));
+      }
+
+      if (error.status === 429) {
+        const message = injector.get(TranslateService).instant('ERRORS.TOO_MANY_REQUESTS');
+        return throwError(
+          () =>
+            new HttpErrorResponse({
+              error: { ...error.error, message },
+              headers: error.headers,
+              status: error.status,
+              statusText: error.statusText,
+              url: error.url ?? undefined
+            })
+        );
       }
 
       // Optional: Send to external logging service

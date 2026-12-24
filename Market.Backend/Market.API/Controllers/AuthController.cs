@@ -7,7 +7,9 @@ using Market.Application.Modules.Auth.Commands.Register;
 using Market.Application.Modules.Auth.Commands.ResetPassword;
 using Market.Application.Modules.Auth.Commands.UpdateMe;
 using Market.Application.Modules.Auth.Queries.GetMe;
+using Market.Shared.Constants;
 using Market.Shared.Dtos;
+using Microsoft.AspNetCore.RateLimiting;
 
 namespace Market.API.Controllers;
 
@@ -21,6 +23,8 @@ public sealed class AuthController(IMediator mediator) : ControllerBase
     /// </summary>
     [HttpPost("login")]
     [AllowAnonymous]
+    [EnableRateLimiting(RateLimitPolicyNames.Auth)]
+    [ProducesResponseType(typeof(ErrorDto), StatusCodes.Status429TooManyRequests)]
     [ProducesResponseType(typeof(LoginCommandDto), StatusCodes.Status200OK)]
     [ProducesResponseType(typeof(ErrorDto), StatusCodes.Status400BadRequest)]
     [ProducesResponseType(typeof(ErrorDto), StatusCodes.Status401Unauthorized)]
@@ -60,6 +64,8 @@ public sealed class AuthController(IMediator mediator) : ControllerBase
     /// </summary>
     [HttpPost("register")]
     [AllowAnonymous]
+    [EnableRateLimiting(RateLimitPolicyNames.Auth)]
+    [ProducesResponseType(typeof(ErrorDto), StatusCodes.Status429TooManyRequests)]
     [ProducesResponseType(typeof(RegisterCommandDto), StatusCodes.Status201Created)]
     [ProducesResponseType(typeof(ErrorDto), StatusCodes.Status400BadRequest)]
     public async Task<ActionResult<RegisterCommandDto>> Register([FromBody] RegisterCommand command, CancellationToken ct)
@@ -76,6 +82,8 @@ public sealed class AuthController(IMediator mediator) : ControllerBase
     /// </summary>
     [HttpPost("forgot-password")]
     [AllowAnonymous]
+    [EnableRateLimiting(RateLimitPolicyNames.Auth)]
+    [ProducesResponseType(typeof(ErrorDto), StatusCodes.Status429TooManyRequests)]
     [ProducesResponseType(StatusCodes.Status204NoContent)]
     [ProducesResponseType(typeof(ErrorDto), StatusCodes.Status400BadRequest)]
     public async Task ForgotPassword([FromBody] ForgotPasswordCommand command, CancellationToken ct)

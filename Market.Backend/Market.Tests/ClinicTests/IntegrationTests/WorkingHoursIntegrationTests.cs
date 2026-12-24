@@ -18,6 +18,9 @@ public class WorkingHoursIntegrationTests
     }
 
     private sealed record CreatedResponse(int Id);
+    private sealed record DentistDetails(int SpecializationId);
+    private sealed record WorkingHoursRow(int DentistId);
+    private sealed record WorkingHoursPage(List<WorkingHoursRow> Items);
 
     // A new dentist for every test, so the seeded dentist's hours (Mon-Fri 08-16) and other tests don't interfere
     private static async Task<int> CreateDentistAsync(HttpClient client)
@@ -113,6 +116,26 @@ public class WorkingHoursIntegrationTests
         deleteResponse.EnsureSuccessStatusCode();
         var getResponse = await client.GetAsync($"api/working-hours/{workingHours!.Id}");
         Assert.Equal(HttpStatusCode.NotFound, getResponse.StatusCode);
+    }
+
+    [Fact]
+    public async Task List_SpecializationFilter_ReturnsOnlyHoursOfThatSpecialization()
+    {
+        // Arrange: two dentists, each with their own specialization and working hours
+        var client = await _factory.GetAuthenticatedClientAsync();
+        var dentistA = await CreateDentistAsync(client);
+        var dentistB = await CreateDentistAsync(client);
+        (await PostMondayAsync(client, dentistA, "08:00:00", "12:00:00")).EnsureSuccessStatusCode();
+        (await PostMondayAsync(client, dentistB, "08:00:00", "12:00:00")).EnsureSuccessStatusCode();
+        var details = await client.GetFromJsonAsync<DentistDetails>($"api/dentists/{dentistA}");
+
+        // Act
+        var page = await client.GetFromJsonAsync<WorkingHoursPage>(
+            $"api/working-hours?specializationId={details!.SpecializationId}");
+
+        // Assert: only dentist A has this specialization
+        var row = Assert.Single(page!.Items);
+        Assert.Equal(dentistA, row.DentistId);
     }
 
     [Theory]

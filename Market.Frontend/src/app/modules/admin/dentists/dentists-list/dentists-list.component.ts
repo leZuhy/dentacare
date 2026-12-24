@@ -21,7 +21,7 @@ import { DialogHelperService } from '../../../shared/services/dialog-helper.serv
 import { DialogButton } from '../../../shared/models/dialog-config.model';
 
 /**
- * Dentists list (/admin/dentists): filter by text and specialization, paging, delete.
+ * Dentists list (/admin/dentists): filter by text, specialization and working hours, paging, delete.
  * Add and edit are on a separate page (DentistUpsertComponent).
  */
 @Component({
@@ -46,6 +46,8 @@ export class DentistsListComponent
   readonly searchFilter = new FormControl<string>('', { nonNullable: true });
   /** null = all specializations */
   readonly specializationFilter = new FormControl<number | null>(null);
+  /** null = all, true = has working hours, false = has none (patients cannot book such a dentist) */
+  readonly workingHoursFilter = new FormControl<boolean | null>(null);
 
   /** options for the specialization dropdown */
   specializations: ListSpecializationQueryDto[] = [];
@@ -72,6 +74,14 @@ export class DentistsListComponent
       .pipe(takeUntilDestroyed(this.destroyRef))
       .subscribe((specializationId) => {
         this.request.specializationId = specializationId;
+        this.request.paging.page = 1;
+        this.loadPagedData();
+      });
+
+    this.workingHoursFilter.valueChanges
+      .pipe(takeUntilDestroyed(this.destroyRef))
+      .subscribe((hasWorkingHours) => {
+        this.request.hasWorkingHours = hasWorkingHours;
         this.request.paging.page = 1;
         this.loadPagedData();
       });
